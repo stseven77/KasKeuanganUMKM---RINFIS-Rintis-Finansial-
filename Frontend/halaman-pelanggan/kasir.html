@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950">
+<head>
+    <!-- Skrip Anti-Flicker Dark Mode -->
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kasir (POS) - Rinfis POS Enterprise</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html, body { overflow-x: hidden; width: 100%; height: 100%; margin: 0; }
+        @media print {
+            body * { visibility: hidden; }
+            #printableReceipt, #printableReceipt * { visibility: visible; }
+            #printableReceipt { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- Overlay untuk Sidebar Mobile -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
+
+    <!-- Sidebar / Panel Navigasi Kiri -->
+    <aside id="mobile-sidebar" class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-50 flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-300">
+        
+        <!-- BAGIAN ATAS (FIXED): Logo & Nama Aplikasi -->
+        <div class="shrink-0">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                        <img src="rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN TENGAH (SCROLL): Menu Navigasi Utama -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+            <nav class="space-y-1.5">
+                <!-- Dashboard -->
+                <a href="dashboard_pengguna.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                    <i class="fa-solid fa-chart-pie w-5 shrink-0"></i>
+                    <span class="truncate">Dashboard</span>
+                </a>
+
+                <!-- Operasional -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('operasional-menu', 'operasional-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-store w-5 shrink-0"></i>
+                            <span class="truncate">Operasional</span>
+                        </div>
+                        <i id="operasional-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="operasional-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="cabang_toko.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-shop w-4 shrink-0"></i>
+                            <span class="truncate">Cabang & Toko</span>
+                        </a>
+                        <a href="staf.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-users-gear w-4 shrink-0"></i>
+                            <span class="truncate">Staf</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Produk & Inventaris -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('produk-menu', 'produk-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-boxes-stacked w-5 shrink-0"></i>
+                            <span class="truncate">Produk & Inventaris</span>
+                        </div>
+                        <i id="produk-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="produk-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-box w-4 shrink-0"></i>
+                            <span class="truncate">Produk</span>
+                        </a>
+                        <a href="kategori_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-tags w-4 shrink-0"></i>
+                            <span class="truncate">Kategori Produk</span>
+                        </a>
+                        <a href="bahan_baku.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-warehouse w-4 shrink-0"></i>
+                            <span class="truncate">Bahan Baku</span>
+                        </a>
+                        <a href="resep_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-book-open w-4 shrink-0"></i>
+                            <span class="truncate">Resep Produk</span>
+                        </a>
+                        <a href="riwayat_stok.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i>
+                            <span class="truncate">Riwayat Stok</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Transaksi (Aktif di Kasir) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('transaksi-menu', 'transaksi-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-semibold text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-receipt w-5 shrink-0"></i>
+                            <span class="truncate">Transaksi</span>
+                        </div>
+                        <i id="transaksi-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div id="transaksi-menu" class="pl-4 space-y-1 border-l-2 border-indigo-100 dark:border-indigo-900/50 ml-4 my-1">
+                        <a href="kasir.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold text-xs transition">
+                            <i class="fa-solid fa-cash-register w-4 shrink-0"></i>
+                            <span class="truncate">Kasir</span>
+                        </a>
+                        <a href="riwayat_transaksi.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i>
+                            <span class="truncate">Riwayat Transaksi</span>
+                        </a>
+                        <a href="qr_order.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-qrcode w-4 shrink-0"></i>
+                            <span class="truncate">QR Order</span>
+                        </a>
+                        <a href="daftar_pesanan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-list-check w-4 shrink-0"></i>
+                            <span class="truncate">Daftar Pesanan</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Keuangan -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('keuangan-menu', 'keuangan-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-wallet w-5 shrink-0"></i>
+                            <span class="truncate">Keuangan</span>
+                        </div>
+                        <i id="keuangan-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="keuangan-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="akun_pembayaran.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-credit-card w-4 shrink-0"></i>
+                            <span class="truncate">Akun Pembayaran</span>
+                        </a>
+                        <a href="mutasi_kas.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-money-bill-transfer w-4 shrink-0"></i>
+                            <span class="truncate">Mutasi Kas</span>
+                        </a>
+                        <a href="tagihan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-file-invoice-dollar w-4 shrink-0"></i>
+                            <span class="truncate">Tagihan</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- BAGIAN BAWAH (FIXED) -->
+        <div class="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <div class="bg-indigo-50/70 dark:bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50 text-center">
+                <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 mb-0.5 flex items-center justify-center gap-1 truncate">
+                    <i class="fa-solid fa-crown text-yellow-500 shrink-0"></i> <span class="truncate">Paket Bisnis</span>
+                </div>
+                <a href="#upgrade" class="block w-full py-1 mt-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold shadow-sm transition truncate">Upgrade Paket</a>
+            </div>
+
+            <div class="space-y-1">
+                <a href="bantuan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition">
+                    <i class="fa-solid fa-circle-question w-4 shrink-0"></i>
+                    <span class="truncate">Bantuan</span>
+                </a>
+                <a href="feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition">
+                    <i class="fa-solid fa-comment-dots w-4 shrink-0"></i>
+                    <span class="truncate">Feedback</span>
+                </a>
+                <a href="profil.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition">
+                    <i class="fa-solid fa-user w-4 shrink-0"></i>
+                    <span class="truncate">Profil</span>
+                </a>
+                <a href="/login" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition">
+                    <i class="fa-solid fa-power-off w-4 shrink-0"></i>
+                    <span class="truncate">Logout</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="min-h-full flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950">
+        <div class="hidden md:block w-64 shrink-0"></div>
+
+        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+            <!-- Top Navigation / Header -->
+            <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 transition shrink-0" title="Buka Menu">
+                            <i class="fa-solid fa-bars text-base"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <h1 class="text-base sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">Kasir (POS)</h1>
+                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate hidden xs:block">Pilih produk, kelola keranjang, dan selesaikan transaksi.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+                        <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 transition" title="Ganti Mode Tampilan">
+                            <i id="dark-mode-icon" class="fa-solid fa-sun text-sm sm:text-base text-amber-500"></i>
+                        </button>
+                        <div class="flex items-center space-x-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:pl-4">
+                            <div class="hidden sm:block text-right">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white">Budi Santoso</div>
+                                <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">Kasir Utama</div>
+                            </div>
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center font-bold text-xs sm:text-sm border border-indigo-200 shrink-0">
+                                BS
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area (Layout Grid: Kiri Area Produk, Kanan Keranjang & Ringkasan) -->
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- AREA PRODUK (Span 7 / 12) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <!-- Search & Filter Card -->
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                            <div class="relative w-full">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                </span>
+                                <input type="text" id="searchProduk" oninput="filterProduk()" placeholder="Cari produk..." class="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            </div>
+                            <!-- Filter Kategori Kapsul -->
+                            <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
+                                <button onclick="setCategory('Semua', this)" class="category-btn px-3.5 py-1.5 rounded-xl font-semibold bg-indigo-600 text-white shrink-0 transition shadow-sm">Semua</button>
+                                <button onclick="setCategory('Makanan', this)" class="category-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0 transition">Makanan</button>
+                                <button onclick="setCategory('Minuman', this)" class="category-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0 transition">Minuman</button>
+                                <button onclick="setCategory('Snack', this)" class="category-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0 transition">Snack</button>
+                                <button onclick="setCategory('Sembako', this)" class="category-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0 transition">Sembako</button>
+                                <button onclick="setCategory('Lainnya', this)" class="category-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0 transition">Lainnya</button>
+                            </div>
+                        </div>
+
+                        <!-- Grid Daftar Produk -->
+                        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                            <!-- Produk akan dirender via JavaScript -->
+                        </div>
+
+                        <!-- Empty State Produk -->
+                        <div id="productEmptyState" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center mx-auto text-xl">
+                                <i class="fa-solid fa-box-open"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Produk tidak ditemukan</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Coba kata kunci atau kategori lain yang sesuai.</p>
+                        </div>
+                    </div>
+
+                    <!-- AREA KERANJANG & RINGKASAN (Span 5 / 12) -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <!-- Cart Container Card -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col overflow-hidden">
+                            <!-- Header Keranjang -->
+                            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center space-x-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-cart-shopping"></i>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Keranjang Belanja</h3>
+                                </div>
+                                <button onclick="kosongkanKeranjang()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 transition flex items-center gap-1">
+                                    <i class="fa-solid fa-trash-can text-[10px]"></i> Kosongkan
+                                </button>
+                            </div>
+
+                            <!-- Daftar Item Keranjang (Scrollable) -->
+                            <div id="cartItemsContainer" class="p-4 space-y-3 max-h-[320px] overflow-y-auto no-scrollbar divide-y divide-slate-100 dark:divide-slate-800/60">
+                                <!-- Item keranjang dimasukkan via JS -->
+                            </div>
+
+                            <!-- Empty State Keranjang -->
+                            <div id="cartEmptyState" class="p-10 text-center space-y-2">
+                                <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto text-lg">
+                                    <i class="fa-solid fa-basket-shopping"></i>
+                                </div>
+                                <h3 class="text-xs font-bold text-slate-700 dark:text-slate-300">Keranjang masih kosong</h3>
+                                <p class="text-[11px] text-slate-400">Pilih produk untuk memulai transaksi.</p>
+                            </div>
+
+                            <!-- Transaction Summary Card (Bagian Bawah Keranjang) -->
+                            <div class="bg-slate-50 dark:bg-slate-800/40 p-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                                <div class="space-y-1.5 text-xs">
+                                    <div class="flex justify-between text-slate-500 dark:text-slate-400">
+                                        <span>Subtotal</span>
+                                        <span id="summarySubtotal" class="font-medium text-slate-700 dark:text-slate-200">Rp 0</span>
+                                    </div>
+                                    <div class="flex justify-between text-slate-500 dark:text-slate-400">
+                                        <span>Diskon Sistem</span>
+                                        <span class="font-medium text-slate-700 dark:text-slate-200">Rp 0</span>
+                                    </div>
+                                    <div class="flex justify-between text-base font-bold text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
+                                        <span>Total Pembayaran</span>
+                                        <span id="summaryTotal" class="text-indigo-600 dark:text-indigo-400">Rp 0</span>
+                                    </div>
+                                </div>
+
+                                <button id="btnBayarSekarang" onclick="openPaymentModal()" disabled class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl text-xs font-bold shadow-lg transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-wallet"></i> Bayar Sekarang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-6 h-6 rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                            <img src="rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-xs font-bold tracking-tight text-slate-900 dark:text-white">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                        <span class="text-slate-300 dark:text-slate-700">|</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">&copy; 2026 Rinfis POS System. Hak Cipta Dilindungi.</p>
+                    </div>
+                    <div class="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400">
+                        <a href="#" class="hover:text-indigo-600 transition">Bantuan</a>
+                        <a href="#" class="hover:text-indigo-600 transition">Privasi</a>
+                        <a href="#" class="hover:text-indigo-600 transition">Ketentuan</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- MODAL PEMBAYARAN -->
+    <div id="paymentModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs opacity-0 pointer-events-none transition-all duration-300">
+        <div id="paymentModalBox" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-all duration-300">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-credit-card"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Pembayaran Transaksi</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Pilih metode pembayaran dan selesaikan pesanan.</p>
+                    </div>
+                </div>
+                <button onclick="closePaymentModal()" class="text-slate-400 hover:text-slate-600 p-2 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 text-xs">
+                <!-- Ringkasan Singkat Pembayaran -->
+                <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div class="flex justify-between text-slate-500 dark:text-slate-400">
+                        <span>Total Item Dipilih:</span>
+                        <span id="modalTotalItem" class="font-bold text-slate-800 dark:text-slate-200">0 item</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-bold text-slate-900 dark:text-white pt-1 border-t border-slate-200 dark:border-slate-700">
+                        <span>Total Pembayaran:</span>
+                        <span id="modalTotalBayar" class="text-indigo-600 dark:text-indigo-400">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Pilihan Metode Pembayaran -->
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300">Metode Pembayaran *</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectPaymentMethod('Tunai', this)" class="pay-method-btn flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition font-semibold text-slate-700 dark:text-slate-200">
+                            <i class="fa-solid fa-money-bill-wave text-lg mb-1 text-emerald-500"></i>
+                            Tunai
+                        </button>
+                        <button type="button" onclick="selectPaymentMethod('E-Wallet', this)" class="pay-method-btn flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition font-semibold text-slate-700 dark:text-slate-200">
+                            <i class="fa-solid fa-wallet text-lg mb-1 text-indigo-500"></i>
+                            E-Wallet
+                        </button>
+                        <button type="button" onclick="selectPaymentMethod('QRIS', this)" class="pay-method-btn flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition font-semibold text-slate-700 dark:text-slate-200">
+                            <i class="fa-solid fa-qrcode text-lg mb-1 text-amber-500"></i>
+                            QRIS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input Tunai (Hanya jika Tunai dipilih) -->
+                <div id="tunaiSection" class="hidden space-y-3 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 rounded-xl border border-emerald-200/60 dark:border-emerald-900/40">
+                    <div class="space-y-1">
+                        <label class="block font-semibold text-emerald-900 dark:text-emerald-300">Uang Diterima (Rp) *</label>
+                        <input type="number" id="inputUangDiterima" oninput="hitungKembalian()" placeholder="Contoh: 50000" class="w-full bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex justify-between items-center pt-1 border-t border-emerald-200/50 dark:border-emerald-900/40">
+                        <span class="text-emerald-800 dark:text-emerald-400 font-medium">Uang Kembalian:</span>
+                        <span id="infoKembalian" class="font-bold text-sm text-emerald-600 dark:text-emerald-400">Rp 0</span>
+                    </div>
+                    <div id="pesananKurangWarning" class="hidden text-[11px] font-semibold text-rose-600 text-right">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Uang diterima kurang dari total pembayaran!
+                    </div>
+                </div>
+
+                <!-- Simulai QRIS / E-Wallet Info -->
+                <div id="digitalSection" class="hidden p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/60 dark:border-indigo-900/40 text-center space-y-2">
+                    <div class="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-600 flex items-center justify-center mx-auto text-base">
+                        <i id="digitalIcon" class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <p class="font-semibold text-indigo-900 dark:text-indigo-300" id="digitalTitle">Silakan scan QRIS pada perangkat pelanggan.</p>
+                    <p class="text-[11px] text-slate-500">Simulasi pembayaran digital instan.</p>
+                </div>
+
+                <!-- Tombol Aksi Pembayaran -->
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+                    <button type="button" onclick="closePaymentModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-600 dark:text-slate-300 font-semibold transition">
+                        Batal
+                    </button>
+                    <button type="button" id="btnSelesaikanTransaksi" onclick="prosesSelesaikanTransaksi()" disabled class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl font-bold shadow-lg transition">
+                        Selesaikan Transaksi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SUKSES TRANSAKSI -->
+    <div id="successModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs opacity-0 pointer-events-none transition-all duration-300">
+        <div id="successModalBox" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-all duration-300">
+            <div class="p-6 text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center mx-auto text-2xl shadow-md">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Transaksi Berhasil!</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Stok, kas, dan catatan transaksi telah diperbarui otomatis.</p>
+                </div>
+
+                <!-- Ringkasan Struk Singkat -->
+                <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-left space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-slate-400">No. Transaksi</span><span id="succNoTrx" class="font-bold text-slate-800 dark:text-slate-200">TRX-20260817-001</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Waktu</span><span id="succWaktu" class="font-medium text-slate-700 dark:text-slate-300">17 Agu 2026, 17:41</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Metode</span><span id="succMetode" class="font-semibold text-indigo-600">Tunai</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Total Pembayaran</span><span id="succTotal" class="font-bold text-slate-900 dark:text-white">Rp 0</span></div>
+                    <div id="succTunaiInfo" class="hidden pt-1 border-t border-slate-200 dark:border-slate-700 space-y-1">
+                        <div class="flex justify-between"><span class="text-slate-400">Uang Diterima</span><span id="succUangDiterima" class="font-medium">Rp 0</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Kembalian</span><span id="succKembalian" class="font-bold text-emerald-600">Rp 0</span></div>
+                    </div>
+                </div>
+
+                <!-- Tombol Cetak & Transaksi Baru -->
+                <div class="flex items-center gap-2 pt-2">
+                    <button onclick="cetakStruk()" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print"></i> Cetak Struk
+                    </button>
+                    <button onclick="transaksiBaru()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Transaksi Baru
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Printable Receipt Area -->
+    <div id="printableReceipt" class="hidden p-6 bg-white text-slate-900 text-xs font-mono max-w-xs mx-auto space-y-3">
+        <div class="text-center space-y-1 pb-3 border-b border-dashed border-slate-400">
+            <h2 class="font-bold text-sm">RINFIS POS ENTERPRISE</h2>
+            <p class="text-[10px]">Cabang Pusat - Bandung</p>
+            <p class="text-[10px]">Jl. Ganesha No. 10, Bandung</p>
+        </div>
+        <div class="space-y-0.5 text-[11px] pb-2 border-b border-dashed border-slate-400">
+            <div class="flex justify-between"><span>No:</span><span id="printNoTrx">TRX-001</span></div>
+            <div class="flex justify-between"><span>Tanggal:</span><span id="printWaktu">17/08/2026 17:41</span></div>
+            <div class="flex justify-between"><span>Kasir:</span><span>Budi Santoso</span></div>
+        </div>
+        <div id="printItemsList" class="space-y-1.5 pb-2 border-b border-dashed border-slate-400 text-[11px]">
+            <!-- Item struk -->
+        </div>
+        <div class="space-y-1 text-[11px] pb-2 border-b border-dashed border-slate-400">
+            <div class="flex justify-between font-bold"><span>TOTAL:</span><span id="printTotal">Rp 0</span></div>
+            <div class="flex justify-between"><span>Metode:</span><span id="printMetode">Tunai</span></div>
+            <div id="printTunaiGroup" class="space-y-1">
+                <div class="flex justify-between"><span>Bayar:</span><span id="printBayar">Rp 0</span></div>
+                <div class="flex justify-between"><span>Kembali:</span><span id="printKembali">Rp 0</span></div>
+            </div>
+        </div>
+        <div class="text-center text-[10px] space-y-1 pt-1">
+            <p class="font-bold">TERIMA KASIH ATAS KUNJUNGAN ANDA</p>
+            <p>Barang yang sudah dibeli tidak dapat ditukar.</p>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-50 px-3 py-2 flex items-center justify-around shadow-lg transition-colors duration-300">
+        <a href="dashboard_pengguna.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 transition py-1">
+            <i class="fa-solid fa-chart-pie text-base mb-0.5"></i>
+            <span class="text-[10px] font-medium">Dashboard</span>
+        </a>
+        <a href="cabang_toko.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 transition py-1">
+            <i class="fa-solid fa-store text-base mb-0.5"></i>
+            <span class="text-[10px] font-semibold">Cabang</span>
+        </a>
+        <a href="kasir.html" class="flex flex-col items-center -top-4 relative">
+            <div class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-lg border-4 border-slate-50 dark:border-slate-950 transition">
+                <i class="fa-solid fa-cash-register text-base"></i>
+            </div>
+            <span class="text-[10px] font-bold text-indigo-600 mt-0.5">Kasir</span>
+        </a>
+        <a href="resep_produk.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 transition py-1">
+            <i class="fa-solid fa-book-open text-base mb-0.5"></i>
+            <span class="text-[10px] font-medium">Resep</span>
+        </a>
+        <a href="riwayat_stok.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 transition py-1">
+            <i class="fa-solid fa-clock-rotate-left text-base mb-0.5"></i>
+            <span class="text-[10px] font-bold">Riwayat</span>
+        </a>
+    </nav>
+
+    <!-- Script JavaScript Kasir POS -->
+    <script>
+        // Dummy Data Produk RINFIS sesuai spesifikasi
+        let masterProduk = [
+            { id: 1, nama: "Nasi Goreng", harga: 18000, satuan: "porsi", kategori: "Makanan", stok: 15, aktif: true },
+            { id: 2, nama: "Mie Goreng", harga: 15000, satuan: "porsi", kategori: "Makanan", stok: 20, aktif: true },
+            { id: 3, nama: "Ayam Geprek", harga: 22000, satuan: "porsi", kategori: "Makanan", stok: 0, aktif: true }, // Stok Habis
+            { id: 4, nama: "Es Teh", harga: 5000, satuan: "gelas", kategori: "Minuman", stok: 50, aktif: true },
+            { id: 5, nama: "Es Jeruk", harga: 7000, satuan: "gelas", kategori: "Minuman", stok: 30, aktif: true },
+            { id: 6, nama: "Kopi Susu", harga: 12000, satuan: "cup", kategori: "Minuman", stok: 25, aktif: true },
+            { id: 7, nama: "Pisang Goreng", harga: 10000, satuan: "porsi", kategori: "Snack", stok: 12, aktif: true },
+            { id: 8, nama: "Roti Cokelat", harga: 8000, satuan: "pcs", kategori: "Snack", stok: 18, aktif: true },
+            { id: 9, nama: "Beras Premium", harga: 75000, satuan: "karung", kategori: "Sembako", stok: 5, aktif: true },
+            { id: 10, nama: "Produk Nonaktif Contoh", harga: 10000, satuan: "pcs", kategori: "Lainnya", stok: 10, aktif: false } // Nonaktif
+        ];
+
+        let cart = [];
+        let selectedCategory = "Semua";
+        let selectedPaymentMethod = "";
+        let currentTrxData = null;
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProduk(masterProduk);
+            renderCart();
+            syncThemeIcon();
+        });
+
+        // Render Daftar Produk
+        function renderProduk(produkList) {
+            const grid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('productEmptyState');
+            if(!grid) return;
+
+            let html = '';
+            const keyword = document.getElementById('searchProduk').value.toLowerCase();
+
+            const filtered = produkList.filter(p => {
+                const matchCategory = selectedCategory === "Semua" || p.kategori === selectedCategory;
+                const matchKeyword = p.nama.toLowerCase().includes(keyword);
+                const matchAktif = p.aktif === true; // Produk nonaktif tidak boleh ditampilkan
+                return matchCategory && matchKeyword && matchAktif;
+            });
+
+            if(filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(p => {
+                const isHabis = p.stok === 0;
+                let badgeStock = isHabis 
+                    ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 border border-rose-200">Stok Habis</span>` 
+                    : `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500">Stok: ${p.stok}</span>`;
+
+                let btnAction = isHabis
+                    ? `<button disabled class="w-full py-2 bg-slate-200 dark:bg-slate-800 text-slate-400 rounded-xl text-xs font-semibold cursor-not-allowed">Habis</button>`
+                    : `<button onclick="tambahKeKeranjang(${p.id})" class="w-full py-2 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-600 hover:text-white text-indigo-600 dark:text-indigo-400 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-plus text-[10px]"></i> Tambah</button>`;
+
+                html += `
+                    <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-3 hover:border-indigo-300 transition">
+                        <div class="space-y-1">
+                            <div class="flex justify-between items-start gap-1">
+                                <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">${p.kategori}</span>
+                                ${badgeStock}
+                            </div>
+                            <h4 class="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">${p.nama}</h4>
+                            <div class="text-sm font-bold text-slate-800 dark:text-slate-100">Rp ${p.harga.toLocaleString('id-ID')} <span class="text-[10px] font-normal text-slate-400">/ ${p.satuan}</span></div>
+                        </div>
+                        <div>
+                            ${btnAction}
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        // Filter Kategori Kapsul
+        function setCategory(category, btnElement) {
+            selectedCategory = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.className = "category-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0 transition";
+            });
+            btnElement.className = "category-btn px-3.5 py-1.5 rounded-xl font-semibold bg-indigo-600 text-white shrink-0 transition shadow-sm";
+            renderProduk(masterProduk);
+        }
+
+        function filterProduk() {
+            renderProduk(masterProduk);
+        }
+
+        // Kelola Keranjang Belanja
+        function tambahKeKeranjang(id) {
+            const produk = masterProduk.find(p => p.id === id);
+            if(!produk || !produk.aktif || produk.stok <= 0) return;
+
+            const existing = cart.find(item => item.id === id);
+            if(existing) {
+                if(existing.qty + 1 > produk.stok) {
+                    alert(`Stok tidak mencukupi! Stok tersedia hanya ${produk.stok} ${produk.satuan}.`);
+                    return;
+                }
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    id: produk.id,
+                    nama: produk.nama,
+                    harga: produk.harga,
+                    satuan: produk.satuan,
+                    stok: produk.stok,
+                    qty: 1
+                });
+            }
+            renderCart();
+        }
+
+        function ubahQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            const produk = masterProduk.find(p => p.id === id);
+            if(!item || !produk) return;
+
+            const newQty = item.qty + delta;
+            if(newQty <= 0) {
+                hapusItemCart(id);
+                return;
+            }
+            if(newQty > produk.stok) {
+                alert(`Stok tidak mencukupi! Maksimal stok ${produk.stok} ${produk.satuan}.`);
+                return;
+            }
+            item.qty = newQty;
+            renderCart();
+        }
+
+        function hapusItemCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            renderCart();
+        }
+
+        function kosongkanKeranjang() {
+            cart = [];
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsContainer');
+            const emptyState = document.getElementById('cartEmptyState');
+            const btnBayar = document.getElementById('btnBayarSekarang');
+            const subtotalEl = document.getElementById('summarySubtotal');
+            const totalEl = document.getElementById('summaryTotal');
+            if(!container) return;
+
+            if(cart.length === 0) {
+                container.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                btnBayar.disabled = true;
+                subtotalEl.innerText = "Rp 0";
+                totalEl.innerText = "Rp 0";
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            btnBayar.disabled = false;
+
+            let html = '';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.harga * item.qty;
+                subtotal += itemTotal;
+
+                html += `
+                    <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <h5 class="font-bold text-slate-900 dark:text-white truncate text-xs">${item.nama}</h5>
+                            <div class="text-[11px] text-slate-500">Rp ${item.harga.toLocaleString('id-ID')} x ${item.qty}</div>
+                        </div>
+                        <div class="flex items-center space-x-2 shrink-0">
+                            <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5">
+                                <button onclick="ubahQty(${item.id}, -1)" class="w-6 h-6 rounded bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center text-xs hover:bg-indigo-50 transition"><i class="fa-solid fa-minus text-[10px]"></i></button>
+                                <span class="w-7 text-center font-bold text-xs">${item.qty}</span>
+                                <button onclick="ubahQty(${item.id}, 1)" class="w-6 h-6 rounded bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center text-xs hover:bg-indigo-50 transition"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                            </div>
+                            <span class="font-bold text-xs text-slate-900 dark:text-white w-20 text-right">Rp ${itemTotal.toLocaleString('id-ID')}</span>
+                            <button onclick="hapusItemCart(${item.id})" class="text-slate-400 hover:text-rose-600 p-1 transition" title="Hapus"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            subtotalEl.innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
+            totalEl.innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
+        }
+
+        // Kalkulasi Total Belanja
+        function getTotalBelanja() {
+            return cart.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+        }
+
+        // Modal Pembayaran Management
+        function openPaymentModal() {
+            if(cart.length === 0) return;
+            const total = getTotalBelanja();
+            const totalItem = cart.reduce((sum, item) => sum + item.qty, 0);
+
+            document.getElementById('modalTotalItem').innerText = `${totalItem} item`;
+            document.getElementById('modalTotalBayar').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+            
+            // Reset pilihan metode
+            selectedPaymentMethod = "";
+            document.querySelectorAll('.pay-method-btn').forEach(b => {
+                b.className = "pay-method-btn flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition font-semibold text-slate-700 dark:text-slate-200";
+            });
+            document.getElementById('tunaiSection').classList.add('hidden');
+            document.getElementById('digitalSection').classList.add('hidden');
+            document.getElementById('inputUangDiterima').value = "";
+            document.getElementById('infoKembalian').innerText = "Rp 0";
+            document.getElementById('pesananKurangWarning').classList.add('hidden');
+            document.getElementById('btnSelesaikanTransaksi').disabled = true;
+
+            openModal('paymentModal');
+        }
+
+        function closePaymentModal() {
+            closeModal('paymentModal');
+        }
+
+        function selectPaymentMethod(method, btnElement) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.pay-method-btn').forEach(b => {
+                b.className = "pay-method-btn flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition font-semibold text-slate-700 dark:text-slate-200";
+            });
+            btnElement.className = "pay-method-btn flex flex-col items-center justify-center p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/30 transition font-bold text-indigo-600 dark:text-indigo-400 shadow-sm";
+
+            const tunaiSec = document.getElementById('tunaiSection');
+            const digitalSec = document.getElementById('digitalSection');
+            const btnSelesai = document.getElementById('btnSelesaikanTransaksi');
+
+            if(method === "Tunai") {
+                tunaiSec.classList.remove('hidden');
+                digitalSec.classList.add('hidden');
+                hitungKembalian(); // Validasi uang diterima
+            } else {
+                tunaiSec.classList.add('hidden');
+                digitalSec.classList.remove('hidden');
+                document.getElementById('digitalTitle').innerText = `Silakan scan QR/Kirim pembayaran via ${method}.`;
+                document.getElementById('digitalIcon').className = method === 'QRIS' ? 'fa-solid fa-qrcode' : 'fa-solid fa-wallet';
+                btnSelesai.disabled = false; // Metode digital langsung aktif
+            }
+        }
+
+        function hitungKembalian() {
+            const total = getTotalBelanja();
+            const uangDiterima = parseFloat(document.getElementById('inputUangDiterima').value) || 0;
+            const kembalian = uangDiterima - total;
+            const infoKembalian = document.getElementById('infoKembalian');
+            const warning = document.getElementById('pesananKurangWarning');
+            const btnSelesai = document.getElementById('btnSelesaikanTransaksi');
+
+            if(uangDiterima < total) {
+                infoKembalian.innerText = "Rp 0";
+                warning.classList.remove('hidden');
+                btnSelesai.disabled = true;
+            } else {
+                warning.classList.add('hidden');
+                infoKembalian.innerText = `Rp ${kembalian.toLocaleString('id-ID')}`;
+                btnSelesai.disabled = false;
+            }
+        }
+
+        // Proses Penyelesaian Transaksi (Menghubungkan Kasir -> Transaksi -> Detail -> Stok -> Mutasi Kas)
+        function prosesSelesaikanTransaksi() {
+            if(!selectedPaymentMethod) return;
+            const total = getTotalBelanja();
+            const uangDiterima = selectedPaymentMethod === 'Tunai' ? (parseFloat(document.getElementById('inputUangDiterima').value) || 0) : total;
+            const kembalian = uangDiterima - total;
+            const trxNo = "TRX-" + new Date().toISOString().slice(0,10).replace(/-/g,'') + "-" + Math.floor(100 + Math.random() * 900);
+            const waktuStr = "17 Agu 2026, 17:41";
+
+            // 1. Kurangi stok produk secara otomatis di sistem
+            cart.forEach(item => {
+                const prod = masterProduk.find(p => p.id === item.id);
+                if(prod) {
+                    prod.stok -= item.qty;
+                }
+            });
+
+            // Simpan data transaksi untuk struk & success modal
+            currentTrxData = {
+                noTrx: trxNo,
+                waktu: waktuStr,
+                items: [...cart],
+                total: total,
+                metode: selectedPaymentMethod,
+                uangDiterima: uangDiterima,
+                kembalian: kembalian
+            };
+
+            closePaymentModal();
+
+            // Tampilkan Success Modal
+            document.getElementById('succNoTrx').innerText = trxNo;
+            document.getElementById('succWaktu').innerText = waktuStr;
+            document.getElementById('succMetode').innerText = selectedPaymentMethod;
+            document.getElementById('succTotal').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+
+            const tunaiInfoGroup = document.getElementById('succTunaiInfo');
+            if(selectedPaymentMethod === 'Tunai') {
+                tunaiInfoGroup.classList.remove('hidden');
+                document.getElementById('succUangDiterima').innerText = `Rp ${uangDiterima.toLocaleString('id-ID')}`;
+                document.getElementById('succKembalian').innerText = `Rp ${kembalian.toLocaleString('id-ID')}`;
+            } else {
+                tunaiInfoGroup.classList.add('hidden');
+            }
+
+            openModal('successModal');
+            renderProduk(masterProduk); // Refresh grid produk dengan stok terbaru
+        }
+
+        // Cetak Struk
+        function cetakStruk() {
+            if(!currentTrxData) return;
+            document.getElementById('printNoTrx').innerText = currentTrxData.noTrx;
+            document.getElementById('printWaktu').innerText = currentTrxData.waktu;
+            document.getElementById('printTotal').innerText = `Rp ${currentTrxData.total.toLocaleString('id-ID')}`;
+            document.getElementById('printMetode').innerText = currentTrxData.metode;
+
+            let itemsHtml = '';
+            currentTrxData.items.forEach(i => {
+                itemsHtml += `<div class="flex justify-between"><span>${i.nama} x${i.qty}</span><span>Rp ${(i.harga * i.qty).toLocaleString('id-ID')}</span></div>`;
+            });
+            document.getElementById('printItemsList').innerHTML = itemsHtml;
+
+            const printTunaiGroup = document.getElementById('printTunaiGroup');
+            if(currentTrxData.metode === 'Tunai') {
+                printTunaiGroup.classList.remove('hidden');
+                document.getElementById('printBayar').innerText = `Rp ${currentTrxData.uangDiterima.toLocaleString('id-ID')}`;
+                document.getElementById('printKembali').innerText = `Rp ${currentTrxData.kembalian.toLocaleString('id-ID')}`;
+            } else {
+                printTunaiGroup.classList.add('hidden');
+            }
+
+            window.print();
+        }
+
+        // Transaksi Baru (Reset Seluruh Kondisi POS)
+        function transaksiBaru() {
+            closeModal('successModal');
+            cart = [];
+            selectedPaymentMethod = "";
+            currentTrxData = null;
+            renderCart();
+            document.getElementById('searchProduk').value = "";
+            renderProduk(masterProduk);
+        }
+
+        // Helper UI Modals & Sidebar
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const box = document.getElementById(modalId + 'Box') || document.getElementById(modalId).querySelector('div > div');
+            if(modal && box) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const box = document.getElementById(modalId + 'Box') || document.getElementById(modalId).querySelector('div > div');
+            if(modal && box) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                box.classList.remove('scale-100');
+                box.classList.add('scale-95');
+            }
+        }
+
+        function toggleSidebarDropdown(menuId, arrowId) {
+            const menu = document.getElementById(menuId);
+            const arrow = document.getElementById(arrowId);
+            if(menu) {
+                menu.classList.toggle('hidden');
+                if(arrow) arrow.classList.toggle('rotate-180');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if(sidebar && overlay) {
+                sidebar.classList.toggle('-translate-x-full');
+                overlay.classList.toggle('hidden');
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('dark-mode-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('rinfis_theme', 'light');
+                if(icon) icon.className = "fa-solid fa-sun text-sm sm:text-base text-amber-500";
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('rinfis_theme', 'dark');
+                if(icon) icon.className = "fa-solid fa-moon text-sm sm:text-base text-slate-300";
+            }
+        }
+
+        function syncThemeIcon() {
+            const savedTheme = localStorage.getItem('rinfis_theme');
+            const icon = document.getElementById('dark-mode-icon');
+            if (savedTheme === 'dark' && icon) {
+                icon.className = "fa-solid fa-moon text-sm sm:text-base text-slate-300";
+            } else if(icon) {
+                icon.className = "fa-solid fa-sun text-sm sm:text-base text-amber-500";
+            }
+        }
+    </script>
+</body>
+</html>
