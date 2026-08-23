@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950">
+<head>
+    <!-- Skrip Anti-Flicker Dark Mode -->
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dashboard Pengguna - Rinfis POS Enterprise</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js untuk Grafik Penjualan -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS untuk Ekspor Excel Nyata -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+        }
+
+        /* Hover Card Premium (naik 2px & shadow lebih besar) */
+        .premium-hover {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+        }
+        .premium-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.12);
+        }
+        .dark .premium-hover:hover {
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Animasi Perubahan Angka */
+        @keyframes numberChange {
+            0% { transform: translateY(-8px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .animate-number-change {
+            display: inline-block;
+            animation: numberChange 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @media print {
+            aside, header, nav, button, .no-print {
+                display: none;
+            }
+            body, main {
+                background: white;
+                color: black;
+                margin: 0;
+                padding: 0;
+            }
+            .max-w-7xl {
+                max-width: 100%;
+                width: 100%;
+                padding: 0 !important;
+            }
+            .shadow-xl, .shadow-sm, .border {
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+        }
+    </style>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- Overlay untuk Sidebar Mobile -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
+
+    <!-- Sidebar / Panel Navigasi Kiri (Disesuaikan Sesuai Referensi cabang_toko.html) -->
+    <aside id="mobile-sidebar" class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-50 flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-300">
+        
+        <!-- BAGIAN ATAS (FIXED): Logo & Nama Aplikasi -->
+        <div class="shrink-0">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                        <img src="rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN TENGAH (SCROLL): Menu Navigasi Utama -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+            <nav class="space-y-1.5">
+                <!-- Dashboard -->
+                <a href="dashboard_pengguna.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-semibold text-sm transition">
+                    <i class="fa-solid fa-chart-pie w-5 shrink-0"></i>
+                    <span class="truncate">Dashboard</span>
+                </a>
+
+                <!-- Operasional (Dropdown/Group) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('operasional-menu', 'operasional-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-store w-5 shrink-0"></i>
+                            <span class="truncate">Operasional</span>
+                        </div>
+                        <i id="operasional-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="operasional-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="cabang_toko.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-shop w-4 shrink-0"></i>
+                            <span class="truncate">Cabang & Toko</span>
+                        </a>
+                        <a href="staf.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-users-gear w-4 shrink-0"></i>
+                            <span class="truncate">Staf</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Produk & Inventaris (Dropdown/Group) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('produk-menu', 'produk-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-boxes-stacked w-5 shrink-0"></i>
+                            <span class="truncate">Produk & Inventaris</span>
+                        </div>
+                        <i id="produk-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="produk-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-box w-4 shrink-0"></i>
+                            <span class="truncate">Produk</span>
+                        </a>
+                        <a href="kategori_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-tags w-4 shrink-0"></i>
+                            <span class="truncate">Kategori Produk</span>
+                        </a>
+                        <a href="bahan_baku.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-warehouse w-4 shrink-0"></i>
+                            <span class="truncate">Bahan Baku</span>
+                        </a>
+                        <a href="resep_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-book-open w-4 shrink-0"></i>
+                            <span class="truncate">Resep Produk</span>
+                        </a>
+                        <a href="riwayat_stok.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i>
+                            <span class="truncate">Riwayat Stok</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Transaksi (Dropdown/Group) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('transaksi-menu', 'transaksi-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-receipt w-5 shrink-0"></i>
+                            <span class="truncate">Transaksi</span>
+                        </div>
+                        <i id="transaksi-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="transaksi-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="kasir.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-cash-register w-4 shrink-0"></i>
+                            <span class="truncate">Kasir</span>
+                        </a>
+                        <a href="riwayat_transaksi.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i>
+                            <span class="truncate">Riwayat Transaksi</span>
+                        </a>
+                        <a href="qr_order.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-qrcode w-4 shrink-0"></i>
+                            <span class="truncate">QR Order</span>
+                        </a>
+                        <a href="daftar_pesanan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-list-check w-4 shrink-0"></i>
+                            <span class="truncate">Daftar Pesanan</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Keuangan (Dropdown/Group) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('keuangan-menu', 'keuangan-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-wallet w-5 shrink-0"></i>
+                            <span class="truncate">Keuangan</span>
+                        </div>
+                        <i id="keuangan-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="keuangan-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="akun_pembayaran.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-credit-card w-4 shrink-0"></i>
+                            <span class="truncate">Akun Pembayaran</span>
+                        </a>
+                        <a href="mutasi_kas.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-money-bill-transfer w-4 shrink-0"></i>
+                            <span class="truncate">Mutasi Kas</span>
+                        </a>
+                        <a href="tagihan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-file-invoice-dollar w-4 shrink-0"></i>
+                            <span class="truncate">Tagihan</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- BAGIAN BAWAH (FIXED): Paket, Bantuan, Feedback, Profil, & Logout -->
+        <div class="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <!-- Paket Bisnis Card -->
+            <div class="bg-indigo-50/70 dark:bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50 text-center">
+                <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 mb-0.5 flex items-center justify-center gap-1 truncate">
+                    <i class="fa-solid fa-crown text-yellow-500 shrink-0"></i> <span class="truncate">Paket Bisnis</span>
+                </div>
+                <a href="#upgrade" class="block w-full py-1 mt-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold shadow-sm transition truncate">Upgrade Paket</a>
+            </div>
+
+            <!-- Menu Bantuan, Feedback, Profil, Logout -->
+            <div class="space-y-1">
+                <a href="bantuan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-medium transition">
+                    <i class="fa-solid fa-circle-question w-4 shrink-0"></i>
+                    <span class="truncate">Bantuan</span>
+                </a>
+                <a href="feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-medium transition">
+                    <i class="fa-solid fa-comment-dots w-4 shrink-0"></i>
+                    <span class="truncate">Feedback</span>
+                </a>
+                <a href="profil.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-medium transition">
+                    <i class="fa-solid fa-user w-4 shrink-0"></i>
+                    <span class="truncate">Profil</span>
+                </a>
+                <a href="/login" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition">
+                    <i class="fa-solid fa-power-off w-4 shrink-0"></i>
+                    <span class="truncate">Logout</span>
+                </a>
+            </div>
+        </div>
+
+    </aside>
+
+    <div class="min-h-full flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950">
+        <div class="hidden md:block w-64 shrink-0"></div>
+
+        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+            <!-- HEADER TIDAK TRANSPARAN (Solid Background) -->
+            <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+                    
+                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+                        <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 transition shrink-0" title="Buka Menu Lengkap">
+                            <i class="fa-solid fa-bars text-base"></i>
+                        </button>
+                        <div class="min-w-0 flex-1">
+                            <h1 class="text-sm sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">Dashboard</h1>
+                            <div class="flex items-center gap-2">
+                                <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate hidden xs:block">Analisis performa finansial dan operasional real-time</p>
+                                <span class="hidden sm:inline text-slate-300 dark:text-slate-700">•</span>
+                                <span class="text-[10px] sm:text-xs text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-dot text-[8px] animate-pulse"></i> Terakhir diperbarui <span id="label-terakhir-diperbarui">08:42 WIB</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+                        <!-- Tooltip Filter Cabang -->
+                        <div class="relative group">
+                            <div class="flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-1.5 shadow-sm hover:border-indigo-500 dark:hover:border-indigo-400 transition">
+                                <i class="fa-solid fa-store text-indigo-600 dark:text-indigo-400 mr-1.5 text-xs sm:text-sm shrink-0"></i>
+                                <select id="select-cabang" onchange="gantiCabang(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer max-w-[100px] sm:max-w-xs truncate">
+                                    <option value="toko_utama" class="dark:bg-slate-900">Toko Utama - Bandung (Pusat)</option>
+                                    <option value="cabang_cibeunying" class="dark:bg-slate-900">Cabang Cibeunying</option>
+                                    <option value="cabang_dago" class="dark:bg-slate-900">Cabang Dago Atas</option>
+                                </select>
+                            </div>
+                            <div class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900 dark:bg-slate-800 text-white text-[10px] font-medium rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap z-50">
+                                Pilih cabang toko aktif
+                            </div>
+                        </div>
+
+                        <!-- Tooltip untuk Dark Mode -->
+                        <div class="relative group">
+                            <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 dark:hover:text-indigo-400 transition shrink-0">
+                                <i id="dark-mode-icon" class="fa-solid fa-sun text-sm sm:text-base text-amber-500"></i>
+                            </button>
+                            <div class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900 dark:bg-slate-800 text-white text-[10px] font-medium rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap z-50">
+                                Ganti mode gelap / terang
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:pl-4">
+                            <div class="hidden sm:block text-right">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate max-w-[120px]">Budi Santoso</div>
+                                <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate">Owner Utama</div>
+                            </div>
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs sm:text-sm border border-indigo-200 dark:border-indigo-800 shrink-0">
+                                BS
+                            </div>
+                            <a href="/login" class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition shrink-0" title="Keluar">
+                                <i class="fa-solid fa-power-off text-base sm:text-lg"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </header>
+
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 min-w-0 overflow-hidden">
+                
+                <div class="bg-gradient-to-r from-indigo-900 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl pointer-events-none">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                    <div class="relative z-10 min-w-0 flex-1">
+                        <span class="inline-block bg-indigo-700/60 text-indigo-200 text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full mb-3 border border-indigo-500/30">
+                            Multi-Cabang Aktif
+                        </span>
+                        <h2 id="banner-nama-toko" class="text-xl sm:text-3xl font-extrabold tracking-tight mb-2 truncate">Toko Utama - Bandung (Pusat)</h2>
+                        <p class="text-indigo-100 text-xs sm:text-base leading-relaxed">Ringkasan finansial dan operasional real-time di bawah ini berfokus pada performa profitabilitas cabang terpilih.</p>
+                    </div>
+                    
+                    <div class="relative z-10 flex flex-wrap gap-2 shrink-0 w-full md:w-auto">
+                        <div class="relative group flex-1 md:flex-none">
+                            <button onclick="eksporLaporan('excel')" class="w-full px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold rounded-xl backdrop-blur-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-excel text-emerald-400 shrink-0"></i> <span class="truncate">Unduh Excel</span>
+                            </button>
+                            <div class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900 text-white text-[10px] font-medium rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap z-50">
+                                Ekspor data ke format Excel (.xlsx)
+                            </div>
+                        </div>
+
+                        <div class="relative group flex-1 md:flex-none">
+                            <button onclick="eksporLaporan('pdf')" class="w-full px-4 py-2.5 bg-white text-indigo-900 hover:bg-indigo-50 text-xs font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-pdf text-red-500 shrink-0"></i> <span class="truncate">Cetak PDF</span>
+                            </button>
+                            <div class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900 text-white text-[10px] font-medium rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap z-50">
+                                Cetak laporan atau simpan ke PDF
+                            </div>
+                        </div>
+
+                        <div class="relative group shrink-0">
+                            <button onclick="simulasikanLoadingSkeleton()" class="px-3 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold rounded-xl backdrop-blur-md transition flex items-center justify-center">
+                                <i class="fa-solid fa-rotate"></i>
+                            </button>
+                            <div class="absolute bottom-full mb-2 right-0 px-2.5 py-1 bg-slate-900 text-white text-[10px] font-medium rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap z-50">
+                                Refresh data dashboard
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Summary Cards -->
+                <div id="cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="card-item bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover min-w-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-slate-500 dark:text-slate-400 truncate">Omzet Hari Ini</span>
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold shrink-0">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                        </div>
+                        <div class="card-content-wrap">
+                            <div id="stat-omzet" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-1 truncate">Rp 1.450.000</div>
+                            <div class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center truncate">
+                                <i class="fa-solid fa-arrow-trend-up mr-1 shrink-0"></i> <span class="truncate">+12.5% <span class="text-slate-400 dark:text-slate-500 font-normal ml-1">dari kemarin</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-item bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover min-w-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-slate-500 dark:text-slate-400 truncate">Laba Bersih Hari Ini</span>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold shrink-0">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="card-content-wrap">
+                            <div id="stat-laba" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mb-1 truncate">Rp 580.000</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                                <span class="truncate">Margin 40% dari omzet</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-item bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover min-w-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-slate-500 dark:text-slate-400 truncate">Pengeluaran Hari Ini</span>
+                            <div class="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400 flex items-center justify-center font-bold shrink-0">
+                                <i class="fa-solid fa-arrow-trend-down"></i>
+                            </div>
+                        </div>
+                        <div class="card-content-wrap">
+                            <div id="stat-pengeluaran" class="text-xl sm:text-2xl font-extrabold text-red-600 dark:text-red-400 mb-1 truncate">Rp 150.000</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                                <span class="truncate">Belanja operasional/bahan</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-item bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover min-w-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-slate-500 dark:text-slate-400 truncate">Produk Hampir Habis</span>
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold shrink-0">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                        <div class="card-content-wrap">
+                            <div id="stat-kritis" class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mb-1 truncate">4 Item</div>
+                            <div class="text-xs text-amber-700 dark:text-amber-400 font-medium truncate">
+                                <span class="truncate">Perlu restock segera</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafik Dinamis & Widget Target Penjualan Interaktif -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover flex flex-col justify-between min-w-0">
+                        <div>
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-3">
+                                <div class="min-w-0">
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white truncate">Grafik Performa Bisnis</h3>
+                                    <p id="label-grafik-sub" class="text-xs text-slate-500 dark:text-slate-400 truncate">Analisis tren data - Toko Utama (Pusat)</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                                    <select id="select-metrik-grafik" onchange="gantiMetrikGrafik(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer truncate max-w-[140px]">
+                                        <option value="omzet">Omzet Penjualan</option>
+                                        <option value="profit">Profit / Laba Bersih</option>
+                                        <option value="pengeluaran">Pengeluaran</option>
+                                        <option value="transaksi">Jumlah Transaksi</option>
+                                        <option value="produk_terjual">Produk Terjual</option>
+                                    </select>
+                                    <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold overflow-x-auto no-scrollbar max-w-full">
+                                        <button onclick="ubahFilterWaktuGrafik('hari_ini', this)" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-indigo-600 transition shrink-0">Hari Ini</button>
+                                        <button onclick="ubahFilterWaktuGrafik('7_hari', this)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition shrink-0">7 Hari</button>
+                                        <button onclick="ubahFilterWaktuGrafik('30_hari', this)" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-indigo-600 transition shrink-0">30 Hari</button>
+                                        <button onclick="ubahFilterWaktuGrafik('1_tahun', this)" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-indigo-600 transition shrink-0">1 Tahun</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6 flex flex-col justify-between min-w-0">
+                        <!-- WIDGET TARGET PENJUALAN INTERAKTIF -->
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover min-w-0">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 truncate">
+                                    <i class="fa-solid fa-bullseye text-indigo-600 shrink-0"></i> <span class="truncate">Target Penjualan Hari Ini</span>
+                                </h3>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="bukaModalTarget()" class="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 p-1 rounded transition" title="Atur Target"><i class="fa-solid fa-pen text-xs"></i></button>
+                                    <span id="target-persen" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">82%</span>
+                                </div>
+                            </div>
+                            <div id="target-teks-nominal" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mb-2 truncate">Rp 1.450.000 <span class="text-xs font-normal text-slate-500">/ Rp 1.750.000</span></div>
+                            <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-3 mb-2 overflow-hidden">
+                                <div id="target-progress-bar" class="bg-indigo-600 h-3 rounded-full transition-all duration-500" style="width: 82%;"></div>
+                            </div>
+                            <p id="target-keterangan" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Kurang Rp 300.000 lagi untuk mencapai target harian cabang.</p>
+                        </div>
+
+                        <!-- Ringkasan Bisnis Hari Ini -->
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover min-w-0 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 truncate">
+                                        <i class="fa-solid fa-clipboard-list text-indigo-600 shrink-0"></i> <span class="truncate">Ringkasan Hari Ini</span>
+                                    </h3>
+                                    <span class="text-[10px] font-medium text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded shrink-0">Otomatis</span>
+                                </div>
+                                <ul class="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                                    <li class="flex items-center space-x-2 truncate">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0"></span>
+                                        <span class="truncate"><b>128 transaksi</b> berhasil</span>
+                                    </li>
+                                    <li class="flex items-center space-x-2 truncate">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0"></span>
+                                        <span class="truncate">Rata-rata transaksi <b>Rp74.000</b></span>
+                                    </li>
+                                    <li class="flex items-center space-x-2 truncate">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                                        <span class="truncate"><b>2 produk</b> hampir habis</span>
+                                    </li>
+                                    <li class="flex items-center space-x-2 truncate">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                                        <span class="truncate">Cabang <b>Dago</b> omzet tertinggi</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">Owner bisa membaca kondisi bisnis dalam beberapa detik.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Aksi Cepat Operasional</h3>
+                    <div id="quick-actions-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                        <a href="kasir.html" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-600 dark:hover:border-indigo-500 shadow-sm premium-hover transition group flex items-center space-x-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold group-hover:scale-110 transition shrink-0">
+                                <i class="fa-solid fa-cash-register"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Tambah Transaksi</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Buka POS Kasir</div>
+                            </div>
+                        </a>
+                        <a href="bahan_baku.html" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-600 dark:hover:border-indigo-500 shadow-sm premium-hover transition group flex items-center space-x-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold group-hover:scale-110 transition shrink-0">
+                                <i class="fa-solid fa-boxes-stacked"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Restock Cepat</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Tambah stok barang</div>
+                            </div>
+                        </a>
+                        <a href="riwayat_transaksi.html" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-600 dark:hover:border-indigo-500 shadow-sm premium-hover transition group flex items-center space-x-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold group-hover:scale-110 transition shrink-0">
+                                <i class="fa-solid fa-file-lines"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Cek Laporan</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Ringkasan harian</div>
+                            </div>
+                        </a>
+                        <a href="staf.html" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-600 dark:hover:border-indigo-500 shadow-sm premium-hover transition group flex items-center space-x-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold group-hover:scale-110 transition shrink-0">
+                                <i class="fa-solid fa-user-plus"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Tambah Pegawai</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Kelola staf kasir</div>
+                            </div>
+                        </a>
+                        <button onclick="bukaModalLainnya()" class="bg-indigo-50 dark:bg-indigo-950/40 p-4 rounded-2xl border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition group flex items-center space-x-3 text-left min-w-0 col-span-2 sm:col-span-1 premium-hover">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold group-hover:scale-110 transition shrink-0 shadow-sm">
+                                <i class="fa-solid fa-ellipsis"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-indigo-900 dark:text-indigo-300 truncate">Lainnya</div>
+                                <div class="text-[10px] text-indigo-600 dark:text-indigo-400 truncate">Aksi tambahan</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Warning Stok Kritis -->
+                <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm min-w-0 premium-hover">
+                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-sm font-bold text-amber-900 dark:text-amber-300 truncate">Peringatan Stok Menipis!</h4>
+                            <p class="text-xs text-amber-700 dark:text-amber-400 truncate">Terdapat 4 item produk/bahan baku yang mencapai batas minimum stok di cabang ini.</p>
+                        </div>
+                    </div>
+                    <a href="bahan_baku.html" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm transition shrink-0 w-full sm:w-auto text-center">
+                        Kelola Stok Sekarang
+                    </a>
+                </div>
+
+                <!-- Bagian Bawah Dashboard -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="space-y-6 min-w-0">
+                        <!-- Widget Kasir & Staf Shift -->
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover min-w-0">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white truncate">Kasir & Staf Shift</h3>
+                                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full shrink-0">Shift 1 Aktif</span>
+                            </div>
+                            <div id="kasir-container" class="space-y-3">
+                                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                        <div class="relative shrink-0">
+                                            <div class="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                                                AN
+                                            </div>
+                                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></span>
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Annisa Nabila</div>
+                                            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Kasir Utama • Masuk 08:00</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-indigo-950 px-2 py-0.5 rounded shrink-0">Aktif</span>
+                                </div>
+                                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                        <div class="relative shrink-0">
+                                            <div class="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                                                RP
+                                            </div>
+                                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-amber-500 border-2 border-white dark:border-slate-900 rounded-full"></span>
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Rizky Pratama</div>
+                                            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Kasir 2 • Istirahat</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded shrink-0">Istirahat</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Widget Produk Terlaris -->
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover min-w-0">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white truncate">Produk Terlaris</h3>
+                                <span class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">Top 3</span>
+                            </div>
+                            <div id="produk-terlaris-container" class="space-y-3">
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                        <span class="text-lg shrink-0">🥇</span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Es Teh Jumbo</div>
+                                            <div class="text-[10px] text-slate-500 truncate">Minuman Favorit</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">520 terjual</span>
+                                </div>
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                        <span class="text-lg shrink-0">🥈</span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Ayam Geprek</div>
+                                            <div class="text-[10px] text-slate-500 truncate">Makanan Utama</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">410 terjual</span>
+                                </div>
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                        <span class="text-lg shrink-0">🥉</span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Mie Goreng Spesial</div>
+                                            <div class="text-[10px] text-slate-500 truncate">Makanan Cepat Saji</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">380 terjual</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Widget Transaksi Terbaru -->
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover flex flex-col justify-between min-w-0">
+                        <div class="min-w-0">
+                            <div class="flex items-center justify-between mb-4 gap-2">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white truncate">Transaksi Terbaru</h3>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button onclick="toggleEmptyStateSemuaWidget()" class="text-[10px] px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition font-semibold" title="Simulasi Toggle Empty State Semua Widget">
+                                        Test Empty State
+                                    </button>
+                                    <a href="riwayat_transaksi.html" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline truncate">Lihat Semua</a>
+                                </div>
+                            </div>
+
+                            <div id="transaksi-container" class="min-w-0">
+                                <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    <div class="py-2.5 flex items-center justify-between min-w-0">
+                                        <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                            <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold shrink-0">
+                                                <i class="fa-solid fa-receipt"></i>
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">INV/PUSAT/048</div>
+                                                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tunai • 12:15 WIB</div>
+                                            </div>
+                                        </div>
+                                        <span class="text-xs font-bold text-slate-900 dark:text-white shrink-0 ml-2">Rp 45.000</span>
+                                    </div>
+                                    <div class="py-2.5 flex items-center justify-between min-w-0">
+                                        <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                            <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold shrink-0">
+                                                <i class="fa-solid fa-qrcode"></i>
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">INV/PUSAT/047</div>
+                                                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">QRIS • 11:50 WIB</div>
+                                            </div>
+                                        </div>
+                                        <span class="text-xs font-bold text-slate-900 dark:text-white shrink-0 ml-2">Rp 120.000</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-center">
+                            <span class="text-[11px] text-slate-400 truncate block"><i class="fa-solid fa-shield-halved mr-1 text-indigo-600 dark:text-indigo-400"></i> Tersinkronisasi otomatis</span>
+                        </div>
+                    </div>
+
+                    <!-- Widget Aktivitas Terbaru -->
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover flex flex-col justify-between min-w-0">
+                        <div class="min-w-0">
+                            <div class="flex items-center justify-between mb-4 min-w-0">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 truncate">
+                                    <i class="fa-solid fa-clock-rotate-left text-indigo-600 shrink-0"></i> <span class="truncate">Aktivitas Terbaru</span>
+                                </h3>
+                                <span class="text-[10px] text-slate-400 shrink-0">5 Aktivitas</span>
+                            </div>
+                            <div id="aktivitas-container" class="space-y-3 text-xs min-w-0">
+                                <div class="flex items-start space-x-3 pb-2.5 border-b border-slate-100 dark:border-slate-800 min-w-0">
+                                    <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">08.12</span>
+                                    <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Kasir Andi login ke sistem POS</span>
+                                </div>
+                                <div class="flex items-start space-x-3 pb-2.5 border-b border-slate-100 dark:border-slate-800 min-w-0">
+                                    <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">08.15</span>
+                                    <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Produk "Kopi Susu" diperbarui</span>
+                                </div>
+                                <div class="flex items-start space-x-3 pb-2.5 border-b border-slate-100 dark:border-slate-800 min-w-0">
+                                    <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">08.30</span>
+                                    <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Transaksi Rp350.000 selesai</span>
+                                </div>
+                                <div class="flex items-start space-x-3 pb-2.5 border-b border-slate-100 dark:border-slate-800 min-w-0">
+                                    <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">09.00</span>
+                                    <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Cabang Dago tutup buku</span>
+                                </div>
+                                <div class="flex items-start space-x-3 min-w-0">
+                                    <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">09.15</span>
+                                    <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Stok bahan baku Ayam berkurang</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-center">
+                            <span class="text-[11px] text-slate-400 truncate block">Log operasional tercatat aman</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Arus Kas & Enterprise KPI -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover space-y-6 min-w-0">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4 min-w-0">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 truncate">
+                                <i class="fa-solid fa-wallet text-indigo-600 shrink-0"></i> <span class="truncate">Arus Kas & Saldo Operasional Harian</span>
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Rekapitulasi uang masuk dan keluar real-time di cabang aktif</p>
+                        </div>
+                        <a href="akun_pembayaran.html" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">Kelola Akun Kas & Bank &rarr;</a>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50 min-w-0">
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Uang Masuk (Kasir + Transfer)</span>
+                            <div class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 truncate">Rp 1.450.000</div>
+                            <span class="text-[10px] text-slate-400 mt-1 block truncate">48 Transaksi sukses tercatat</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50 min-w-0">
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Pengeluaran Operasional / Belanja</span>
+                            <div class="text-lg sm:text-xl font-extrabold text-red-600 dark:text-red-400 mt-1 truncate">Rp 150.000</div>
+                            <span class="text-[10px] text-slate-400 mt-1 block truncate">Belanja bahan baku harian</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 min-w-0">
+                            <span class="text-xs text-indigo-900 dark:text-indigo-300 font-semibold truncate block">Estimasi Saldo Kas Bersih</span>
+                            <div id="saldo-bersih-widget" class="text-lg sm:text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1 truncate">Rp 1.300.000</div>
+                            <span class="text-[10px] text-indigo-700 dark:text-indigo-400 mt-1 block truncate">Siap tutup buku kasir (Shift 1)</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 min-w-0">
+                        <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3 truncate">Enterprise KPI & Performa Cabang</h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-center">
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl min-w-0">
+                                <div class="text-[11px] text-slate-500 truncate">Average Order Value</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white mt-1 truncate">Rp 30.200</div>
+                            </div>
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl min-w-0">
+                                <div class="text-[11px] text-slate-500 truncate">Customer Hari Ini</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white mt-1 truncate">45 Orang</div>
+                            </div>
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl min-w-0">
+                                <div class="text-[11px] text-slate-500 truncate">Repeat Customer</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 truncate">32%</div>
+                            </div>
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl min-w-0">
+                                <div class="text-[11px] text-slate-500 truncate">QRIS vs Cash</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-indigo-600 dark:text-indigo-400 mt-1 truncate">65% : 35%</div>
+                            </div>
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl min-w-0">
+                                <div class="text-[11px] text-slate-500 truncate">Jam Teramai</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white mt-1 truncate">12:00 - 13:30</div>
+                            </div>
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl min-w-0">
+                                <div class="text-[11px] text-slate-500 truncate">Margin Keuntungan</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 truncate">40.0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2 min-w-0">
+                        <div class="w-6 h-6 rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                            <img src="rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-xs font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                        <span class="text-slate-300 dark:text-slate-700">|</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">&copy; 2026 Rinfis POS System. Hak Cipta Dilindungi.</p>
+                    </div>
+                    <div class="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                        <a href="bantuan.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Bantuan</a>
+                        <a href="profil.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Privasi</a>
+                        <a href="bantuan.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Ketentuan</a>
+                    </div>
+                </div>
+            </footer>
+
+            <div class="h-20 md:hidden"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Modal "Lainnya" -->
+    <div id="modal-lainnya" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Aksi Cepat Lainnya</h3>
+                <button onclick="tutupModalLainnya()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <a href="akun_pembayaran.html" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 transition text-left flex items-center space-x-3 min-w-0">
+                    <i class="fa-solid fa-wallet text-indigo-600 shrink-0"></i>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Akun Kas</div>
+                        <div class="text-[10px] text-slate-500 truncate">Cek Saldo Bank</div>
+                    </div>
+                </a>
+                <a href="cabang_toko.html" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 transition text-left flex items-center space-x-3 min-w-0">
+                    <i class="fa-solid fa-store text-indigo-600 shrink-0"></i>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Cabang Toko</div>
+                        <div class="text-[10px] text-slate-500 truncate">Kelola Outlet</div>
+                    </div>
+                </a>
+                <a href="produk.html" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 transition text-left flex items-center space-x-3 min-w-0">
+                    <i class="fa-solid fa-boxes-stacked text-indigo-600 shrink-0"></i>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Produk & Menu</div>
+                        <div class="text-[10px] text-slate-500 truncate">Daftar Menu POS</div>
+                    </div>
+                </a>
+                <a href="riwayat_transaksi.html" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 transition text-left flex items-center space-x-3 min-w-0">
+                    <i class="fa-solid fa-print text-indigo-600 shrink-0"></i>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Cetak Laporan</div>
+                        <div class="text-[10px] text-slate-500 truncate">Export & Print</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ATUR TARGET PENJUALAN INTERAKTIF -->
+    <div id="modal-atur-target" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Atur Target Penjualan</h3>
+                <button onclick="tutupModalTarget()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nominal Target Harian (Rp)</label>
+                    <input type="number" id="input-target-baru" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500" value="1750000">
+                </div>
+            </div>
+            <div class="flex items-center justify-end space-x-2 pt-2">
+                <button onclick="tutupModalTarget()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Batal</button>
+                <button onclick="simpanTargetBaru()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">Simpan Target</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-50 px-3 py-2 flex items-center justify-around shadow-lg transition-colors duration-300">
+        <a href="dashboard_pengguna.html" class="flex flex-col items-center text-indigo-600 dark:text-indigo-400 transition">
+            <i class="fa-solid fa-chart-pie text-lg mb-1"></i>
+            <span class="text-[10px] font-semibold">Dashboard</span>
+        </a>
+        <a href="produk.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+            <i class="fa-solid fa-boxes-stacked text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Produk</span>
+        </a>
+        <a href="kasir.html" class="flex flex-col items-center -top-4 relative">
+            <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-300 dark:shadow-none border-4 border-slate-50 dark:border-slate-950">
+                <i class="fa-solid fa-cash-register text-base"></i>
+            </div>
+            <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">Kasir</span>
+        </a>
+        <a href="bahan_baku.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+            <i class="fa-solid fa-warehouse text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Stok</span>
+        </a>
+        <a href="riwayat_transaksi.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+            <i class="fa-solid fa-receipt text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Laporan</span>
+        </a>
+    </nav>
+
+    <!-- Script JavaScript -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        // Fungsi Toggle Dropdown Sidebar sesuai gaya cabang_toko.html
+        function toggleSidebarDropdown(menuId, arrowId) {
+            const menu = document.getElementById(menuId);
+            const arrow = document.getElementById(arrowId);
+            if(menu) {
+                menu.classList.toggle('hidden');
+                if(arrow) {
+                    arrow.classList.toggle('rotate-180');
+                }
+            }
+        }
+
+        function bukaModalLainnya() {
+            document.getElementById('modal-lainnya').classList.remove('hidden');
+        }
+
+        function tutupModalLainnya() {
+            document.getElementById('modal-lainnya').classList.add('hidden');
+        }
+
+        function bukaModalTarget() {
+            document.getElementById('modal-atur-target').classList.remove('hidden');
+        }
+
+        function tutupModalTarget() {
+            document.getElementById('modal-atur-target').classList.add('hidden');
+        }
+
+        let targetHarianGlobal = 1750000;
+
+        function simpanTargetBaru() {
+            const val = document.getElementById('input-target-baru').value;
+            if(val && !isNaN(val)) {
+                targetHarianGlobal = parseFloat(val);
+                updateWidgetTarget();
+                tutupModalTarget();
+            }
+        }
+
+        function updateWidgetTarget() {
+            const kodeCabang = document.getElementById('select-cabang').value;
+            const omzetStr = dataCabang[kodeCabang].omzet;
+            const omzetVal = parseFloat(omzetStr.replace(/[^0-9]/g, ''));
+
+            let persen = Math.round((omzetVal / targetHarianGlobal) * 100);
+            if(persen > 100) persen = 100;
+
+            document.getElementById('target-persen').innerText = persen + '%';
+            document.getElementById('target-teks-nominal').innerHTML = `${omzetStr} <span class="text-xs font-normal text-slate-500">/ Rp ${targetHarianGlobal.toLocaleString('id-ID')}</span>`;
+            document.getElementById('target-progress-bar').style.width = persen + '%';
+
+            const selisih = targetHarianGlobal - omzetVal;
+            const ketEl = document.getElementById('target-keterangan');
+            if(selisih > 0) {
+                ketEl.innerText = `Kurang Rp ${selisih.toLocaleString('id-ID')} lagi untuk mencapai target harian cabang.`;
+            } else {
+                ketEl.innerText = `Target harian cabang berhasil tercapai! 🎉`;
+            }
+        }
+
+        function simulasikanLoadingSkeleton() {
+            const cards = document.querySelectorAll('.card-item');
+            cards.forEach(card => {
+                const wrap = card.querySelector('.card-content-wrap');
+                if (wrap) {
+                    wrap.dataset.originalHtml = wrap.innerHTML;
+                    wrap.innerHTML = `
+                        <div class="animate-pulse space-y-2 py-1">
+                            <div class="h-6 bg-slate-200 dark:bg-slate-800 rounded-lg w-3/4"></div>
+                            <div class="h-3 bg-slate-200 dark:bg-slate-800 rounded-lg w-1/2"></div>
+                        </div>
+                    `;
+                }
+            });
+
+            setTimeout(() => {
+                cards.forEach(card => {
+                    const wrap = card.querySelector('.card-content-wrap');
+                    if (wrap && wrap.dataset.originalHtml) {
+                        wrap.innerHTML = wrap.dataset.originalHtml;
+                        const mainVal = wrap.querySelector('[id^="stat-"]');
+                        if(mainVal) {
+                            mainVal.classList.add('animate-number-change');
+                            setTimeout(() => mainVal.classList.remove('animate-number-change'), 400);
+                        }
+                    }
+                });
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+                const labelUpdate = document.getElementById('label-terakhir-diperbarui');
+                if(labelUpdate) labelUpdate.innerText = timeString;
+            }, 400);
+        }
+
+        let isSemuaKosong = false;
+        function toggleEmptyStateSemuaWidget() {
+            isSemuaKosong = !isSemuaKosong;
+            
+            const kasirContainer = document.getElementById('kasir-container');
+            const produkContainer = document.getElementById('produk-terlaris-container');
+            const transaksiContainer = document.getElementById('transaksi-container');
+            const aktivitasContainer = document.getElementById('aktivitas-container');
+
+            if (isSemuaKosong) {
+                kasirContainer.innerHTML = `
+                    <div class="py-6 text-center space-y-2">
+                        <div class="text-slate-300 dark:text-slate-700 text-2xl"><i class="fa-solid fa-user-slash"></i></div>
+                        <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Belum ada kasir yang bertugas.</p>
+                    </div>
+                `;
+                produkContainer.innerHTML = `
+                    <div class="py-6 text-center space-y-2">
+                        <div class="text-slate-300 dark:text-slate-700 text-2xl"><i class="fa-solid fa-box-open"></i></div>
+                        <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Belum cukup data untuk membuat grafik.</p>
+                    </div>
+                `;
+                transaksiContainer.innerHTML = `
+                    <div class="py-8 text-center space-y-3">
+                        <div class="w-14 h-14 mx-auto bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-full flex items-center justify-center text-xl shadow-inner">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Belum ada transaksi hari ini.</p>
+                            <p class="text-[11px] text-slate-400">Transaksi baru akan muncul secara real-time.</p>
+                        </div>
+                    </div>
+                `;
+                aktivitasContainer.innerHTML = `
+                    <div class="py-6 text-center space-y-2">
+                        <div class="text-slate-300 dark:text-slate-700 text-2xl"><i class="fa-solid fa-circle-info"></i></div>
+                        <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Belum ada aktivitas.</p>
+                    </div>
+                `;
+            } else {
+                kasirContainer.innerHTML = `
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                        <div class="flex items-center space-x-3 min-w-0 flex-1">
+                            <div class="relative shrink-0">
+                                <div class="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                                    AN
+                                </div>
+                                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Annisa Nabila</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Kasir Utama • Masuk 08:00</div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-indigo-950 px-2 py-0.5 rounded shrink-0">Aktif</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                        <div class="flex items-center space-x-3 min-w-0 flex-1">
+                            <div class="relative shrink-0">
+                                <div class="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                                    RP
+                                </div>
+                                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-amber-500 border-2 border-white dark:border-slate-900 rounded-full"></span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Rizky Pratama</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Kasir 2 • Istirahat</div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded shrink-0">Istirahat</span>
+                    </div>
+                `;
+                produkContainer.innerHTML = `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                        <div class="flex items-center space-x-3 min-w-0 flex-1">
+                            <span class="text-lg shrink-0">🥇</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Es Teh Jumbo</div>
+                                <div class="text-[10px] text-slate-500 truncate">Minuman Favorit</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">520 terjual</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                        <div class="flex items-center space-x-3 min-w-0 flex-1">
+                            <span class="text-lg shrink-0">🥈</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Ayam Geprek</div>
+                                <div class="text-[10px] text-slate-500 truncate">Makanan Utama</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">410 terjual</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 min-w-0">
+                        <div class="flex items-center space-x-3 min-w-0 flex-1">
+                            <span class="text-lg shrink-0">🥉</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white truncate">Mie Goreng Spesial</div>
+                                <div class="text-[10px] text-slate-500 truncate">Makanan Cepat Saji</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">380 terjual</span>
+                    </div>
+                `;
+                transaksiContainer.innerHTML = `
+                    <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                        <div class="py-2.5 flex items-center justify-between min-w-0">
+                            <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold shrink-0">
+                                    <i class="fa-solid fa-receipt"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold text-slate-900 dark:text-white truncate">INV/PUSAT/048</div>
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tunai • 12:15 WIB</div>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-900 dark:text-white shrink-0 ml-2">Rp 45.000</span>
+                        </div>
+                        <div class="py-2.5 flex items-center justify-between min-w-0">
+                            <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold shrink-0">
+                                    <i class="fa-solid fa-qrcode"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold text-slate-900 dark:text-white truncate">INV/PUSAT/047</div>
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">QRIS • 11:50 WIB</div>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-900 dark:text-white shrink-0 ml-2">Rp 120.000</span>
+                        </div>
+                    </div>
+                `;
+                aktivitasContainer.innerHTML = `
+                    <div class="flex items-start space-x-3 pb-2.5 border-b border-slate-100 dark:border-slate-800 min-w-0">
+                        <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">08.12</span>
+                        <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Kasir Andi login ke sistem POS</span>
+                    </div>
+                    <div class="flex items-start space-x-3 pb-2.5 border-b border-slate-100 dark:border-slate-800 min-w-0">
+                        <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">08.15</span>
+                        <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Produk "Kopi Susu" diperbarui</span>
+                    </div>
+                    <div class="flex items-start space-x-3 pb-2.5 border-b border-slate-100 dark:border-slate-800 min-w-0">
+                        <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">08.30</span>
+                        <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Transaksi Rp350.000 selesai</span>
+                    </div>
+                    <div class="flex items-start space-x-3 pb-2.5 border-b border-slate-100 dark:border-slate-800 min-w-0">
+                        <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">09.00</span>
+                        <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Cabang Dago tutup buku</span>
+                    </div>
+                    <div class="flex items-start space-x-3 min-w-0">
+                        <span class="font-mono text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">09.15</span>
+                        <span class="text-slate-600 dark:text-slate-300 truncate flex-1">Stok bahan baku Ayam berkurang</span>
+                    </div>
+                `;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('rinfis_theme');
+            const icon = document.getElementById('dark-mode-icon');
+            if (savedTheme === 'dark') {
+                if(icon) icon.className = "fa-solid fa-moon text-sm sm:text-base text-slate-300";
+            } else {
+                if(icon) icon.className = "fa-solid fa-sun text-sm sm:text-base text-amber-500";
+            }
+            updateWidgetTarget();
+        });
+
+        const dataCabang = {
+            "toko_utama": {
+                nama: "Toko Utama - Bandung (Pusat)",
+                omzet: "Rp 1.450.000",
+                laba: "Rp 580.000",
+                pengeluaran: "Rp 150.000",
+                kritis: "4 Item",
+                saldoBersih: "Rp 1.300.000",
+                chartLabels: ['24 Jul', '25 Jul', '26 Jul', '27 Jul', '28 Jul', '29 Jul', '30 Jul'],
+                metrics: {
+                    omzet: [950000, 1100000, 850000, 1300000, 1250000, 1400000, 1450000],
+                    profit: [380000, 440000, 340000, 520000, 500000, 560000, 580000],
+                    pengeluaran: [120000, 150000, 100000, 200000, 130000, 140000, 150000],
+                    transaksi: [35, 42, 30, 45, 44, 46, 48],
+                    produk_terjual: [90, 110, 80, 125, 120, 135, 140]
+                }
+            },
+            "cabang_cibeunying": {
+                nama: "Cabang Cibeunying",
+                omzet: "Rp 920.000",
+                laba: "Rp 368.000",
+                pengeluaran: "Rp 110.000",
+                kritis: "2 Item",
+                saldoBersih: "Rp 810.000",
+                chartLabels: ['24 Jul', '25 Jul', '26 Jul', '27 Jul', '28 Jul', '29 Jul', '30 Jul'],
+                metrics: {
+                    omzet: [600000, 750000, 800000, 700000, 850000, 900000, 920000],
+                    profit: [240000, 300000, 320000, 280000, 340000, 360000, 368000],
+                    pengeluaran: [90000, 100000, 120000, 95000, 105000, 110000, 110000],
+                    transaksi: [22, 28, 30, 26, 30, 31, 32],
+                    produk_terjual: [60, 75, 80, 70, 85, 90, 92]
+                }
+            },
+            "cabang_dago": {
+                nama: "Cabang Dago Atas",
+                omzet: "Rp 2.100.000",
+                laba: "Rp 880.000",
+                pengeluaran: "Rp 350.000",
+                kritis: "5 Item",
+                saldoBersih: "Rp 1.950.000",
+                chartLabels: ['24 Jul', '25 Jul', '26 Jul', '27 Jul', '28 Jul', '29 Jul', '30 Jul'],
+                metrics: {
+                    omzet: [1500000, 1700000, 1600000, 1900000, 1850000, 2000000, 2100000],
+                    profit: [600000, 700000, 650000, 780000, 760000, 820000, 880000],
+                    pengeluaran: [250000, 300000, 280000, 320000, 310000, 340000, 350000],
+                    transaksi: [50, 60, 55, 68, 65, 70, 74],
+                    produk_terjual: [140, 160, 150, 180, 175, 190, 200]
+                }
+            }
+        };
+
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        let salesChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dataCabang["toko_utama"].chartLabels,
+                datasets: [{
+                    label: 'Omzet Penjualan (Rp)',
+                    data: dataCabang["toko_utama"].metrics.omzet,
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#4f46e5',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(100, 116, 139, 0.1)' }, ticks: { font: { family: 'Inter', size: 11 }, color: '#64748b' } },
+                    x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#64748b' } }
+                }
+            }
+        });
+
+        function gantiCabang(kodeCabang) {
+            simulasikanLoadingSkeleton();
+            const info = dataCabang[kodeCabang];
+            if (!info) return;
+
+            document.getElementById('banner-nama-toko').innerText = info.nama;
+            document.getElementById('stat-omzet').innerText = info.omzet;
+            document.getElementById('stat-laba').innerText = info.laba;
+            document.getElementById('stat-pengeluaran').innerText = info.pengeluaran;
+            document.getElementById('stat-kritis').innerText = info.kritis;
+            document.getElementById('saldo-bersih-widget').innerText = info.saldoBersih;
+            document.getElementById('label-grafik-sub').innerText = "Analisis tren data - " + info.nama;
+
+            const metrikAktif = document.getElementById('select-metrik-grafik').value;
+            salesChart.data.datasets[0].data = info.metrics[metrikAktif];
+            salesChart.update();
+            updateWidgetTarget();
+        }
+
+        function gantiMetrikGrafik(metrik) {
+            const kodeCabang = document.getElementById('select-cabang').value;
+            const info = dataCabang[kodeCabang];
+            if(!info) return;
+
+            salesChart.data.datasets[0].data = info.metrics[metrik];
+            
+            if(metrik === 'profit') {
+                salesChart.data.datasets[0].borderColor = '#10b981';
+                salesChart.data.datasets[0].backgroundColor = 'rgba(16, 185, 129, 0.05)';
+                salesChart.data.datasets[0].pointBackgroundColor = '#10b981';
+                salesChart.data.datasets[0].label = 'Laba Bersih (Rp)';
+            } else if(metrik === 'pengeluaran') {
+                salesChart.data.datasets[0].borderColor = '#ef4444';
+                salesChart.data.datasets[0].backgroundColor = 'rgba(239, 68, 68, 0.05)';
+                salesChart.data.datasets[0].pointBackgroundColor = '#ef4444';
+                salesChart.data.datasets[0].label = 'Pengeluaran (Rp)';
+            } else {
+                salesChart.data.datasets[0].borderColor = '#4f46e5';
+                salesChart.data.datasets[0].backgroundColor = 'rgba(79, 70, 229, 0.05)';
+                salesChart.data.datasets[0].pointBackgroundColor = '#4f46e5';
+                salesChart.data.datasets[0].label = 'Performa Bisnis';
+            }
+            salesChart.update();
+        }
+
+        function ubahFilterWaktuGrafik(filter, btn) {
+            const parent = btn.parentElement;
+            Array.from(parent.children).forEach(child => {
+                child.className = "px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-indigo-600 transition shrink-0";
+            });
+            btn.className = "px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition shrink-0";
+
+            const kodeCabang = document.getElementById('select-cabang').value;
+            const info = dataCabang[kodeCabang];
+
+            if (filter === 'hari_ini') {
+                salesChart.data.labels = ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'];
+                salesChart.data.datasets[0].data = [150000, 300000, 650000, 400000, 250000, 500000, 450000];
+            } else if (filter === '7_hari') {
+                salesChart.data.labels = info.chartLabels;
+                const metrikAktif = document.getElementById('select-metrik-grafik').value;
+                salesChart.data.datasets[0].data = info.metrics[metrikAktif];
+            } else if (filter === '30_hari') {
+                salesChart.data.labels = ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'];
+                salesChart.data.datasets[0].data = [4200000, 5100000, 4800000, 5900000];
+            } else if (filter === '1_tahun') {
+                salesChart.data.labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+                salesChart.data.datasets[0].data = [18000000, 19500000, 21000000, 20500000, 23000000, 24500000, 26000000, 25500000, 27000000, 28500000, 29000000, 32000000];
+            }
+            salesChart.update();
+        }
+
+        function eksporLaporan(tipe) {
+            const namaCabang = document.getElementById('banner-nama-toko').innerText;
+            if (tipe === 'excel') {
+                const dataRingkasan = [
+                    ["Laporan Ringkasan Dashboard Rinfis Enterprise"],
+                    ["Cabang:", namaCabang],
+                    ["Tanggal Unduh:", new Date().toLocaleDateString('id-ID')],
+                    [],
+                    ["Metrik / Indikator Finansial", "Nilai"],
+                    ["Omzet Hari Ini", document.getElementById('stat-omzet').innerText],
+                    ["Laba Bersih Hari Ini", document.getElementById('stat-laba').innerText],
+                    ["Pengeluaran Hari Ini", document.getElementById('stat-pengeluaran').innerText],
+                    ["Produk Hampir Habis", document.getElementById('stat-kritis').innerText],
+                    ["Estimasi Saldo Kas Bersih", document.getElementById('saldo-bersih-widget').innerText]
+                ];
+                const worksheet = XLSX.utils.aoa_to_sheet(dataRingkasan);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Laporan Owner");
+                XLSX.writeFile(workbook, `Laporan_Owner_Rinfis_${namaCabang.replace(/[^a-zA-Z0-9]/g, '_')}.xlsx`);
+            } else {
+                window.print();
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('dark-mode-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('rinfis_theme', 'light');
+                icon.className = "fa-solid fa-sun text-sm sm:text-base text-amber-500";
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('rinfis_theme', 'dark');
+                icon.className = "fa-solid fa-moon text-sm sm:text-base text-slate-300";
+            }
+        }
+    </script>
+</body>
+</html>

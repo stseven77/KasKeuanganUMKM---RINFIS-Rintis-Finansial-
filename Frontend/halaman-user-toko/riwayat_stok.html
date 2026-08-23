@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950">
+<head>
+    <!-- Skrip Anti-Flicker Dark Mode -->
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Riwayat Stok - Rinfis POS Enterprise</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html, body { overflow-x: hidden; width: 100%; height: 100%; margin: 0; }
+    </style>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- Overlay untuk Sidebar Mobile -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
+
+    <!-- Sidebar / Panel Navigasi Kiri (Diselaraskan Penuh) -->
+    <aside id="mobile-sidebar" class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-50 flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-300">
+        
+        <!-- BAGIAN ATAS (FIXED): Logo & Nama Aplikasi -->
+        <div class="shrink-0">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                        <img src="rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN TENGAH (SCROLL): Menu Navigasi Utama -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+            <nav class="space-y-1.5">
+                <!-- Dashboard -->
+                <a href="dashboard_pengguna.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                    <i class="fa-solid fa-chart-pie w-5 shrink-0"></i>
+                    <span class="truncate">Dashboard</span>
+                </a>
+
+                <!-- Operasional -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('operasional-menu', 'operasional-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-store w-5 shrink-0"></i>
+                            <span class="truncate">Operasional</span>
+                        </div>
+                        <i id="operasional-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="operasional-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="cabang_toko.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-shop w-4 shrink-0"></i>
+                            <span class="truncate">Cabang & Toko</span>
+                        </a>
+                        <a href="staf.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-users-gear w-4 shrink-0"></i>
+                            <span class="truncate">Staf</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Produk & Inventaris -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('produk-menu', 'produk-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-semibold text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-boxes-stacked w-5 shrink-0"></i>
+                            <span class="truncate">Produk & Inventaris</span>
+                        </div>
+                        <i id="produk-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div id="produk-menu" class="pl-4 space-y-1 border-l-2 border-indigo-100 dark:border-indigo-900/50 ml-4 my-1">
+                        <a href="produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-box w-4 shrink-0"></i>
+                            <span class="truncate">Produk</span>
+                        </a>
+                        <a href="kategori_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-tags w-4 shrink-0"></i>
+                            <span class="truncate">Kategori Produk</span>
+                        </a>
+                        <a href="bahan_baku.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-warehouse w-4 shrink-0"></i>
+                            <span class="truncate">Bahan Baku</span>
+                        </a>
+                        <a href="resep_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-book-open w-4 shrink-0"></i>
+                            <span class="truncate">Resep Produk</span>
+                        </a>
+                        <a href="riwayat_stok.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold text-xs transition">
+                            <i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i>
+                            <span class="truncate">Riwayat Stok</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Transaksi -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('transaksi-menu', 'transaksi-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-receipt w-5 shrink-0"></i>
+                            <span class="truncate">Transaksi</span>
+                        </div>
+                        <i id="transaksi-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="transaksi-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="kasir.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-cash-register w-4 shrink-0"></i>
+                            <span class="truncate">Kasir</span>
+                        </a>
+                        <a href="riwayat_transaksi.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i>
+                            <span class="truncate">Riwayat Transaksi</span>
+                        </a>
+                        <a href="qr_order.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-qrcode w-4 shrink-0"></i>
+                            <span class="truncate">QR Order</span>
+                        </a>
+                        <a href="daftar_pesanan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-list-check w-4 shrink-0"></i>
+                            <span class="truncate">Daftar Pesanan</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Keuangan (Diselaraskan Penuh) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('keuangan-menu', 'keuangan-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-wallet w-5 shrink-0"></i>
+                            <span class="truncate">Keuangan</span>
+                        </div>
+                        <i id="keuangan-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="keuangan-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="akun_pembayaran.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-credit-card w-4 shrink-0"></i>
+                            <span class="truncate">Akun Pembayaran</span>
+                        </a>
+                        <a href="mutasi_kas.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-money-bill-transfer w-4 shrink-0"></i>
+                            <span class="truncate">Mutasi Kas</span>
+                        </a>
+                        <a href="tagihan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-file-invoice-dollar w-4 shrink-0"></i>
+                            <span class="truncate">Tagihan</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- BAGIAN BAWAH (FIXED) -->
+        <div class="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <div class="bg-indigo-50/70 dark:bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50 text-center">
+                <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 mb-0.5 flex items-center justify-center gap-1 truncate">
+                    <i class="fa-solid fa-crown text-yellow-500 shrink-0"></i> <span class="truncate">Paket Bisnis</span>
+                </div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 mb-1.5 truncate">Multi-cabang aktif (3/10 Toko)</div>
+                <a href="#upgrade" class="block w-full py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold shadow-sm transition truncate">Upgrade Paket</a>
+            </div>
+
+            <div class="space-y-1">
+                <a href="bantuan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition">
+                    <i class="fa-solid fa-circle-question w-4 shrink-0"></i>
+                    <span class="truncate">Bantuan</span>
+                </a>
+                <a href="feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition">
+                    <i class="fa-solid fa-comment-dots w-4 shrink-0"></i>
+                    <span class="truncate">Feedback</span>
+                </a>
+                <a href="profil.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition">
+                    <i class="fa-solid fa-user w-4 shrink-0"></i>
+                    <span class="truncate">Profil</span>
+                </a>
+                <a href="/login" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition">
+                    <i class="fa-solid fa-power-off w-4 shrink-0"></i>
+                    <span class="truncate">Logout</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="min-h-full flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950">
+        <div class="hidden md:block w-64 shrink-0"></div>
+
+        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+            <!-- Top Navigation / Header -->
+            <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 transition shrink-0" title="Buka Menu">
+                            <i class="fa-solid fa-bars text-base"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <h1 class="text-base sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">Riwayat Stok</h1>
+                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate hidden xs:block">Pantau seluruh perubahan persediaan bahan baku.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+                        <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 transition" title="Ganti Mode Tampilan">
+                            <i id="dark-mode-icon" class="fa-solid fa-sun text-sm sm:text-base text-amber-500"></i>
+                        </button>
+                        <div class="flex items-center space-x-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:pl-4">
+                            <div class="hidden sm:block text-right">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white">Budi Santoso</div>
+                                <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">Owner Utama</div>
+                            </div>
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center font-bold text-xs sm:text-sm border border-indigo-200 shrink-0">
+                                BS
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+                
+                <!-- Statistik 4 Card -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Total Mutasi -->
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Mutasi</div>
+                            <div id="statTotalMutasi" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">48</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </div>
+                    </div>
+                    <!-- Stok Masuk -->
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] font-bold text-emerald-500 uppercase tracking-wider">Stok Masuk</div>
+                            <div id="statStokMasuk" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">+120 kg</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-arrow-down-long"></i>
+                        </div>
+                    </div>
+                    <!-- Stok Keluar -->
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] font-bold text-rose-500 uppercase tracking-wider">Stok Keluar</div>
+                            <div id="statStokKeluar" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">-85 kg</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-arrow-up-long"></i>
+                        </div>
+                    </div>
+                    <!-- Penyesuaian -->
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] font-bold text-amber-500 uppercase tracking-wider">Penyesuaian</div>
+                            <div id="statPenyesuaian" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">13</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-sliders"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian Tabel Log Riwayat -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-200 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Log Pergerakan Persediaan</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Catatan historis append-only untuk seluruh bahan baku.</p>
+                            </div>
+                            <button onclick="openTambahMutasiModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-lg transition flex items-center gap-2 shrink-0">
+                                <i class="fa-solid fa-plus"></i> Tambah Mutasi
+                            </button>
+                        </div>
+
+                        <!-- Filter & Search Bar -->
+                        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 pt-2">
+                            <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3 flex-1">
+                                <div class="relative w-full md:w-80 shrink-0">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
+                                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                    </span>
+                                    <input type="text" id="searchInput" oninput="filterLogStok()" placeholder="Cari bahan atau keterangan..." class="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                </div>
+                                <div class="grid grid-cols-1 md:flex items-center gap-2 flex-1">
+                                    <select id="filterJenis" onchange="filterLogStok()" class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 transition w-full md:w-auto">
+                                        <option value="">Semua Jenis</option>
+                                        <option value="Masuk">Stok Masuk</option>
+                                        <option value="Keluar">Stok Keluar</option>
+                                        <option value="Penyesuaian">Penyesuaian</option>
+                                    </select>
+                                    <select id="filterBahan" onchange="filterLogStok()" class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 transition w-full md:w-auto">
+                                        <option value="">Semua Bahan Baku</option>
+                                        <option value="Tepung Terigu">Tepung Terigu</option>
+                                        <option value="Gula Pasir">Gula Pasir</option>
+                                        <option value="Minyak Goreng">Minyak Goreng</option>
+                                        <option value="Beras / Nasi Putih">Beras / Nasi Putih</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between lg:justify-end gap-4 shrink-0 pt-1 lg:pt-0">
+                                <span id="counterLog" class="text-xs text-slate-500 dark:text-slate-400 font-medium">Menampilkan 3 mutasi</span>
+                                <button id="resetFilterBtn" onclick="resetFilters()" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-xmark text-xs"></i> Reset Filter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Log (Tanpa Kolom Aksi, Klik Baris untuk Detail) -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4">Tanggal & Waktu</th>
+                                    <th class="px-4 py-4">Bahan Baku</th>
+                                    <th class="px-4 py-4">Jenis Mutasi</th>
+                                    <th class="px-4 py-4 text-right">Jumlah</th>
+                                    <th class="px-4 py-4 text-right">Stok Akhir</th>
+                                    <th class="px-6 py-4">Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelLogBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                                <!-- Data akan dirender dinamis via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- Footer -->
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-6 h-6 rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                            <img src="rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-xs font-bold tracking-tight text-slate-900 dark:text-white">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                        <span class="text-slate-300 dark:text-slate-700">|</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">&copy; 2026 Rinfis POS System. Hak Cipta Dilindungi.</p>
+                    </div>
+                    <div class="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400">
+                        <a href="bantuan.html" class="hover:text-indigo-600 transition">Bantuan</a>
+                        <a href="profil.html" class="hover:text-indigo-600 transition">Privasi</a>
+                        <a href="bantuan.html" class="hover:text-indigo-600 transition">Ketentuan</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Mutasi (Mendukung 3 Jenis & Logika Penyesuaian Otomatis) -->
+    <div id="modal-tambah-mutasi" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs opacity-0 pointer-events-none transition-all duration-300">
+        <div id="modal-tambah-mutasi-box" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-all duration-300">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-file-circle-plus"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Tambah Catatan Mutasi</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Catat pergerakan stok secara append-only.</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-tambah-mutasi')" class="text-slate-400 hover:text-slate-600 p-2 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitTambahMutasi(event)" class="p-6 space-y-4">
+                <!-- Pilih Bahan Baku -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Bahan Baku *</label>
+                    <select id="inputBahan" required class="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="Tepung Terigu">Tepung Terigu (Stok Sistem: 25 kg)</option>
+                        <option value="Gula Pasir">Gula Pasir (Stok Sistem: 8 kg)</option>
+                        <option value="Minyak Goreng">Minyak Goreng (Stok Sistem: 4 L)</option>
+                        <option value="Beras / Nasi Putih">Beras / Nasi Putih (Stok Sistem: 50 kg)</option>
+                    </select>
+                </div>
+
+                <!-- Jenis Mutasi -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Jenis Mutasi *</label>
+                    <select id="inputJenis" onchange="handleJenisMutasiChange()" required class="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="Masuk">Stok Masuk</option>
+                        <option value="Keluar">Stok Keluar</option>
+                        <option value="Penyesuaian">Penyesuaian Stok Fisik</option>
+                    </select>
+                </div>
+
+                <!-- Input Standar (Masuk / Keluar) -->
+                <div id="wrapperStandardJumlah" class="space-y-1">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Jumlah * (Selalu Positif)</label>
+                    <div class="relative">
+                        <input type="number" id="inputJumlah" step="any" min="0.1" value="10" class="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <span id="labelSatuanUnit" class="absolute inset-y-0 right-0 flex items-center pr-4 text-xs font-medium text-slate-400">kg</span>
+                    </div>
+                </div>
+
+                <!-- Input Khusus Penyesuaian Stok Fisik -->
+                <div id="wrapperPenyesuaian" class="space-y-3 hidden bg-amber-50/50 dark:bg-amber-950/20 p-3.5 rounded-xl border border-amber-200/60 dark:border-amber-900/40">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-500 dark:text-slate-400">Stok Sistem Saat Ini:</span>
+                        <span id="infoStokSistem" class="font-bold text-slate-700 dark:text-slate-200">25 kg</span>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-amber-900 dark:text-amber-300">Hasil Hitung Stok Fisik *</label>
+                        <input type="number" id="inputStokFisik" step="any" min="0" value="23" oninput="hitungSelisihPenyesuaian()" class="w-full bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div class="flex justify-between text-xs pt-1 border-t border-amber-200/50 dark:border-amber-900/40">
+                        <span class="text-amber-800 dark:text-amber-400 font-medium">Selisih Otomatis:</span>
+                        <span id="infoSelisih" class="font-bold text-rose-600 dark:text-rose-400">-2 kg</span>
+                    </div>
+                </div>
+
+                <!-- Keterangan -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Keterangan / Catatan *</label>
+                    <input type="text" id="inputKeterangan" required placeholder="Contoh: Pembelian supplier / Koreksi opname" class="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                </div>
+
+                <!-- Tombol Aksi Modal -->
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="closeModal('modal-tambah-mutasi')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-lg transition">
+                        Simpan Mutasi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detail Mutasi (Saat Baris Diklik) -->
+    <div id="modal-detail-mutasi" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs opacity-0 pointer-events-none transition-all duration-300">
+        <div id="modal-detail-mutasi-box" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-sm overflow-hidden transform scale-95 transition-all duration-300">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Detail Mutasi Stok</h3>
+                </div>
+                <button onclick="closeModal('modal-detail-mutasi')" class="text-slate-400 hover:text-slate-600 p-2 transition">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-3.5 text-xs">
+                <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-500 dark:text-slate-400">Bahan Baku</span>
+                    <span id="detailBahan" class="font-bold text-slate-900 dark:text-white">Tepung Terigu</span>
+                </div>
+                <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-500 dark:text-slate-400">Waktu Transaksi</span>
+                    <span id="detailWaktu" class="font-medium text-slate-700 dark:text-slate-300">10 Agu 2026, 14:32</span>
+                </div>
+                <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-500 dark:text-slate-400">Jenis Mutasi</span>
+                    <span id="detailJenis" class="font-semibold">Stok Masuk</span>
+                </div>
+                <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-500 dark:text-slate-400">Jumlah Perubahan</span>
+                    <span id="detailJumlah" class="font-bold text-emerald-600">+20 kg</span>
+                </div>
+                <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-500 dark:text-slate-400">Stok Sebelum</span>
+                    <span id="detailStokSebelum" class="font-medium text-slate-700 dark:text-slate-300">5 kg</span>
+                </div>
+                <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-500 dark:text-slate-400">Stok Sesudah</span>
+                    <span id="detailStokSesudah" class="font-bold text-slate-900 dark:text-white">25 kg</span>
+                </div>
+                <div class="space-y-1 pt-1">
+                    <span class="text-slate-500 dark:text-slate-400 block">Keterangan / Catatan:</span>
+                    <p id="detailKeterangan" class="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl text-slate-700 dark:text-slate-300 font-medium italic">Pembelian bahan baku</p>
+                </div>
+
+                <div class="pt-2">
+                    <button type="button" onclick="closeModal('modal-detail-mutasi')" class="w-full py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-semibold rounded-xl transition">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-50 px-3 py-2 flex items-center justify-around shadow-lg transition-colors duration-300">
+        <a href="dashboard_pengguna.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 transition py-1">
+            <i class="fa-solid fa-chart-pie text-base mb-0.5"></i>
+            <span class="text-[10px] font-medium">Dashboard</span>
+        </a>
+        <a href="cabang_toko.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 transition py-1">
+            <i class="fa-solid fa-store text-base mb-0.5"></i>
+            <span class="text-[10px] font-semibold">Cabang</span>
+        </a>
+        <a href="kasir.html" class="flex flex-col items-center -top-4 relative">
+            <div class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-lg border-4 border-slate-50 dark:border-slate-950 transition">
+                <i class="fa-solid fa-cash-register text-base"></i>
+            </div>
+            <span class="text-[10px] font-bold text-indigo-600 mt-0.5">Kasir</span>
+        </a>
+        <a href="resep_produk.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 transition py-1">
+            <i class="fa-solid fa-book-open text-base mb-0.5"></i>
+            <span class="text-[10px] font-medium">Resep</span>
+        </a>
+        <a href="riwayat_stok.html" class="flex flex-col items-center text-indigo-600 transition py-1">
+            <i class="fa-solid fa-clock-rotate-left text-base mb-0.5"></i>
+            <span class="text-[10px] font-bold">Riwayat</span>
+        </a>
+    </nav>
+
+    <!-- Script JavaScript Logika Pergerakan Stok -->
+    <script>
+        // Database Simulasi Log Riwayat Stok (Append-only)
+        let masterLogStok = [
+            {
+                id: 1,
+                tanggal: "10 Agu 2026",
+                waktu: "14:32",
+                bahan: "Tepung Terigu",
+                jenis: "Masuk",
+                jumlahVal: 20,
+                satuan: "kg",
+                stokSebelum: 5,
+                stokSesudah: 25,
+                keterangan: "Pembelian supplier utama"
+            },
+            {
+                id: 2,
+                tanggal: "10 Agu 2026",
+                waktu: "11:15",
+                bahan: "Gula Pasir",
+                jenis: "Keluar",
+                jumlahVal: -2,
+                satuan: "kg",
+                stokSebelum: 10,
+                stokSesudah: 8,
+                keterangan: "Produksi Nasi Goreng Spesial"
+            },
+            {
+                id: 3,
+                tanggal: "09 Agu 2026",
+                waktu: "16:40",
+                bahan: "Minyak Goreng",
+                jenis: "Penyesuaian",
+                jumlahVal: -1,
+                satuan: "L",
+                stokSebelum: 5,
+                stokSesudah: 4,
+                keterangan: "Koreksi selisih stok fisik"
+            }
+        ];
+
+        // Render Tabel saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTabelLog(masterLogStok);
+            syncThemeIcon();
+        });
+
+        function renderTabelLog(dataArray) {
+            const tbody = document.getElementById('tabelLogBody');
+            const counter = document.getElementById('counterLog');
+            if(!tbody) return;
+
+            let html = '';
+            if(dataArray.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400 text-xs">Tidak ada data riwayat stok yang cocok.</td></tr>`;
+                counter.innerText = "Menampilkan 0 mutasi";
+                return;
+            }
+
+            dataArray.forEach(item => {
+                let badgeClass = "";
+                let badgeText = "";
+                let displayJumlah = "";
+
+                if(item.jenis === "Masuk") {
+                    badgeClass = "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 border-emerald-200";
+                    badgeText = "Stok Masuk";
+                    displayJumlah = `+${item.jumlahVal} ${item.satuan}`;
+                } else if(item.jenis === "Keluar") {
+                    badgeClass = "bg-rose-50 dark:bg-rose-950/40 text-rose-600 border-rose-200";
+                    badgeText = "Stok Keluar";
+                    displayJumlah = `${item.jumlahVal} ${item.satuan}`; // Sudah negatif
+                } else {
+                    badgeClass = "bg-amber-50 dark:bg-amber-950/40 text-amber-600 border-amber-200";
+                    badgeText = "Penyesuaian";
+                    displayJumlah = `${item.jumlahVal >= 0 ? '+' : ''}${item.jumlahVal} ${item.satuan}`;
+                }
+
+                html += `
+                    <tr onclick="openDetailMutasi(${item.id})" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer transition">
+                        <td class="px-6 py-4 font-medium text-slate-600 dark:text-slate-300">
+                            <div>${item.tanggal}</div>
+                            <div class="text-[10px] text-slate-400">${item.waktu}</div>
+                        </td>
+                        <td class="px-4 py-4 font-bold text-slate-900 dark:text-white">${item.bahan}</td>
+                        <td class="px-4 py-4">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                                ${badgeText}
+                            </span>
+                        </td>
+                        <td class="px-4 py-4 text-right font-bold ${item.jumlahVal > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                            ${displayJumlah}
+                        </td>
+                        <td class="px-4 py-4 text-right font-semibold text-slate-700 dark:text-slate-300">
+                            ${item.stokSesudah} ${item.satuan}
+                        </td>
+                        <td class="px-6 py-4 text-slate-500 dark:text-slate-400 truncate max-w-xs">
+                            ${item.keterangan}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            counter.innerText = `Menampilkan ${dataArray.length} mutasi`;
+        }
+
+        // Filter & Search Logic
+        function filterLogStok() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const jenisVal = document.getElementById('filterJenis').value;
+            const bahanVal = document.getElementById('filterBahan').value;
+            const resetBtn = document.getElementById('resetFilterBtn');
+
+            if(keyword || jenisVal || bahanVal) {
+                resetBtn.classList.remove('hidden');
+                resetBtn.classList.add('flex');
+            } else {
+                resetBtn.classList.add('hidden');
+                resetBtn.classList.remove('flex');
+            }
+
+            const filtered = masterLogStok.filter(item => {
+                const matchKeyword = item.bahan.toLowerCase().includes(keyword) || item.keterangan.toLowerCase().includes(keyword);
+                const matchJenis = jenisVal === "" || item.jenis === jenisVal;
+                const matchBahan = bahanVal === "" || item.bahan === bahanVal;
+                return matchKeyword && matchJenis && matchBahan;
+            });
+
+            renderTabelLog(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterJenis').value = '';
+            document.getElementById('filterBahan').value = '';
+            document.getElementById('resetFilterBtn').classList.add('hidden');
+            renderTabelLog(masterLogStok);
+        }
+
+        // Modal Tambah Mutasi Management
+        function openTambahMutasiModal() {
+            document.getElementById('inputJumlah').value = "10";
+            document.getElementById('inputKeterangan').value = "";
+            document.getElementById('filterJenis').value = "";
+            handleJenisMutasiChange();
+            openModal('modal-tambah-mutasi');
+        }
+
+        function handleJenisMutasiChange() {
+            const jenis = document.getElementById('inputJenis').value;
+            const standardWrapper = document.getElementById('wrapperStandardJumlah');
+            const penyesuaianWrapper = document.getElementById('wrapperPenyesuaian');
+
+            if(jenis === "Penyesuaian") {
+                standardWrapper.classList.add('hidden');
+                penyesuaianWrapper.classList.remove('hidden');
+                hitungSelisihPenyesuaian();
+            } else {
+                standardWrapper.classList.remove('hidden');
+                penyesuaianWrapper.classList.add('hidden');
+            }
+        }
+
+        function hitungSelisihPenyesuaian() {
+            const bahan = document.getElementById('inputBahan').value;
+            let stokSistem = 25;
+            if(bahan === "Gula Pasir") stokSistem = 8;
+            if(bahan === "Minyak Goreng") stokSistem = 4;
+            if(bahan === "Beras / Nasi Putih") stokSistem = 50;
+
+            document.getElementById('infoStokSistem').innerText = stokSistem + " " + getSatuanBahan(bahan);
+            
+            const stokFisikInput = parseFloat(document.getElementById('inputStokFisik').value) || 0;
+            const selisih = stokFisikInput - stokSistem;
+
+            const selisihLabel = document.getElementById('infoSelisih');
+            if(selisih >= 0) {
+                selisihLabel.className = "font-bold text-emerald-600 dark:text-emerald-400";
+                selisihLabel.innerText = `+${selisih} ${getSatuanBahan(bahan)}`;
+            } else {
+                selisihLabel.className = "font-bold text-rose-600 dark:text-rose-400";
+                selisihLabel.innerText = `${selisih} ${getSatuanBahan(bahan)}`;
+            }
+        }
+
+        function getSatuanBahan(namaBahan) {
+            if(namaBahan.includes("Minyak")) return "L";
+            return "kg";
+        }
+
+        // Proses Submit Tambah Mutasi (Append-only)
+        function submitTambahMutasi(e) {
+            e.preventDefault();
+            const bahan = document.getElementById('inputBahan').value;
+            const jenis = document.getElementById('inputJenis').value;
+            const keterangan = document.getElementById('inputKeterangan').value;
+
+            let stokSebelum = 25;
+            if(bahan === "Gula Pasir") stokSebelum = 8;
+            if(bahan === "Minyak Goreng") stokSebelum = 4;
+            if(bahan === "Beras / Nasi Putih") stokSebelum = 50;
+
+            let finalJumlahVal = 0;
+            let stokSesudah = stokSebelum;
+
+            if(jenis === "Masuk") {
+                const val = parseFloat(document.getElementById('inputJumlah').value) || 0;
+                finalJumlahVal = val;
+                stokSesudah = stokSebelum + val;
+            } else if(jenis === "Keluar") {
+                const val = parseFloat(document.getElementById('inputJumlah').value) || 0;
+                finalJumlahVal = -Math.abs(val);
+                stokSesudah = stokSebelum - Math.abs(val);
+            } else {
+                const stokFisik = parseFloat(document.getElementById('inputStokFisik').value) || 0;
+                finalJumlahVal = stokFisik - stokSebelum;
+                stokSesudah = stokFisik;
+            }
+
+            const newLog = {
+                id: masterLogStok.length + 1,
+                tanggal: "10 Agu 2026",
+                waktu: "12:50",
+                bahan: bahan,
+                jenis: jenis,
+                jumlahVal: finalJumlahVal,
+                satuan: getSatuanBahan(bahan),
+                stokSebelum: stokSebelum,
+                stokSesudah: stokSesudah,
+                keterangan: keterangan
+            };
+
+            masterLogStok.unshift(newLog);
+            renderTabelLog(masterLogStok);
+            closeModal('modal-tambah-mutasi');
+        }
+
+        // Modal Detail Mutasi
+        function openDetailMutasi(id) {
+            const item = masterLogStok.find(x => x.id === id);
+            if(!item) return;
+
+            document.getElementById('detailBahan').innerText = item.bahan;
+            document.getElementById('detailWaktu').innerText = `${item.tanggal}, ${item.waktu}`;
+            document.getElementById('detailJenis').innerText = item.jenis;
+            
+            const jumlahEl = document.getElementById('detailJumlah');
+            jumlahEl.innerText = `${item.jumlahVal >= 0 ? '+' : ''}${item.jumlahVal} ${item.satuan}`;
+            jumlahEl.className = item.jumlahVal >= 0 ? "font-bold text-emerald-600" : "font-bold text-rose-600";
+
+            document.getElementById('detailStokSebelum').innerText = `${item.stokSebelum} ${item.satuan}`;
+            document.getElementById('detailStokSesudah').innerText = `${item.stokSesudah} ${item.satuan}`;
+            document.getElementById('detailKeterangan').innerText = item.keterangan;
+
+            openModal('modal-detail-mutasi');
+        }
+
+        // Helper UI Modals & Sidebar
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const box = document.getElementById(modalId + '-box');
+            if(modal && box) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const box = document.getElementById(modalId + '-box');
+            if(modal && box) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                box.classList.remove('scale-100');
+                box.classList.add('scale-95');
+            }
+        }
+
+        function toggleSidebarDropdown(menuId, arrowId) {
+            const menu = document.getElementById(menuId);
+            const arrow = document.getElementById(arrowId);
+            if(menu) {
+                menu.classList.toggle('hidden');
+                if(arrow) arrow.classList.toggle('rotate-180');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('dark-mode-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('rinfis_theme', 'light');
+                icon.className = "fa-solid fa-sun text-sm sm:text-base text-amber-500";
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('rinfis_theme', 'dark');
+                icon.className = "fa-solid fa-moon text-sm sm:text-base text-slate-300";
+            }
+        }
+
+        function syncThemeIcon() {
+            const savedTheme = localStorage.getItem('rinfis_theme');
+            const icon = document.getElementById('dark-mode-icon');
+            if (savedTheme === 'dark' && icon) {
+                icon.className = "fa-solid fa-moon text-sm sm:text-base text-slate-300";
+            } else if(icon) {
+                icon.className = "fa-solid fa-sun text-sm sm:text-base text-amber-500";
+            }
+        }
+    </script>
+</body>
+</html>

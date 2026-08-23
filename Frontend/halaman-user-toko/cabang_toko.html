@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950">
+<head>
+    <!-- Skrip Anti-Flicker Dark Mode -->
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cabang Toko - Rinfis POS Enterprise</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.5/lib/index.min.js"></script> <!-- Diperbarui dari kode sumber asli -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+        }
+
+        .premium-hover {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+        }
+        .premium-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.12);
+        }
+        .dark .premium-hover:hover {
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.4);
+        }
+    </style>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- Overlay untuk Sidebar Mobile -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
+
+    <!-- Sidebar / Panel Navigasi Kiri -->
+    <aside id="mobile-sidebar" class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-50 flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-300">
+        
+        <!-- BAGIAN ATAS (FIXED): Logo & Nama Aplikasi -->
+        <div class="shrink-0">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                        <img src="rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN TENGAH (SCROLL): Menu Navigasi Utama -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+            <nav class="space-y-1.5">
+                <!-- Dashboard -->
+                <a href="dashboard_pengguna.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                    <i class="fa-solid fa-chart-pie w-5 shrink-0"></i>
+                    <span class="truncate">Dashboard</span>
+                </a>
+
+                <!-- Operasional (Dropdown/Group) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('operasional-menu', 'operasional-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-semibold text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-store w-5 shrink-0"></i>
+                            <span class="truncate">Operasional</span>
+                        </div>
+                        <i id="operasional-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="operasional-menu" class="pl-4 space-y-1 border-l-2 border-indigo-100 dark:border-indigo-900/50 ml-4 my-1">
+                        <a href="cabang_toko.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold text-xs transition">
+                            <i class="fa-solid fa-shop w-4 shrink-0"></i>
+                            <span class="truncate">Cabang & Toko</span>
+                        </a>
+                        <a href="staf.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-users-gear w-4 shrink-0"></i>
+                            <span class="truncate">Staf</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Produk & Inventaris (Dropdown/Group) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('produk-menu', 'produk-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-boxes-stacked w-5 shrink-0"></i>
+                            <span class="truncate">Produk & Inventaris</span>
+                        </div>
+                        <i id="produk-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="produk-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-box w-4 shrink-0"></i>
+                            <span class="truncate">Produk</span>
+                        </a>
+                        <a href="kategori_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-tags w-4 shrink-0"></i>
+                            <span class="truncate">Kategori Produk</span>
+                        </a>
+                        <a href="bahan_baku.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-warehouse w-4 shrink-0"></i>
+                            <span class="truncate">Bahan Baku</span>
+                        </a>
+                        <a href="resep_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-book-open w-4 shrink-0"></i>
+                            <span class="truncate">Resep Produk</span>
+                        </a>
+                        <a href="riwayat_stok.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i>
+                            <span class="truncate">Riwayat Stok</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Transaksi (Dropdown/Group) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('transaksi-menu', 'transaksi-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-receipt w-5 shrink-0"></i>
+                            <span class="truncate">Transaksi</span>
+                        </div>
+                        <i id="transaksi-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="transaksi-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="kasir.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-cash-register w-4 shrink-0"></i>
+                            <span class="truncate">Kasir</span>
+                        </a>
+                        <a href="riwayat_transaksi.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i>
+                            <span class="truncate">Riwayat Transaksi</span>
+                        </a>
+                        <a href="qr_order.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-qrcode w-4 shrink-0"></i>
+                            <span class="truncate">QR Order</span>
+                        </a>
+                        <a href="daftar_pesanan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-list-check w-4 shrink-0"></i>
+                            <span class="truncate">Daftar Pesanan</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Keuangan (Dropdown/Group) -->
+                <div class="space-y-1">
+                    <button onclick="toggleSidebarDropdown('keuangan-menu', 'keuangan-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition">
+                        <div class="flex items-center space-x-3 truncate">
+                            <i class="fa-solid fa-wallet w-5 shrink-0"></i>
+                            <span class="truncate">Keuangan</span>
+                        </div>
+                        <i id="keuangan-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="keuangan-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1">
+                        <a href="akun_pembayaran.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-credit-card w-4 shrink-0"></i>
+                            <span class="truncate">Akun Pembayaran</span>
+                        </a>
+                        <a href="mutasi_kas.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-money-bill-transfer w-4 shrink-0"></i>
+                            <span class="truncate">Mutasi Kas</span>
+                        </a>
+                        <a href="tagihan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-xs transition">
+                            <i class="fa-solid fa-file-invoice-dollar w-4 shrink-0"></i>
+                            <span class="truncate">Tagihan</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- BAGIAN BAWAH (FIXED): Paket, Bantuan, Feedback, Profil, & Logout -->
+        <div class="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <!-- Paket Bisnis Card -->
+            <div class="bg-indigo-50/70 dark:bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50 text-center">
+                <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 mb-0.5 flex items-center justify-center gap-1 truncate">
+                    <i class="fa-solid fa-crown text-yellow-500 shrink-0"></i> <span class="truncate">Paket Bisnis</span>
+                </div>
+                <a href="#upgrade" class="block w-full py-1 mt-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold shadow-sm transition truncate">Upgrade Paket</a>
+            </div>
+
+            <!-- Menu Bantuan, Feedback, Profil, Logout -->
+            <div class="space-y-1">
+                <a href="bantuan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-medium transition">
+                    <i class="fa-solid fa-circle-question w-4 shrink-0"></i>
+                    <span class="truncate">Bantuan</span>
+                </a>
+                <a href="feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-medium transition">
+                    <i class="fa-solid fa-comment-dots w-4 shrink-0"></i>
+                    <span class="truncate">Feedback</span>
+                </a>
+                <a href="profil.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-medium transition">
+                    <i class="fa-solid fa-user w-4 shrink-0"></i>
+                    <span class="truncate">Profil</span>
+                </a>
+                <a href="/login" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition">
+                    <i class="fa-solid fa-power-off w-4 shrink-0"></i>
+                    <span class="truncate">Logout</span>
+                </a>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="min-h-full flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950">
+        <!-- Spacer Kiri khusus Desktop -->
+        <div class="hidden md:block w-64 shrink-0"></div>
+
+        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+            <!-- Top Navigation / Header -->
+            <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0" title="Buka Menu">
+                            <i class="fa-solid fa-bars text-base"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <h1 class="text-base sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">Command Center Multi-Cabang</h1>
+                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate hidden xs:block">Pusat kendali operasional, performa, dan konfig cabang aktif</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+                        <!-- Pilihan Cabang Aktif Cepat di Header -->
+                        <div class="relative hidden xl:block">
+                            <button onclick="toggleActiveBranchDropdown(event)" class="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
+                                <i class="fa-solid fa-store"></i>
+                                <span id="header-active-branch-name">Memuat...</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                            <div id="active-branch-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 py-2 z-50">
+                                <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pilih Konteks Cabang Aktif</div>
+                                <div id="dropdown-branch-list" class="max-h-48 overflow-y-auto no-scrollbar py-1">
+                                    <!-- List injected by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 dark:hover:text-indigo-400 transition" title="Ganti Mode Tampilan">
+                            <i id="dark-mode-icon" class="fa-solid fa-sun text-sm sm:text-base text-amber-500"></i>
+                        </button>
+                        <div class="flex items-center space-x-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:pl-4">
+                            <div class="hidden sm:block text-right">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white">Budi Santoso</div>
+                                <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">Owner Utama</div>
+                            </div>
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs sm:text-sm border border-indigo-200 dark:border-indigo-800 shrink-0">
+                                BS
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+                
+                <!-- Pilihan Cabang Aktif Mobile/Tablet Bar -->
+                <div class="bg-indigo-900 text-white p-4 rounded-2xl shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 xl:hidden">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-indigo-300 text-lg shrink-0">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-indigo-200 uppercase tracking-wider font-semibold block">Cabang Konteks Aktif Saat Ini</span>
+                            <span id="mobile-active-branch-label" class="text-sm sm:text-base font-bold text-white">Memuat...</span>
+                        </div>
+                    </div>
+                    <select id="select-active-branch-mobile" onchange="changeActiveBranch(this.value)" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-xs font-semibold text-white focus:outline-none cursor-pointer">
+                        <!-- Options injected by JS -->
+                    </select>
+                </div>
+
+                <!-- Statistik di Atas Grid -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover flex items-center space-x-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg font-bold shrink-0">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Total Cabang</span>
+                            <span id="stat-total-cabang" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">3 Cabang</span>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover flex items-center space-x-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg font-bold shrink-0">
+                            <i class="fa-solid fa-cash-register"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium" title="Jumlah kasir aktif bertugas">Kasir Aktif / Staf</span>
+                            <span id="stat-total-kasir" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">0 / 0</span>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover flex items-center space-x-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg font-bold shrink-0">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Total Omzet Hari Ini</span>
+                            <span id="stat-total-omzet" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Rp 0</span>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover flex items-center space-x-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg font-bold shrink-0">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Cabang Terbaik</span>
+                            <span id="stat-best-branch" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate block">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistik Perbandingan Cabang (Tabel Komparatif Cepat) -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-simple text-indigo-600"></i> Performa Komparatif Cabang
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Analisis cepat performa omzet, transaksi, dan stok antar outlet secara berdampingan.</p>
+                        </div>
+                        <span class="hidden sm:inline-block px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">Realtime Matrix</span>
+                    </div>
+
+                    <div class="overflow-x-auto no-scrollbar">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                                    <th class="py-3 px-4">Nama Cabang & Kode</th>
+                                    <th class="py-3 px-4">Omzet Hari Ini</th>
+                                    <th class="py-3 px-4">Transaksi</th>
+                                    <th class="py-3 px-4">Stok Aman (%)</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4 text-right">Aksi Cepat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comparison-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Header Banner / Kontrol -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Daftar Outlet Aktif & Arsip</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Total terdaftar: <span id="counter-cabang" class="font-bold text-indigo-600 dark:text-indigo-400">3</span> dari maksimal 10 toko.</p>
+                    </div>
+                    <button onclick="openFormModal()" class="w-full sm:w-auto text-center px-4 py-3 sm:py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-200 dark:shadow-none transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Tambah Cabang Baru
+                    </button>
+                </div>
+
+                <!-- Toolbar Pencarian & Filter Realtime -->
+                <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="relative flex-1">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                        </span>
+                        <input type="text" id="input-search" oninput="filterCabang()" placeholder="Cari berdasarkan nama cabang, kode, atau alamat..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition">
+                    </div>
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+                        <button onclick="setFilter('Semua', this)" class="filter-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold shrink-0 transition">Semua</button>
+                        <button onclick="setFilter('Pusat', this)" class="filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition">Pusat</button>
+                        <button onclick="setFilter('Cabang', this)" class="filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition">Cabang</button>
+                        <button onclick="setFilter('Aktif', this)" class="filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition">Aktif</button>
+                        <button onclick="setFilter('Arsip', this)" class="filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition">🗃️ Arsip</button>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Cabang Toko -->
+                <div id="grid-toko" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-4 max-w-5xl mx-auto">
+                    <!-- Data default dimasukkan via JS -->
+                </div>
+
+            </main>
+
+            <!-- Footer -->
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-6 h-6 rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                            <img src="rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-xs font-bold tracking-tight text-slate-900 dark:text-white">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                        <span class="text-slate-300 dark:text-slate-700">|</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">&copy; 2026 Rinfis POS System. Hak Cipta Dilindungi.</p>
+                    </div>
+                    <div class="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400">
+                        <a href="bantuan.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Bantuan</a>
+                        <a href="profil.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Privasi</a>
+                        <a href="bantuan.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Ketentuan</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-50 px-3 py-2 flex items-center justify-around shadow-lg transition-colors duration-300">
+        <a href="dashboard_pengguna.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition py-1">
+            <i class="fa-solid fa-chart-pie text-base mb-0.5"></i>
+            <span class="text-[10px] font-medium">Dashboard</span>
+        </a>
+        <a href="cabang_toko.html" class="flex flex-col items-center text-indigo-600 dark:text-indigo-400 transition py-1">
+            <i class="fa-solid fa-store text-base mb-0.5"></i>
+            <span class="text-[10px] font-semibold">Cabang</span>
+        </a>
+        <a href="kasir.html" class="flex flex-col items-center -top-4 relative">
+            <div class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-lg shadow-indigo-300 dark:shadow-none border-4 border-slate-50 dark:border-slate-950 transition">
+                <i class="fa-solid fa-cash-register text-base"></i>
+            </div>
+            <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">Kasir</span>
+        </a>
+        <a href="bahan_baku.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition py-1">
+            <i class="fa-solid fa-warehouse text-base mb-0.5"></i>
+            <span class="text-[10px] font-medium">Stok</span>
+        </a>
+        <a href="riwayat_transaksi.html" class="flex flex-col items-center text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition py-1">
+            <i class="fa-solid fa-receipt text-base mb-0.5"></i>
+            <span class="text-[10px] font-medium">Laporan</span>
+        </a>
+    </nav>
+
+    <!-- Modal Form Tambah / Edit Cabang Terintegrasi -->
+    <div id="form-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                    <div>
+                        <h3 id="form-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Tambah Cabang Baru</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Lengkapi informasi operasional dan konfigurasi outlet</p>
+                    </div>
+                </div>
+                <button onclick="closeFormModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="branch-form" onsubmit="handleFormSubmit(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="edit-branch-id">
+
+                <!-- Nama & Kode Cabang -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2 space-y-1.5">
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300">Nama Cabang <span class="text-red-500">*</span></label>
+                        <input type="text" id="input-nama" required placeholder="Cth: Rinfis Dago" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300">Kode Cabang <span class="text-[10px] text-slate-400">(Otomatis)</span></label>
+                        <input type="text" id="input-kode" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-mono font-bold cursor-not-allowed">
+                    </div>
+                </div>
+
+                <!-- Tipe & Status Cabang -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300">Tipe Outlet</label>
+                        <select id="input-tipe" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition">
+                            <option value="Cabang">Cabang</option>
+                            <option value="Pusat">Pusat</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300">Status Cabang</label>
+                        <select id="input-status" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition">
+                            <option value="Aktif">🟢 Aktif</option>
+                            <option value="Maintenance">🟠 Maintenance</option>
+                            <option value="Tutup">🔴 Tutup sementara</option>
+                            <option value="Arsip">⚫ Tidak aktif / Arsip</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Jam Operasional -->
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-800/40 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                    <div class="space-y-1.5">
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300">Jam Buka</label>
+                        <input type="text" id="input-jam-buka" value="08:00" placeholder="08:00" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300">Jam Tutup</label>
+                        <input type="text" id="input-jam-tutup" value="21:00" placeholder="21:00" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition">
+                    </div>
+                </div>
+
+                <!-- Penanggung Jawab Cabang -->
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300">Penanggung Jawab (Manager)</label>
+                    <select id="input-manager" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition">
+                        <option value="Budi Santoso">Budi Santoso (Owner Utama)</option>
+                        <option value="Siti Rahma">Siti Rahma</option>
+                        <option value="Andi Wijaya">Andi Wijaya</option>
+                        <option value="Rina Melati">Rina Melati</option>
+                        <option value="Joko Anwar">Joko Anwar</option>
+                    </select>
+                </div>
+
+                <!-- Alamat & Telepon -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300">Alamat Lengkap</label>
+                        <input type="text" id="input-alamat" required placeholder="Cth: Jl. Ir. H. Juanda No. 120" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300">Nomor Telepon Cabang</label>
+                        <input type="text" id="input-telepon" placeholder="Cth: 022-4231122" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition">
+                    </div>
+                </div>
+
+                <!-- Catatan Internal -->
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300">Catatan Internal <span class="text-[10px] text-slate-400">(Hanya Owner/Manager)</span></label>
+                    <textarea id="input-catatan" rows="2" placeholder="Cth: Cabang ini menggunakan gudang belakang untuk penyimpanan bahan baku..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition"></textarea>
+                </div>
+
+                <!-- Foto/Logo Cabang -->
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300">Foto / Logo Cabang (Opsional)</label>
+                    <div class="flex items-center gap-3">
+                        <div id="photo-preview-box" class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center border border-indigo-100 dark:border-indigo-900 shrink-0 overflow-hidden font-bold">
+                            <i class="fa-solid fa-camera"></i>
+                        </div>
+                        <input type="file" id="input-foto" accept="image/*" onchange="previewImage(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-950 dark:file:text-indigo-300 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-semibold transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md shadow-indigo-200 dark:shadow-none transition">Simpan Cabang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Sebelum Menyimpan -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-2xl border border-indigo-100 dark:border-indigo-900/50">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Simpan Cabang?</h3>
+                <div id="confirm-modal-details" class="text-xs text-slate-500 dark:text-slate-400 mt-2 space-y-1 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl text-left">
+                    <!-- Dinamis terisi dari form -->
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs transition">Kembali</button>
+                <button onclick="executeSaveBranch()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition shadow-md shadow-indigo-200 dark:shadow-none">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Arsip Modern -->
+    <div id="delete-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto text-2xl border border-amber-100 dark:border-amber-900/50">
+                <i class="fa-solid fa-box-archive"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Arsipkan Cabang Toko?</h3>
+                <p id="delete-modal-text" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cabang tidak lagi aktif, tetapi seluruh transaksi historis dan laporan tetap tersimpan aman.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeDeleteModal()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs transition">Batal</button>
+                <button id="confirm-delete-btn" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition shadow-md shadow-amber-200 dark:shadow-none">🗃️ Arsipkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Pulihkan Cabang -->
+    <div id="restore-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto text-2xl border border-emerald-100 dark:border-emerald-900/50">
+                <i class="fa-solid fa-rotate-left"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Pulihkan Cabang Toko?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cabang akan diaktifkan kembali ke dalam sistem operasional dan dapat digunakan kembali untuk bertransaksi.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeRestoreModal()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs transition">Batal</button>
+                <button id="confirm-restore-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition shadow-md shadow-emerald-200 dark:shadow-none">Pulihkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus Permanen -->
+    <div id="permanent-delete-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-2xl border border-rose-100 dark:border-rose-900/50">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Hapus Cabang Permanen?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tindakan ini akan menghapus data cabang arsip ini secara permanen dari sistem dan tidak dapat dipulihkan.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closePermanentDeleteModal()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs transition">Batal</button>
+                <button id="confirm-permanent-delete-btn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition shadow-md shadow-rose-200 dark:shadow-none">Hapus Permanen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Cabang Lengkap Operasional -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div class="flex items-center space-x-3">
+                    <div id="modal-avatar-box" class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold overflow-hidden shrink-0">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="modal-kode-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 text-indigo-600">BDG-001</span>
+                            <h3 id="modal-title" class="text-base font-bold text-slate-900 dark:text-white">Detail Cabang</h3>
+                        </div>
+                        <p id="modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Informasi operasional lengkap outlet</p>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Omzet Hari Ini</span>
+                        <span id="modal-omzet" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5 block">Rp 0</span>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Transaksi Hari Ini</span>
+                        <span id="modal-transaksi" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5 block">0 Transaksi</span>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Kasir Aktif / Staf</span>
+                        <span id="modal-kasir" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5 block">0 / 0 Orang</span>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Stok Aman Gudang</span>
+                        <span id="modal-stok" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5 block">0%</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Manager / Penanggung Jawab</span>
+                        <span id="modal-manager" class="font-semibold text-slate-900 dark:text-white">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Jam Operasional</span>
+                        <span id="modal-jam" class="font-semibold text-slate-900 dark:text-white">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Nomor Telepon Cabang</span>
+                        <span id="modal-telepon" class="font-semibold text-slate-900 dark:text-white">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Catatan Internal</span>
+                        <span id="modal-catatan" class="font-semibold text-slate-900 dark:text-white text-right max-w-[200px] truncate">-</span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2 mt-1">
+                        <span class="text-slate-500">Alamat Lengkap</span>
+                        <span id="modal-alamat" class="font-semibold text-slate-900 dark:text-white text-right max-w-[200px] truncate">-</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-3">Pusat Navigasi Cepat Outlet</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <a href="kasir.html" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 transition flex items-center space-x-3 bg-white dark:bg-slate-900">
+                            <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center text-sm"><i class="fa-solid fa-cash-register"></i></div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-900 dark:text-white">Kasir POS</div>
+                                <div class="text-[10px] text-slate-400">Buka mesin kasir</div>
+                            </div>
+                        </a>
+                        <a href="riwayat_transaksi.html" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 transition flex items-center space-x-3 bg-white dark:bg-slate-900">
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center text-sm"><i class="fa-solid fa-receipt"></i></div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-900 dark:text-white">Laporan</div>
+                                <div class="text-[10px] text-slate-400">Cek omzet & transaksi</div>
+                            </div>
+                        </a>
+                        <a href="bahan_baku.html" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 transition flex items-center space-x-3 bg-white dark:bg-slate-900">
+                            <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-warehouse"></i></div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-900 dark:text-white">Stok Gudang</div>
+                                <div class="text-[10px] text-slate-400">Kelola bahan baku</div>
+                            </div>
+                        </a>
+                        <a href="produk.html" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 transition flex items-center space-x-3 bg-white dark:bg-slate-900">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-boxes-stacked"></i></div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-900 dark:text-white">Menu Produk</div>
+                                <div class="text-[10px] text-slate-400">Daftar harga & menu</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-2">
+                <button onclick="closeDetailModal()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-lg shadow-indigo-200 dark:shadow-none transition">Tutup Detail</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi Interaktif Dropdown Sidebar
+        function toggleSidebarDropdown(menuId, arrowId) {
+            const menu = document.getElementById(menuId);
+            const arrow = document.getElementById(arrowId);
+            if(menu) {
+                menu.classList.toggle('hidden');
+                if(arrow) {
+                    arrow.classList.toggle('rotate-180');
+                }
+            }
+        }
+
+        // Data Default Toko Diperkaya
+        const defaultToko = [
+            { 
+                id: 1, 
+                kode: "BDG-001",
+                nama: "Rinfis Dago", 
+                tipe: "Pusat", 
+                alamat: "Jl. Ir. H. Juanda No. 120, Bandung", 
+                omzet: "Rp 1.450.000", 
+                jumlah_pegawai: 4,
+                jumlah_kasir: 3,
+                kasir_aktif: 2,
+                status: "Aktif", 
+                indikator: "▲12%", 
+                stok: "95%",
+                jam_buka: "08:00",
+                jam_tutup: "22:00",
+                telepon: "022-4231122",
+                manager: "Budi Santoso",
+                catatan: "Pusat operasional utama dan penyimpanan bahan baku utama.",
+                foto: null,
+                transaksi_hari_ini: 61,
+                pembayaran: "QRIS, Transfer, Tunai"
+            },
+            { 
+                id: 2, 
+                kode: "BDG-002",
+                nama: "Rinfis Cihampelas", 
+                tipe: "Cabang", 
+                alamat: "Jl. Cibeunying Kolot No. 15, Bandung", 
+                omzet: "Rp 920.000", 
+                jumlah_pegawai: 3,
+                jumlah_kasir: 2,
+                kasir_aktif: 1,
+                status: "Maintenance", 
+                indikator: "▼8%", 
+                stok: "82%",
+                jam_buka: "09:00",
+                jam_tutup: "21:00",
+                telepon: "022-7208899",
+                manager: "Siti Rahma",
+                catatan: "Cabang dalam proses perbaikan jaringan mesin kasir.",
+                foto: null,
+                transaksi_hari_ini: 38,
+                pembayaran: "QRIS, Tunai"
+            },
+            { 
+                id: 3, 
+                kode: "BDG-003",
+                nama: "Rinfis Dago Atas", 
+                tipe: "Cabang", 
+                alamat: "Jl. Dago Giri No. 88, Bandung", 
+                omzet: "Rp 2.100.000", 
+                jumlah_pegawai: 5,
+                jumlah_kasir: 3,
+                kasir_aktif: 3,
+                status: "Aktif", 
+                indikator: "▲18%", 
+                stok: "98%",
+                jam_buka: "08:00",
+                jam_tutup: "23:00",
+                telepon: "022-2509911",
+                manager: "Andi Wijaya",
+                catatan: "Cabang dengan penjualan tertinggi di akhir pekan.",
+                foto: null,
+                transaksi_hari_ini: 86,
+                pembayaran: "QRIS, Transfer, Kartu Debit, Tunai"
+            }
+        ];
+
+        let currentFilter = 'Semua';
+        let currentSearchQuery = '';
+        let temporaryFormData = null;
+        let uploadedPhotoBase64 = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('rinfis_theme');
+            const icon = document.getElementById('dark-mode-icon');
+            if (savedTheme === 'dark') {
+                if(icon) icon.className = "fa-solid fa-moon text-sm sm:text-base text-slate-300";
+            } else {
+                if(icon) icon.className = "fa-solid fa-sun text-sm sm:text-base text-amber-500";
+            }
+
+            if (!localStorage.getItem('rinfis_daftar_toko')) {
+                localStorage.setItem('rinfis_daftar_toko', JSON.stringify(defaultToko));
+            }
+
+            if (!localStorage.getItem('rinfis_active_branch_id')) {
+                localStorage.setItem('rinfis_active_branch_id', '1');
+            }
+
+            renderCommandCenter();
+        });
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('dark-mode-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('rinfis_theme', 'light');
+                icon.className = "fa-solid fa-sun text-sm sm:text-base text-amber-500";
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('rinfis_theme', 'dark');
+                icon.className = "fa-solid fa-moon text-sm sm:text-base text-slate-300";
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function changeActiveBranch(id) {
+            localStorage.setItem('rinfis_active_branch_id', id);
+            renderCommandCenter();
+        }
+
+        function toggleActiveBranchDropdown(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('active-branch-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        window.addEventListener('click', () => {
+            const dropdown = document.getElementById('active-branch-dropdown');
+            if(dropdown) dropdown.classList.add('hidden');
+            document.querySelectorAll('[id^="action-menu-"]').forEach(el => el.classList.add('hidden'));
+        });
+
+        function setFilter(filterName, btnElement) {
+            currentFilter = filterName;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition";
+            });
+            btnElement.className = "filter-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold shrink-0 transition";
+            renderDaftarToko();
+        }
+
+        function filterCabang() {
+            currentSearchQuery = document.getElementById('input-search').value.toLowerCase();
+            renderDaftarToko();
+        }
+
+        function renderCommandCenter() {
+            updateStatistikAtas();
+            renderActiveBranchSelectors();
+            renderComparisonTable();
+            renderDaftarToko();
+        }
+
+        function updateStatistikAtas() {
+            const listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+            const activeList = listToko.filter(t => (t.status || 'Aktif') !== 'Arsip');
+            
+            document.getElementById('stat-total-cabang').innerText = activeList.length + " Cabang";
+            
+            let totalKasirAktif = activeList.reduce((acc, t) => acc + (t.kasir_aktif !== undefined ? t.kasir_aktif : 1), 0);
+            let totalStaf = activeList.reduce((acc, t) => acc + (t.jumlah_pegawai !== undefined ? t.jumlah_pegawai : 3), 0);
+            document.getElementById('stat-total-kasir').innerText = `${totalKasirAktif} Kasir / ${totalStaf} Staf`;
+            
+            let totalOmzet = activeList.reduce((acc, t) => {
+                let cleanOmzet = parseInt((t.omzet || "0").replace(/[^0-9]/g, '')) || 0;
+                return acc + cleanOmzet;
+            }, 0);
+            document.getElementById('stat-total-omzet').innerText = formatRupiah(totalOmzet);
+
+            let best = activeList.reduce((max, t) => (parseInt((t.omzet || "").replace(/[^0-9]/g, '')) > parseInt((max.omzet || "").replace(/[^0-9]/g, '')) ? t : max), activeList[0]);
+            if(best) {
+                document.getElementById('stat-best-branch').innerText = best.nama;
+            } else {
+                document.getElementById('stat-best-branch').innerText = "-";
+            }
+        }
+
+        function renderActiveBranchSelectors() {
+            const listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+            const activeId = localStorage.getItem('rinfis_active_branch_id') || '1';
+            
+            const activeToko = listToko.find(t => t.id == activeId) || listToko[0];
+            const headerNameEl = document.getElementById('header-active-branch-name');
+            const mobileLabelEl = document.getElementById('mobile-active-branch-label');
+            const mobileSelectEl = document.getElementById('select-active-branch-mobile');
+            const dropdownListEl = document.getElementById('dropdown-branch-list');
+
+            if (headerNameEl) headerNameEl.innerText = activeToko ? activeToko.nama : 'Pilih Cabang';
+            if (mobileLabelEl) mobileLabelEl.innerText = activeToko ? activeToko.nama : 'Pilih Cabang';
+
+            if (mobileSelectEl) {
+                mobileSelectEl.innerHTML = '';
+                listToko.filter(t => (t.status || 'Aktif') !== 'Arsip').forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.id;
+                    opt.innerText = t.nama + (t.id == activeId ? ' (Aktif)' : '');
+                    if(t.id == activeId) opt.selected = true;
+                    mobileSelectEl.appendChild(opt);
+                });
+            }
+
+            if (dropdownListEl) {
+                dropdownListEl.innerHTML = '';
+                listToko.filter(t => (t.status || 'Aktif') !== 'Arsip').forEach(t => {
+                    const isSelected = t.id == activeId;
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.onclick = () => changeActiveBranch(t.id);
+                    item.className = `w-full text-left px-4 py-2.5 text-xs flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 transition ${isSelected ? 'font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/40' : 'text-slate-700 dark:text-slate-300'}`;
+                    item.innerHTML = `<span class="truncate">${t.nama}</span> ${isSelected ? '<i class="fa-solid fa-check text-indigo-600"></i>' : ''}`;
+                    dropdownListEl.appendChild(item);
+                });
+            }
+        }
+
+        function renderComparisonTable() {
+            const listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+            const tbody = document.getElementById('comparison-table-body');
+            if(!tbody) return;
+
+            tbody.innerHTML = '';
+            listToko.filter(t => (t.status || 'Aktif') !== 'Arsip').forEach(t => {
+                let statusDot = '🟢';
+                let statusVal = t.status || 'Aktif';
+                if(statusVal === 'Maintenance') statusDot = '🟠';
+                if(statusVal === 'Tutup') statusDot = '🔴';
+
+                let row = `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition">
+                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-store text-indigo-600 text-xs shrink-0"></i> 
+                            <div class="min-w-0">
+                                <div class="truncate">${t.nama}</div>
+                                <div class="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono">${t.kode || 'BDG-001'}</div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-slate-700 dark:text-slate-300">${t.omzet || 'Rp 0'}</td>
+                        <td class="py-3 px-4 text-slate-600 dark:text-slate-400">${t.transaksi_hari_ini || 45} transaksi</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-xs">${t.stok || '95%'}</span>
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-slate-700 dark:text-slate-300">${statusDot} ${statusVal}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="changeActiveBranch(${t.id})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition">Pilih Aktif</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+        }
+
+        function renderDaftarToko() {
+            const listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+            const container = document.getElementById('grid-toko');
+            const counter = document.getElementById('counter-cabang');
+
+            if(counter) counter.innerText = listToko.length;
+            container.innerHTML = '';
+
+            let bestBranchId = null;
+            const activeOnly = listToko.filter(t => (t.status || 'Aktif') !== 'Arsip');
+            if (activeOnly.length > 0) {
+                let best = activeOnly.reduce((max, t) => (parseInt((t.omzet || "").replace(/[^0-9]/g, '')) > parseInt((max.omzet || "").replace(/[^0-9]/g, '')) ? t : max), activeOnly[0]);
+                if (best) bestBranchId = best.id;
+            }
+
+            const filtered = listToko.filter(toko => {
+                const matchSearch = toko.nama.toLowerCase().includes(currentSearchQuery) || toko.alamat.toLowerCase().includes(currentSearchQuery) || (toko.kode && toko.kode.toLowerCase().includes(currentSearchQuery));
+                let matchCategory = true;
+                const statusVal = toko.status || 'Aktif';
+                if (currentFilter === 'Pusat') matchCategory = toko.tipe === 'Pusat' && statusVal !== 'Arsip';
+                if (currentFilter === 'Cabang') matchCategory = toko.tipe === 'Cabang' && statusVal !== 'Arsip';
+                if (currentFilter === 'Aktif') matchCategory = statusVal === 'Aktif';
+                if (currentFilter === 'Arsip') matchCategory = statusVal === 'Arsip';
+                return matchSearch && matchCategory;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+                        <i class="fa-solid fa-store-slash text-4xl text-slate-300 mb-3"></i>
+                        <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">Tidak ada cabang toko yang sesuai dengan filter/pencarian.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach((toko) => {
+                const isPusat = toko.tipe === 'Pusat';
+                const badgeClass = isPusat 
+                    ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900' 
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+
+                let statusVal = toko.status || 'Aktif';
+                let jamBuka = toko.jam_buka || '08:00';
+                let jamTutup = toko.jam_tutup || '21:00';
+
+                let statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold flex items-center gap-1.5 shrink-0"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span> Buka (${jamBuka}–${jamTutup})</span>`;
+                if (statusVal === 'Maintenance') {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 text-[10px] font-bold flex items-center gap-1.5 shrink-0"><span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span> Maintenance</span>`;
+                } else if (statusVal === 'Tutup') {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[10px] font-bold flex items-center gap-1.5 shrink-0"><span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span> Tutup</span>`;
+                } else if (statusVal === 'Arsip') {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold flex items-center gap-1.5 shrink-0"><span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span> 🗃️ Diarsipkan</span>`;
+                }
+
+                let indikatorHtml = `<span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold ml-1">▲12%</span>`;
+                if (toko.indikator && toko.indikator.startsWith('▼')) {
+                    indikatorHtml = `<span class="text-rose-600 dark:text-rose-400 text-[11px] font-bold ml-1">${toko.indikator}</span>`;
+                } else if (toko.indikator) {
+                    indikatorHtml = `<span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold ml-1">${toko.indikator}</span>`;
+                }
+
+                let bestBadgeHtml = '';
+                if (toko.id === bestBranchId && statusVal !== 'Arsip') {
+                    bestBadgeHtml = `<div class="absolute -top-3.5 right-6 bg-gradient-to-r from-amber-500 to-yellow-500 text-white text-[10px] font-extrabold px-3 py-1 rounded-full shadow-md flex items-center gap-1.5 z-20"><i class="fa-solid fa-trophy"></i> Terbaik Hari Ini</div>`;
+                }
+
+                let avatarContent = `<i class="fa-solid fa-store"></i>`;
+                if (toko.foto) {
+                    avatarContent = `<img src="${toko.foto}" alt="Foto ${toko.nama}" class="w-full h-full object-cover">`;
+                }
+
+                // Pengaturan Opsi Menu Arsip / Pulihkan & Hapus Permanen
+                let archiveActionHtml = `<button onclick="openDeleteModal(${toko.id}, '${toko.nama}')" class="w-full text-left px-4 py-2 text-xs text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 flex items-center gap-2"><i class="fa-solid fa-box-archive w-4"></i> Arsipkan Cabang</button>`;
+                let permanentDeleteButtonHtml = '';
+
+                if (statusVal === 'Arsip') {
+                    archiveActionHtml = `<button onclick="openRestoreModal(${toko.id}, '${toko.nama}')" class="w-full text-left px-4 py-2 text-xs text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 flex items-center gap-2"><i class="fa-solid fa-rotate-left w-4"></i> Pulihkan Cabang</button>`;
+                    permanentDeleteButtonHtml = `<button onclick="openPermanentDeleteModal(${toko.id}, '${toko.nama}')" class="w-full text-left px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center gap-2"><i class="fa-solid fa-trash-can w-4"></i> Hapus Permanen</button>`;
+                }
+
+                const cardHtml = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover flex flex-col justify-between relative group mt-2">
+                        ${bestBadgeHtml}
+                        
+                        <div onclick="openDetailModal(${toko.id})" class="p-4 sm:p-6 space-y-3 sm:space-y-4 cursor-pointer">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center space-x-3 min-w-0 flex-1">
+                                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg font-bold border border-indigo-100 dark:border-indigo-900 shrink-0 overflow-hidden">
+                                        ${avatarContent}
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5 mb-1 flex-wrap">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${badgeClass}">${toko.tipe}</span>
+                                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400">${toko.kode || 'BDG-001'}</span>
+                                        </div>
+                                        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">${toko.nama}</h3>
+                                    </div>
+                                </div>
+                                <div class="shrink-0 pt-0.5">
+                                    ${statusBadge}
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-1 text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                                <div class="flex justify-between items-center gap-2">
+                                    <span class="text-slate-500 shrink-0"><i class="fa-solid fa-user-tie w-4"></i> Manager:</span>
+                                    <span class="text-slate-900 dark:text-white font-bold truncate text-right">${toko.manager || 'Budi Santoso'}</span>
+                                </div>
+                                <div class="flex justify-between items-center gap-2">
+                                    <span class="text-slate-500 shrink-0"><i class="fa-solid fa-clock w-4"></i> Jam Buka:</span>
+                                    <span class="text-slate-900 dark:text-white font-semibold truncate text-right">${jamBuka} - ${jamTutup}</span>
+                                </div>
+                                ${toko.catatan ? `<div class="pt-1 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 italic truncate"><i class="fa-solid fa-note-sticky mr-1"></i> ${toko.catatan}</div>` : ''}
+                            </div>
+
+                            <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 truncate">
+                                <i class="fa-solid fa-location-dot text-slate-400 shrink-0"></i> <span class="truncate">${toko.alamat}</span>
+                            </p>
+                            
+                            <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                                <div class="bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl min-w-0">
+                                    <span class="text-slate-400 block text-[10px] truncate">Omzet Hari Ini</span>
+                                    <div class="flex items-center flex-wrap">
+                                        <span class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate">${toko.omzet || 'Rp 0'}</span>
+                                        ${indikatorHtml}
+                                    </div>
+                                </div>
+                                <div class="bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl flex justify-between items-center min-w-0">
+                                    <div class="min-w-0">
+                                        <span class="text-slate-400 block text-[10px] truncate">Kasir / Staf</span>
+                                        <span class="font-bold text-slate-900 dark:text-white text-xs truncate block">${toko.kasir_aktif || 1} Kasir</span>
+                                    </div>
+                                    <span class="px-2 py-1 bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 rounded-lg text-[10px] font-bold shrink-0" title="Stok Aman">${toko.stok || '95%'}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-4 sm:px-6 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs rounded-b-2xl">
+                            <span class="text-slate-500 font-medium truncate">ID: #STORE-0${toko.id}</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="changeActiveBranch(${toko.id})" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold hover:bg-indigo-100 transition">Pilih Aktif</button>
+                                <div class="relative">
+                                    <button onclick="toggleActionMenu(event, ${toko.id})" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition" title="Opsi Lainnya">
+                                        <i class="fa-solid fa-ellipsis-vertical text-sm"></i>
+                                    </button>
+                                    <div id="action-menu-${toko.id}" class="hidden absolute right-0 bottom-full mb-2 w-48 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-20">
+                                        <button onclick="openDetailModal(${toko.id})" class="w-full text-left px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2"><i class="fa-solid fa-eye w-4"></i> Lihat Detail</button>
+                                        <button onclick="openFormModal(${toko.id})" class="w-full text-left px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2"><i class="fa-solid fa-pen-to-square w-4"></i> Edit</button>
+                                        <button onclick="toggleStatusToko(${toko.id})" class="w-full text-left px-4 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2"><i class="fa-solid fa-power-off w-4"></i> Ubah Status</button>
+                                        <div class="border-t border-slate-100 dark:border-slate-700 my-1"></div>
+                                        ${archiveActionHtml}
+                                        ${permanentDeleteButtonHtml}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        function toggleActionMenu(event, id) {
+            event.stopPropagation();
+            document.querySelectorAll('[id^="action-menu-"]').forEach(el => {
+                if(el.id !== `action-menu-${id}`) el.classList.add('hidden');
+            });
+            const menu = document.getElementById(`action-menu-${id}`);
+            menu.classList.toggle('hidden');
+        }
+
+        function openFormModal(editId = null) {
+            const listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+            document.getElementById('branch-form').reset();
+            uploadedPhotoBase64 = null;
+            document.getElementById('photo-preview-box').innerHTML = `<i class="fa-solid fa-camera"></i>`;
+
+            if (editId) {
+                const toko = listToko.find(t => t.id === editId);
+                if (toko) {
+                    document.getElementById('form-modal-title').innerText = "Edit Cabang Toko";
+                    document.getElementById('edit-branch-id').value = toko.id;
+                    document.getElementById('input-nama').value = toko.nama;
+                    document.getElementById('input-kode').value = toko.kode || 'BDG-001';
+                    document.getElementById('input-tipe').value = toko.tipe || 'Cabang';
+                    document.getElementById('input-status').value = toko.status || 'Aktif';
+                    document.getElementById('input-jam-buka').value = toko.jam_buka || '08:00';
+                    document.getElementById('input-jam-tutup').value = toko.jam_tutup || '21:00';
+                    document.getElementById('input-manager').value = toko.manager || 'Budi Santoso';
+                    document.getElementById('input-alamat').value = toko.alamat || '';
+                    document.getElementById('input-telepon').value = toko.telepon || '';
+                    document.getElementById('input-catatan').value = toko.catatan || '';
+                    if (toko.foto) {
+                        uploadedPhotoBase64 = toko.foto;
+                        document.getElementById('photo-preview-box').innerHTML = `<img src="${toko.foto}" class="w-full h-full object-cover">`;
+                    }
+                }
+            } else {
+                document.getElementById('form-modal-title').innerText = "Tambah Cabang Baru";
+                document.getElementById('edit-branch-id').value = '';
+                const nextId = listToko.length > 0 ? Math.max(...listToko.map(t => t.id)) + 1 : 1;
+                const autoCode = `BDG-0${nextId}`;
+                document.getElementById('input-kode').value = autoCode;
+            }
+
+            document.getElementById('form-modal').classList.remove('hidden');
+        }
+
+        function closeFormModal() {
+            document.getElementById('form-modal').classList.add('hidden');
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedPhotoBase64 = e.target.result;
+                    document.getElementById('photo-preview-box').innerHTML = `<img src="${uploadedPhotoBase64}" class="w-full h-full object-cover">`;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const editId = document.getElementById('edit-branch-id').value;
+            const nama = document.getElementById('input-nama').value;
+            const kode = document.getElementById('input-kode').value;
+            const tipe = document.getElementById('input-tipe').value;
+            const status = document.getElementById('input-status').value;
+            const jamBuka = document.getElementById('input-jam-buka').value;
+            const jamTutup = document.getElementById('input-jam-tutup').value;
+            const manager = document.getElementById('input-manager').value;
+            const alamat = document.getElementById('input-alamat').value;
+            const telepon = document.getElementById('input-telepon').value;
+            const catatan = document.getElementById('input-catatan').value;
+
+            temporaryFormData = {
+                id: editId ? parseInt(editId) : null,
+                kode,
+                nama,
+                tipe,
+                status,
+                jam_buka: jamBuka,
+                jam_tutup: jamTutup,
+                manager,
+                alamat,
+                telepon,
+                catatan,
+                foto: uploadedPhotoBase64,
+                omzet: editId ? undefined : "Rp 0",
+                transaksi_hari_ini: editId ? undefined : 0,
+                stok: "95%",
+                kasir_aktif: 1
+            };
+
+            const detailHtml = `
+                <div><strong>Nama:</strong> ${nama} (${kode})</div>
+                <div><strong>Tipe:</strong> ${tipe} | <strong>Status:</strong> ${status}</div>
+                <div><strong>Jam Operasional:</strong> ${jamBuka} - ${jamTutup}</div>
+                <div><strong>Manager:</strong> ${manager}</div>
+                <div><strong>Alamat:</strong> ${alamat}</div>
+            `;
+            document.getElementById('confirm-modal-details').innerHTML = detailHtml;
+            closeFormModal();
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function executeSaveBranch() {
+            if (!temporaryFormData) return;
+            let listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+
+            if (temporaryFormData.id) {
+                listToko = listToko.map(t => {
+                    if (t.id === temporaryFormData.id) {
+                        return { ...t, ...temporaryFormData, omzet: t.omzet, transaksi_hari_ini: t.transaksi_hari_ini };
+                    }
+                    return t;
+                });
+            } else {
+                const newId = listToko.length > 0 ? Math.max(...listToko.map(t => t.id)) + 1 : 1;
+                temporaryFormData.id = newId;
+                listToko.push(temporaryFormData);
+            }
+
+            localStorage.setItem('rinfis_daftar_toko', JSON.stringify(listToko));
+            closeConfirmModal();
+            renderCommandCenter();
+        }
+
+        function openDetailModal(id) {
+            let listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+            let toko = listToko.find(t => t.id == id);
+            if(!toko) return;
+
+            document.getElementById('modal-title').innerText = toko.nama;
+            document.getElementById('modal-kode-badge').innerText = toko.kode || 'BDG-001';
+            document.getElementById('modal-alamat').innerText = toko.alamat;
+            document.getElementById('modal-omzet').innerText = toko.omzet || 'Rp 0';
+            document.getElementById('modal-transaksi').innerText = (toko.transaksi_hari_ini || 45) + " Transaksi";
+            document.getElementById('modal-kasir').innerText = `${toko.kasir_aktif || 1} Kasir / ${toko.jumlah_pegawai || 3} Orang Staf`;
+            document.getElementById('modal-stok').innerText = toko.stok || '95%';
+            document.getElementById('modal-manager').innerText = toko.manager || 'Budi Santoso';
+            document.getElementById('modal-jam').innerText = (toko.jam_buka || '08:00') + ' - ' + (toko.jam_tutup || '21:00');
+            document.getElementById('modal-telepon').innerText = toko.telepon || '022-XXXXXXX';
+            document.getElementById('modal-catatan').innerText = toko.catatan || 'Tidak ada catatan internal.';
+
+            const avatarBox = document.getElementById('modal-avatar-box');
+            if (toko.foto) {
+                avatarBox.innerHTML = `<img src="${toko.foto}" class="w-full h-full object-cover">`;
+            } else {
+                avatarBox.innerHTML = `<i class="fa-solid fa-store"></i>`;
+            }
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        let selectedDeleteId = null;
+        function openDeleteModal(id, nama) {
+            selectedDeleteId = id;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+        function closeDeleteModal() {
+            selectedDeleteId = null;
+            document.getElementById('delete-modal').classList.add('hidden');
+        }
+        
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (selectedDeleteId !== null) {
+                let listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+                listToko = listToko.map(t => {
+                    if (t.id === selectedDeleteId) {
+                        t.status = 'Arsip';
+                    }
+                    return t;
+                });
+                localStorage.setItem('rinfis_daftar_toko', JSON.stringify(listToko));
+                closeDeleteModal();
+                renderCommandCenter();
+            }
+        });
+
+        let selectedRestoreId = null;
+        function openRestoreModal(id, nama) {
+            selectedRestoreId = id;
+            document.getElementById('restore-modal').classList.remove('hidden');
+        }
+        function closeRestoreModal() {
+            selectedRestoreId = null;
+            document.getElementById('restore-modal').classList.add('hidden');
+        }
+
+        document.getElementById('confirm-restore-btn').addEventListener('click', () => {
+            if (selectedRestoreId !== null) {
+                let listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+                listToko = listToko.map(t => {
+                    if (t.id === selectedRestoreId) {
+                        t.status = 'Aktif';
+                    }
+                    return t;
+                });
+                localStorage.setItem('rinfis_daftar_toko', JSON.stringify(listToko));
+                closeRestoreModal();
+                renderCommandCenter();
+            }
+        });
+
+        let selectedPermanentDeleteId = null;
+        function openPermanentDeleteModal(id, nama) {
+            selectedPermanentDeleteId = id;
+            document.getElementById('permanent-delete-modal').classList.remove('hidden');
+        }
+        function closePermanentDeleteModal() {
+            selectedPermanentDeleteId = null;
+            document.getElementById('permanent-delete-modal').classList.add('hidden');
+        }
+
+        document.getElementById('confirm-permanent-delete-btn').addEventListener('click', () => {
+            if (selectedPermanentDeleteId !== null) {
+                let listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+                listToko = listToko.filter(t => t.id !== selectedPermanentDeleteId);
+                localStorage.setItem('rinfis_daftar_toko', JSON.stringify(listToko));
+                
+                const activeId = localStorage.getItem('rinfis_active_branch_id');
+                if (activeId == selectedPermanentDeleteId && listToko.length > 0) {
+                    localStorage.setItem('rinfis_active_branch_id', listToko[0].id);
+                }
+
+                closePermanentDeleteModal();
+                renderCommandCenter();
+            }
+        });
+
+        function toggleStatusToko(id) {
+            let listToko = JSON.parse(localStorage.getItem('rinfis_daftar_toko')) || [];
+            listToko = listToko.map(t => {
+                if (t.id === id) {
+                    t.status = (t.status === 'Aktif' || !t.status) ? 'Maintenance' : 'Aktif';
+                }
+                return t;
+            });
+            localStorage.setItem('rinfis_daftar_toko', JSON.stringify(listToko));
+            renderCommandCenter();
+        }
+    </script>
+</body>
+</html>
