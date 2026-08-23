@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <!-- Skrip Anti-Flicker Dark Mode -->
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi Kas & Langganan - Admin RINFIS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans transition-colors duration-300">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar Admin -->
+        <aside class="hidden md:flex flex-col w-64 bg-white dark:bg-gray-800 border-r border-gray-200/80 dark:border-gray-700/80 shadow-sm flex-shrink-0">
+            <!-- Brand / Logo Header -->
+            <div class="flex items-center space-x-3.5 h-20 px-6 border-b border-gray-100 dark:border-gray-700/60">
+                <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white flex items-center justify-center border border-indigo-100 dark:border-slate-700 flex-shrink-0">
+                    <img src="rinfisunguawal.png" alt="Logo RINFIS" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col justify-center">
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                        RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span>
+                    </span>
+                    <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-400 uppercase tracking-widest leading-none mt-0.5">Admin Panel</span>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 px-4 py-6 space-y-2">
+                <a href="dashboard_admin.html" class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-gray-600 dark:text-gray-300 hover:bg-primary-50 dark:hover:bg-gray-700/60 hover:text-primary-600 transition-all"><i class="fa-solid fa-chart-line mr-3 text-base"></i> Dashboard Admin</a>
+                <a href="verifikasi.html" class="flex items-center px-4 py-3 text-sm font-medium rounded-xl bg-primary-600 text-white shadow-md shadow-primary-500/20 transition-all"><i class="fa-solid fa-file-invoice-dollar mr-3 text-base"></i> Verifikasi Kas</a>
+                <a href="dtpengguna.html" class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-gray-600 dark:text-gray-300 hover:bg-primary-50 dark:hover:bg-gray-700/60 hover:text-primary-600 transition-all"><i class="fa-solid fa-users mr-3 text-base"></i> Data Pengguna</a>
+            </nav>
+
+            <!-- Sidebar Footer / Logout -->
+            <div class="p-4 border-t border-gray-100 dark:border-gray-700/60">
+                <button class="w-full flex items-center justify-center px-4 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-gray-700/60 rounded-xl transition-all">
+                    <i class="fa-solid fa-right-from-bracket mr-2"></i> Keluar Admin
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex flex-col flex-1 h-full overflow-hidden">
+            <!-- Top Navbar -->
+            <header class="flex items-center justify-between h-20 px-8 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-700/80 z-10 flex-shrink-0">
+                <div class="flex items-center">
+                    <span class="text-lg font-semibold md:hidden text-primary-600">Verifikasi Kas</span>
+                    <span class="hidden md:inline text-sm text-gray-500 dark:text-gray-400">Pusat Validasi Bukti Setor Kas & Paket Langganan UMKM 🛡️</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle" class="p-2.5 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/60 rounded-full focus:outline-none transition-colors">
+                        <i id="theme-icon" class="fa-solid fa-sun text-lg"></i>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-primary-600 to-primary-500 text-white flex items-center justify-center font-bold text-xs shadow-sm">SA</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Container -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-900 p-8">
+                <!-- Page Header & Tabs Combined -->
+                <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800 dark:text-white tracking-tight">Verifikasi Kas & Langganan</h2>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Periksa bukti transfer atau setoran kas UMKM serta perpanjangan langganan toko.</p>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="inline-flex rounded-xl bg-white dark:bg-gray-800 p-1.5 border border-gray-200 dark:border-gray-700 shadow-sm">
+                            <button id="tab-kas" onclick="switchTab('kas')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-primary-600 text-white shadow-sm transition-all">Setoran Kas UMKM</button>
+                            <button id="tab-langganan" onclick="switchTab('langganan')" class="px-4 py-2 text-xs font-semibold rounded-lg text-gray-600 dark:text-gray-300 hover:text-primary-600 transition-all">Langganan Toko</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Cards for Verification -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Kas Masuk</p>
+                                <h3 class="text-2xl font-bold text-gray-800 dark:text-white mt-1">12 Antrean</h3>
+                            </div>
+                            <div class="p-3 bg-amber-50 dark:bg-gray-700/60 text-amber-600 dark:text-amber-400 rounded-xl">
+                                <i class="fa-solid fa-file-invoice-dollar text-xl"></i>
+                            </div>
+                        </div>
+                        <span class="text-xs text-amber-600 dark:text-amber-400 font-semibold mt-4 inline-flex items-center"><i class="fa-solid fa-clock mr-1.5"></i> Perlu konfirmasi segera</span>
+                    </div>
+
+                    <div class="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Langganan Pro</p>
+                                <h3 class="text-2xl font-bold text-gray-800 dark:text-white mt-1">5 Toko</h3>
+                            </div>
+                            <div class="p-3 bg-primary-50 dark:bg-gray-700/60 text-primary-600 dark:text-primary-400 rounded-xl">
+                                <i class="fa-solid fa-crown text-xl"></i>
+                            </div>
+                        </div>
+                        <span class="text-xs text-primary-600 dark:text-primary-400 font-semibold mt-4 inline-flex items-center"><i class="fa-solid fa-circle-check mr-1.5"></i> Validasi bukti bayar</span>
+                    </div>
+
+                    <div class="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Valid Hari Ini</p>
+                                <h3 class="text-2xl font-bold text-gray-800 dark:text-white mt-1">Rp 18.5 Juta</h3>
+                            </div>
+                            <div class="p-3 bg-green-50 dark:bg-gray-700/60 text-green-600 dark:text-green-400 rounded-xl">
+                                <i class="fa-solid fa-wallet text-xl"></i>
+                            </div>
+                        </div>
+                        <span class="text-xs text-green-600 dark:text-green-400 font-semibold mt-4 inline-flex items-center"><i class="fa-solid fa-arrow-trend-up mr-1.5"></i> 24 transaksi disetujui</span>
+                    </div>
+                </div>
+
+                <!-- Section Table: Setoran Kas UMKM -->
+                <div id="section-kas" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 overflow-hidden mb-8">
+                    <div class="p-6 border-b border-gray-100 dark:border-gray-700/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h3 class="font-bold text-gray-800 dark:text-white text-base">Antrean Verifikasi Setoran Kas</h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Daftar kas harian/mingguan yang diunggah oleh pemilik UMKM.</p>
+                        </div>
+                        <div class="flex items-center space-x-3 w-full md:w-auto">
+                            <div class="relative flex-1 md:w-64">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                                    <i class="fa-solid fa-search text-xs"></i>
+                                </span>
+                                <input type="text" placeholder="Cari nama toko / kas..." class="w-full pl-9 pr-4 py-2 text-xs bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50/70 dark:bg-gray-700/40 text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider font-semibold">
+                                    <th class="py-4 px-6">Nama Toko</th>
+                                    <th class="py-4 px-6">Jenis Setoran</th>
+                                    <th class="py-4 px-6">Nominal</th>
+                                    <th class="py-4 px-6">Tanggal Upload</th>
+                                    <th class="py-4 px-6">Bukti Transfer</th>
+                                    <th class="py-4 px-6 text-center">Aksi Verifikasi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700/60 text-sm align-middle">
+                                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
+                                    <td class="py-4 px-6">
+                                        <div class="font-semibold text-gray-800 dark:text-gray-200">Toko Sembako Berkah</div>
+                                        <div class="text-xs text-gray-400 mt-0.5">Pemilik: Budi Santoso</div>
+                                    </td>
+                                    <td class="py-4 px-6 whitespace-nowrap">
+                                        <span class="inline-block px-2.5 py-1 text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-md">Kas Mingguan #12</span>
+                                    </td>
+                                    <td class="py-4 px-6 font-bold text-gray-800 dark:text-gray-200 whitespace-nowrap">Rp 550.000</td>
+                                    <td class="py-4 px-6 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">23 Agu 2026, 14:20</td>
+                                    <td class="py-4 px-6 whitespace-nowrap">
+                                        <button onclick="openModal('Bukti Transfer Kas #12', 'Rp 550.000', 'Toko Sembako Berkah')" class="inline-flex items-center text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+                                            <i class="fa-solid fa-image mr-1.5"></i> Lihat Bukti
+                                        </button>
+                                    </td>
+                                    <td class="py-4 px-6 text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-center gap-1.5">
+                                            <button onclick="approveAction('Setoran Kas Toko Sembako Berkah')" class="px-3 py-1.5 bg-green-50 dark:bg-gray-700 text-green-600 dark:text-green-400 hover:bg-green-100 rounded-lg text-xs font-semibold transition-colors">Setujui</button>
+                                            <button onclick="rejectAction('Setoran Kas Toko Sembako Berkah')" class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors">Tolak</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
+                                    <td class="py-4 px-6">
+                                        <div class="font-semibold text-gray-800 dark:text-gray-200">Warung Makan Bahari</div>
+                                        <div class="text-xs text-gray-400 mt-0.5">Pemilik: Ahmad Fauzi</div>
+                                    </td>
+                                    <td class="py-4 px-6 whitespace-nowrap">
+                                        <span class="inline-block px-2.5 py-1 text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-md">Kas Bulanan Juli</span>
+                                    </td>
+                                    <td class="py-4 px-6 font-bold text-gray-800 dark:text-gray-200 whitespace-nowrap">Rp 1.250.000</td>
+                                    <td class="py-4 px-6 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">23 Agu 2026, 11:05</td>
+                                    <td class="py-4 px-6 whitespace-nowrap">
+                                        <button onclick="openModal('Bukti Kas Bulanan Juli', 'Rp 1.250.000', 'Warung Makan Bahari')" class="inline-flex items-center text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+                                            <i class="fa-solid fa-image mr-1.5"></i> Lihat Bukti
+                                        </button>
+                                    </td>
+                                    <td class="py-4 px-6 text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-center gap-1.5">
+                                            <button onclick="approveAction('Kas Bulanan Warung Makan Bahari')" class="px-3 py-1.5 bg-green-50 dark:bg-gray-700 text-green-600 dark:text-green-400 hover:bg-green-100 rounded-lg text-xs font-semibold transition-colors">Setujui</button>
+                                            <button onclick="rejectAction('Kas Bulanan Warung Makan Bahari')" class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors">Tolak</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
+                                    <td class="py-4 px-6">
+                                        <div class="font-semibold text-gray-800 dark:text-gray-200">Batik Kencana Solo</div>
+                                        <div class="text-xs text-gray-400 mt-0.5">Pemilik: Sri Wahyuni</div>
+                                    </td>
+                                    <td class="py-4 px-6 whitespace-nowrap">
+                                        <span class="inline-block px-2.5 py-1 text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-md">Kas Mingguan #11</span>
+                                    </td>
+                                    <td class="py-4 px-6 font-bold text-gray-800 dark:text-gray-200 whitespace-nowrap">Rp 350.000</td>
+                                    <td class="py-4 px-6 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">22 Agu 2026, 19:40</td>
+                                    <td class="py-4 px-6 whitespace-nowrap">
+                                        <button onclick="openModal('Bukti Kas Mingguan #11', 'Rp 350.000', 'Batik Kencana Solo')" class="inline-flex items-center text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+                                            <i class="fa-solid fa-image mr-1.5"></i> Lihat Bukti
+                                        </button>
+                                    </td>
+                                    <td class="py-4 px-6 text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-center gap-1.5">
+                                            <button onclick="approveAction('Kas Batik Kencana Solo')" class="px-3 py-1.5 bg-green-50 dark:bg-gray-700 text-green-600 dark:text-green-400 hover:bg-green-100 rounded-lg text-xs font-semibold transition-colors">Setujui</button>
+                                            <button onclick="rejectAction('Kas Batik Kencana Solo')" class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors">Tolak</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section Table: Langganan Toko -->
+                <div id="section-langganan" class="hidden bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 overflow-hidden mb-8">
+                    <div class="p-6 border-b border-gray-100 dark:border-gray-700/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h3 class="font-bold text-gray-800 dark:text-white text-base">Antrean Langganan Toko Pro</h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Verifikasi pembayaran aktivasi atau perpanjangan paket layanan RINFIS Pro.</p>
+                        </div>
+                        <div class="flex items-center space-x-3 w-full md:w-auto">
+                            <div class="relative flex-1 md:w-64">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                                    <i class="fa-solid fa-search text-xs"></i>
+                                </span>
+                                <input type="text" placeholder="Cari langganan toko..." class="w-full pl-9 pr-4 py-2 text-xs bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50/70 dark:bg-gray-700/40 text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider font-semibold">
+                                    <th class="py-4 px-6">Nama Toko</th>
+                                    <th class="py-4 px-6">Paket Langganan</th>
+                                    <th class="py-4 px-6">Biaya</th>
+                                    <th class="py-4 px-6">Tanggal Pengajuan</th>
+                                    <th class="py-4 px-6">Bukti Bayar</th>
+                                    <th class="py-4 px-6 text-center">Aksi Langganan</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700/60 text-sm align-middle">
+                                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
+                                    <td class="py-4 px-6">
+                                        <div class="font-semibold text-gray-800 dark:text-gray-200">Kopi Senja Nusantara</div>
+                                        <div class="text-xs text-gray-400 mt-0.5">Pemilik: Siti Rahma</div>
+                                    </td>
+                                    <td class="py-4 px-6 whitespace-nowrap">
+                                        <span class="inline-block px-2.5 py-1 text-xs font-semibold bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-md"><i class="fa-solid fa-crown mr-1"></i> Paket Pro (1 Tahun)</span>
+                                    </td>
+                                    <td class="py-4 px-6 font-bold text-gray-800 dark:text-gray-200 whitespace-nowrap">Rp 350.000</td>
+                                    <td class="py-4 px-6 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">23 Agu 2026, 13:10</td>
+                                    <td class="py-4 px-6 whitespace-nowrap">
+                                        <button onclick="openModal('Langganan Paket Pro (1 Tahun)', 'Rp 350.000', 'Kopi Senja Nusantara')" class="inline-flex items-center text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+                                            <i class="fa-solid fa-image mr-1.5"></i> Lihat Bukti
+                                        </button>
+                                    </td>
+                                    <td class="py-4 px-6 text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-center gap-1.5">
+                                            <button onclick="approveAction('Langganan Pro Kopi Senja Nusantara')" class="px-3 py-1.5 bg-green-50 dark:bg-gray-700 text-green-600 dark:text-green-400 hover:bg-green-100 rounded-lg text-xs font-semibold transition-colors">Aktivasi</button>
+                                            <button onclick="rejectAction('Langganan Pro Kopi Senja Nusantara')" class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors">Tolak</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Pratinjau Bukti Transfer -->
+    <div id="proof-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-xl border border-gray-100 dark:border-gray-700">
+            <div class="p-6 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
+                <h3 id="modal-title" class="font-bold text-gray-800 dark:text-white text-base">Pratinjau Bukti Transfer</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-gray-100 dark:bg-gray-900 rounded-xl p-4 flex items-center justify-center h-48 border border-dashed border-gray-300 dark:border-gray-700">
+                    <div class="text-center text-gray-400">
+                        <i class="fa-solid fa-receipt text-4xl mb-2"></i>
+                        <p class="text-xs">Simulasi Gambar Bukti Transfer Bank</p>
+                    </div>
+                </div>
+                <div class="text-sm space-y-1">
+                    <p class="text-gray-500 dark:text-gray-400 text-xs">Keterangan Transaksi:</p>
+                    <p id="modal-store" class="font-bold text-gray-800 dark:text-white text-base">-</p>
+                    <p id="modal-nominal" class="text-primary-600 dark:text-primary-400 font-bold">-</p>
+                </div>
+            </div>
+            <div class="p-6 bg-gray-50 dark:bg-gray-700/40 border-t border-gray-100 dark:border-gray-700 flex justify-end space-x-2">
+                <button onclick="closeModal()" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-xl text-xs font-semibold hover:bg-gray-300 transition-colors">Tutup</button>
+                <button onclick="alert('Berhasil disetujui!'); closeModal();" class="px-4 py-2 bg-green-600 text-white rounded-xl text-xs font-semibold hover:bg-green-700 transition-colors">Setujui Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skrip Interaktif Tab & Dark Mode & Modal -->
+    <script>
+        function switchTab(tab) {
+            const tabKas = document.getElementById('tab-kas');
+            const tabLangganan = document.getElementById('tab-langganan');
+            const sectionKas = document.getElementById('section-kas');
+            const sectionLangganan = document.getElementById('section-langganan');
+
+            if (tab === 'kas') {
+                tabKas.className = "px-4 py-2 text-xs font-semibold rounded-lg bg-primary-600 text-white shadow-sm transition-all";
+                tabLangganan.className = "px-4 py-2 text-xs font-semibold rounded-lg text-gray-600 dark:text-gray-300 hover:text-primary-600 transition-all";
+                sectionKas.classList.remove('hidden');
+                sectionLangganan.classList.add('hidden');
+            } else {
+                tabLangganan.className = "px-4 py-2 text-xs font-semibold rounded-lg bg-primary-600 text-white shadow-sm transition-all";
+                tabKas.className = "px-4 py-2 text-xs font-semibold rounded-lg text-gray-600 dark:text-gray-300 hover:text-primary-600 transition-all";
+                sectionLangganan.classList.remove('hidden');
+                sectionKas.classList.add('hidden');
+            }
+        }
+
+        function openModal(title, nominal, store) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-nominal').innerText = nominal;
+            document.getElementById('modal-store').innerText = store;
+            document.getElementById('proof-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('proof-modal').classList.add('hidden');
+        }
+
+        function approveAction(name) {
+            if(confirm('Apakah Anda yakin ingin menyetujui ' + name + '?')) {
+                alert('Berhasil! ' + name + ' telah disetujui.');
+            }
+        }
+
+        function rejectAction(name) {
+            if(confirm('Apakah Anda yakin ingin menolak ' + name + '?')) {
+                alert(name + ' telah ditolak.');
+            }
+        }
+
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        function updateThemeIcon(isDark) {
+            if (isDark) {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            } else {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+        }
+
+        const isDarkMode = localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDarkMode) {
+            document.documentElement.classList.add('dark');
+            updateThemeIcon(true);
+        } else {
+            document.documentElement.classList.remove('dark');
+            updateThemeIcon(false);
+        }
+
+        themeToggleBtn.addEventListener('click', function () {
+            document.documentElement.classList.toggle('dark');
+            const currentlyDarkCheck = document.documentElement.classList.contains('dark');
+            if (currentlyDarkCheck) {
+                localStorage.theme = 'dark';
+                updateThemeIcon(true);
+            } else {
+                localStorage.theme = 'light';
+                updateThemeIcon(false);
+            }
+        });
+    </script>
+</body>
+</html>

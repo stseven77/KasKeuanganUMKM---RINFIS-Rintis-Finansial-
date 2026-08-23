@@ -284,11 +284,6 @@
                                 </div>
                             </div>
 
-                            <div>
-                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Alamat Kantor / Toko Utama</label>
-                                <textarea id="profilAlamat" rows="3" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">Jl. Asia Afrika No. 45, Kota Bandung, Jawa Barat 40111</textarea>
-                            </div>
-
                             <div class="pt-2 flex justify-end">
                                 <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md transition flex items-center gap-2">
                                     <i class="fa-solid fa-floppy-disk text-xs"></i> Simpan Perubahan
@@ -297,32 +292,23 @@
                         </form>
                     </div>
 
-                    <!-- Panel Kanan (Keamanan & Ubah Password) -->
+                    <!-- Panel Kanan (Keamanan & Tombol Modal Ganti Sandi) -->
                     <div class="space-y-6">
-                        <!-- Ubah Sandi -->
+                        <!-- Kotak Keamanan -->
                         <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-4">
                             <div class="pb-3 border-b border-slate-100 dark:border-slate-800">
                                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">Keamanan & Sandi</h3>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Perbarui sandi akun secara berkala.</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Kelola autentikasi sandi akun Anda.</p>
                             </div>
 
-                            <form onsubmit="handlePasswordChange(event)" class="space-y-3 text-xs">
-                                <div>
-                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Kata Sandi Lama</label>
-                                    <input type="password" id="oldPassword" required placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
-                                </div>
-                                <div>
-                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Kata Sandi Baru</label>
-                                    <input type="password" id="newPassword" required placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
-                                </div>
-                                <div>
-                                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Konfirmasi Sandi Baru</label>
-                                    <input type="password" id="confirmPassword" required placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
-                                </div>
-                                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold transition shadow-sm mt-1">
-                                    Perbarui Sandi
+                            <div class="space-y-2 text-xs">
+                                <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                                    Demi keamanan perangkat/bisnis, perubahan sandi memerlukan verifikasi kode OTP yang dikirimkan ke nomor terdaftar.
+                                </p>
+                                <button type="button" onclick="toggleModal('passwordModal', true)" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold transition shadow-sm mt-2 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-key text-xs"></i> Ganti Sandi Akun
                                 </button>
-                            </form>
+                            </div>
                         </div>
 
                         <!-- Info Sesi & Perangkat -->
@@ -368,10 +354,56 @@
         </div>
     </div>
 
+    <!-- Modal Form Ganti Sandi & OTP -->
+    <div id="passwordModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Ganti Kata Sandi</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Masukkan sandi baru beserta kode OTP verifikasi.</p>
+                </div>
+                <button onclick="toggleModal('passwordModal', false)" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handlePasswordChangeWithOTP(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kata Sandi Lama</label>
+                    <input type="password" id="modalOldPassword" required placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kata Sandi Baru</label>
+                    <input type="password" id="modalNewPassword" required placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Konfirmasi Sandi Baru</label>
+                    <input type="password" id="modalConfirmPassword" required placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block font-semibold text-slate-700 dark:text-slate-300">Kode OTP Verifikasi</label>
+                        <button type="button" onclick="simulateSendOTP()" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Kirim OTP</button>
+                    </div>
+                    <input type="text" id="modalOTPCode" required placeholder="Masukkan 6 digit kode OTP" class="w-full bg-slate-50 dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 tracking-widest font-mono">
+                </div>
+
+                <div class="pt-3 flex items-center gap-3">
+                    <button type="button" onclick="toggleModal('passwordModal', false)" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md transition">
+                        Verifikasi & Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toastAlert" class="fixed top-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-medium transform translate-y-[-150%] transition-transform duration-300 flex items-center gap-2">
         <i class="fa-solid fa-circle-check text-emerald-400"></i>
-        <span id="toastMsg">Perubahan profil berhasil disimpan!</span>
+        <span id="toastMsg">Berhasil!</span>
     </div>
 
     <!-- JAVASCRIPT LOGIC -->
@@ -392,25 +424,48 @@
             overlay.classList.toggle('hidden');
         }
 
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if(modal) {
+                if(show) {
+                    modal.classList.remove('hidden');
+                } else {
+                    modal.classList.add('hidden');
+                    // Reset form dalam modal ketika ditutup
+                    const form = modal.querySelector('form');
+                    if(form) form.reset();
+                }
+            }
+        }
+
         function handleProfileUpdate(e) {
             e.preventDefault();
             showToast("Informasi profil dan bisnis berhasil diperbarui!");
         }
 
-        function handlePasswordChange(e) {
+        function simulateSendOTP() {
+            showToast("Kode OTP telah dikirimkan ke nomor WhatsApp Anda!");
+        }
+
+        function handlePasswordChangeWithOTP(e) {
             e.preventDefault();
-            const newPass = document.getElementById('newPassword').value;
-            const confirmPass = document.getElementById('confirmPassword').value;
+            const newPass = document.getElementById('modalNewPassword').value;
+            const confirmPass = document.getElementById('modalConfirmPassword').value;
+            const otpCode = document.getElementById('modalOTPCode').value;
 
             if(newPass !== confirmPass) {
-                showToast("Konfirmasi kata sandi baru tidak sesuai!");
+                showToast("Konfirmasi sandi baru tidak sesuai!");
                 return;
             }
 
-            showToast("Kata sandi berhasil diubah!");
-            document.getElementById('oldPassword').value = '';
-            document.getElementById('newPassword').value = '';
-            document.getElementById('confirmPassword').value = '';
+            if(otpCode.trim() === "") {
+                showToast("Masukkan kode OTP terlebih dahulu!");
+                return;
+            }
+
+            // Simulasi sukses
+            toggleModal('passwordModal', false);
+            showToast("Kata sandi berhasil diubah dengan verifikasi OTP!");
         }
 
         function showToast(msg) {
