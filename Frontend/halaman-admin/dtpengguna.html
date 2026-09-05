@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <!-- Skrip Anti-Flicker Dark Mode -->
     <script>
@@ -35,34 +36,47 @@
     <!-- FontAwesome untuk ikon -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
+
 <body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans transition-colors duration-300">
 
     <div class="flex h-screen overflow-hidden">
         <!-- Sidebar Admin -->
-        <aside class="hidden md:flex flex-col w-64 bg-white dark:bg-gray-800 border-r border-gray-200/80 dark:border-gray-700/80 shadow-sm">
+        <aside
+            class="hidden md:flex flex-col w-64 bg-white dark:bg-gray-800 border-r border-gray-200/80 dark:border-gray-700/80 shadow-sm">
             <!-- Brand / Logo Header -->
-            <div class="flex items-center space-x-3.5 h-20 px-6 border-b border-gray-100 dark:border-gray-700/60 bg-gradient-to-b from-transparent to-primary-50/20 dark:to-gray-800/40">
-                <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white flex items-center justify-center border border-indigo-100 dark:border-slate-700 flex-shrink-0">
+            <div
+                class="flex items-center space-x-3.5 h-20 px-6 border-b border-gray-100 dark:border-gray-700/60 bg-gradient-to-b from-transparent to-primary-50/20 dark:to-gray-800/40">
+                <div
+                    class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white flex items-center justify-center border border-indigo-100 dark:border-slate-700 flex-shrink-0">
                     <img src="rinfisunguawal.png" alt="Logo RINFIS" class="w-full h-full object-cover">
                 </div>
                 <div class="flex flex-col justify-center">
                     <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
                         RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span>
                     </span>
-                    <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-400 uppercase tracking-widest leading-none mt-0.5">Admin Panel</span>
+                    <span
+                        class="text-[10px] font-semibold text-gray-400 dark:text-gray-400 uppercase tracking-widest leading-none mt-0.5">Admin
+                        Panel</span>
                 </div>
             </div>
 
             <!-- Navigation Links -->
             <nav class="flex-1 px-4 py-6 space-y-2">
-                <a href="dashboard_admin.html" class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-gray-600 dark:text-gray-300 hover:bg-primary-50 dark:hover:bg-gray-700/60 hover:text-primary-600 transition-all"><i class="fa-solid fa-chart-line mr-3 text-base"></i> Dashboard Admin</a>
-                <a href="verifikasi.html" class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-gray-600 dark:text-gray-300 hover:bg-primary-50 dark:hover:bg-gray-700/60 hover:text-primary-600 transition-all"><i class="fa-solid fa-file-invoice-dollar mr-3 text-base"></i> Verifikasi Kas</a>
-                <a href="dtpengguna.html" class="flex items-center px-4 py-3 text-sm font-medium rounded-xl bg-primary-600 text-white shadow-md shadow-primary-500/20 transition-all"><i class="fa-solid fa-users mr-3 text-base"></i> Data Pengguna</a>
+                <a href="dashboard_admin.html"
+                    class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-gray-600 dark:text-gray-300 hover:bg-primary-50 dark:hover:bg-gray-700/60 hover:text-primary-600 transition-all"><i
+                        class="fa-solid fa-chart-line mr-3 text-base"></i> Dashboard Admin</a>
+                <a href="verifikasi.html"
+                    class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-gray-600 dark:text-gray-300 hover:bg-primary-50 dark:hover:bg-gray-700/60 hover:text-primary-600 transition-all"><i
+                        class="fa-solid fa-file-invoice-dollar mr-3 text-base"></i> Verifikasi Kas</a>
+                <a href="dtpengguna.html"
+                    class="flex items-center px-4 py-3 text-sm font-medium rounded-xl bg-primary-600 text-white shadow-md shadow-primary-500/20 transition-all"><i
+                        class="fa-solid fa-users mr-3 text-base"></i> Data Pengguna</a>
             </nav>
 
             <!-- Sidebar Footer / Logout -->
             <div class="p-4 border-t border-gray-100 dark:border-gray-700/60">
-                <button class="w-full flex items-center justify-center px-4 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-gray-700/60 rounded-xl transition-all">
+                <button
+                    class="w-full flex items-center justify-center px-4 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-gray-700/60 rounded-xl transition-all">
                     <i class="fa-solid fa-right-from-bracket mr-2"></i> Keluar Admin
                 </button>
             </div>
@@ -71,18 +85,24 @@
         <!-- Main Content Area -->
         <div class="flex flex-col flex-1 h-full overflow-hidden">
             <!-- Top Navbar -->
-            <header class="flex items-center justify-between h-20 px-8 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-700/80 z-10">
+            <header
+                class="flex items-center justify-between h-20 px-8 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-700/80 z-10">
                 <div class="flex items-center">
                     <span class="text-lg font-semibold md:hidden text-primary-600">Admin Panel</span>
-                    <span class="hidden md:inline text-sm text-gray-500 dark:text-gray-400">Manajemen Pengguna Sistem, <strong class="text-gray-800 dark:text-gray-200 font-semibold">Super Administrator</strong> ⚡</span>
+                    <span class="hidden md:inline text-sm text-gray-500 dark:text-gray-400">Manajemen Pengguna Sistem,
+                        <strong class="text-gray-800 dark:text-gray-200 font-semibold">Super Administrator</strong>
+                        ⚡</span>
                 </div>
                 <div class="flex items-center space-x-4">
                     <!-- Toggle Dark/Light Mode Button -->
-                    <button id="theme-toggle" class="p-2.5 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/60 rounded-full focus:outline-none transition-colors">
+                    <button id="theme-toggle"
+                        class="p-2.5 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/60 rounded-full focus:outline-none transition-colors">
                         <i id="theme-icon" class="fa-solid fa-sun text-lg"></i>
                     </button>
                     <div class="flex items-center space-x-2">
-                        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-primary-600 to-primary-500 text-white flex items-center justify-center font-bold text-xs shadow-sm">SA</div>
+                        <div
+                            class="w-9 h-9 rounded-full bg-gradient-to-tr from-primary-600 to-primary-500 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                            SA</div>
                     </div>
                 </div>
             </header>
@@ -92,11 +112,14 @@
                 <!-- Header Page -->
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-800 dark:text-white tracking-tight">Data Pengguna Terdaftar</h2>
-                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Kelola informasi akun pengguna, hak akses, dan status keaktifan.</p>
+                        <h2 class="text-2xl font-bold text-gray-800 dark:text-white tracking-tight">Data Pengguna
+                            Terdaftar</h2>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Kelola informasi akun pengguna, hak
+                            akses, dan status keaktifan.</p>
                     </div>
                     <div>
-                        <button onclick="openModal()" class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4.5 py-2.5 rounded-xl shadow-md shadow-primary-500/20 transition-all">
+                        <button onclick="openModal('add')"
+                            class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4.5 py-2.5 rounded-xl shadow-md shadow-primary-500/20 transition-all">
                             <i class="fa-solid fa-user-plus"></i> Tambah Pengguna
                         </button>
                     </div>
@@ -104,51 +127,65 @@
 
                 <!-- Stats Overview Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    <div class="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 hover:shadow-md transition-shadow flex items-center gap-4">
-                        <div class="p-3 bg-primary-50 dark:bg-gray-700/60 text-primary-600 dark:text-primary-400 rounded-xl">
+                    <div
+                        class="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 hover:shadow-md transition-shadow flex items-center gap-4">
+                        <div
+                            class="p-3 bg-primary-50 dark:bg-gray-700/60 text-primary-600 dark:text-primary-400 rounded-xl">
                             <i class="fa-solid fa-users text-xl"></i>
                         </div>
                         <div>
-                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total Pengguna</span>
+                            <span
+                                class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total
+                                Pengguna</span>
                             <h3 class="text-2xl font-bold text-gray-800 dark:text-white mt-1">3 Orang</h3>
                         </div>
                     </div>
-                    <div class="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 hover:shadow-md transition-shadow flex items-center gap-4">
+                    <div
+                        class="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 hover:shadow-md transition-shadow flex items-center gap-4">
                         <div class="p-3 bg-green-50 dark:bg-gray-700/60 text-green-600 dark:text-green-400 rounded-xl">
                             <i class="fa-solid fa-user-shield text-xl"></i>
                         </div>
                         <div>
-                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Administrator</span>
+                            <span
+                                class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Administrator</span>
                             <h3 class="text-2xl font-bold text-gray-800 dark:text-white mt-1">1 Orang</h3>
                         </div>
                     </div>
-                    <div class="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 hover:shadow-md transition-shadow flex items-center gap-4">
+                    <div
+                        class="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 hover:shadow-md transition-shadow flex items-center gap-4">
                         <div class="p-3 bg-amber-50 dark:bg-gray-700/60 text-amber-600 dark:text-amber-400 rounded-xl">
                             <i class="fa-solid fa-user-tie text-xl"></i>
                         </div>
                         <div>
-                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Owner / Staf</span>
+                            <span
+                                class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Owner
+                                / Staf</span>
                             <h3 class="text-2xl font-bold text-gray-800 dark:text-white mt-1">2 Orang</h3>
                         </div>
                     </div>
                 </div>
 
                 <!-- Table Card Section -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 overflow-hidden">
-                    <div class="p-6 border-b border-gray-100 dark:border-gray-700/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 overflow-hidden">
+                    <div
+                        class="p-6 border-b border-gray-100 dark:border-gray-700/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <h3 class="font-bold text-gray-800 dark:text-white text-base">Daftar Akun Sistem</h3>
                         <div class="relative w-full sm:w-72">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400">
+                            <span
+                                class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400">
                                 <i class="fa-solid fa-search text-xs"></i>
                             </span>
-                            <input type="text" placeholder="Cari nama atau email..." class="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
+                            <input type="text" placeholder="Cari nama atau email..."
+                                class="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
                         </div>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-gray-50/70 dark:bg-gray-700/40 text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider font-semibold">
+                                <tr
+                                    class="bg-gray-50/70 dark:bg-gray-700/40 text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider font-semibold">
                                     <th class="py-4 px-6">No</th>
                                     <th class="py-4 px-6">Nama Lengkap</th>
                                     <th class="py-4 px-6">Email</th>
@@ -158,58 +195,85 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700/60 text-sm">
-                                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
+                                <tr id="row-1" class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
                                     <td class="py-4 px-6 font-medium text-gray-500">1</td>
                                     <td class="py-4 px-6">
-                                        <div class="font-semibold text-gray-800 dark:text-gray-200">Steven Evan Winardi</div>
+                                        <div class="font-semibold text-gray-800 dark:text-gray-200 name-text">Steven
+                                            Evan Winardi</div>
                                         <div class="text-xs text-gray-400">NRP: 2572038</div>
                                     </td>
-                                    <td class="py-4 px-6 text-gray-600 dark:text-gray-300">steven@rinfis.com</td>
-                                    <td class="py-4 px-6">
-                                        <span class="px-3 py-1 text-xs font-semibold bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-300 rounded-full">Super Admin</span>
+                                    <td class="py-4 px-6 text-gray-600 dark:text-gray-300 email-text">steven@rinfis.com
                                     </td>
                                     <td class="py-4 px-6">
-                                        <span class="px-3 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 rounded-full">Aktif</span>
+                                        <span
+                                            class="px-3 py-1 text-xs font-semibold bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-300 rounded-full role-text">Super
+                                            Admin</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <span
+                                            class="px-3 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 rounded-full">Aktif</span>
                                     </td>
                                     <td class="py-4 px-6 text-center space-x-1">
-                                        <button class="px-3 py-1.5 bg-primary-50 dark:bg-gray-700 text-primary-600 dark:text-primary-400 hover:bg-primary-100 rounded-lg text-xs font-semibold transition-colors" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
-                                        <button class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                        <button onclick="openModal('edit', '1')"
+                                            class="px-3 py-1.5 bg-primary-50 dark:bg-gray-700 text-primary-600 dark:text-primary-400 hover:bg-primary-100 rounded-lg text-xs font-semibold transition-colors"
+                                            title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                                        <button onclick="deleteRow('1')"
+                                            class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors"
+                                            title="Hapus"><i class="fa-solid fa-trash"></i></button>
                                     </td>
                                 </tr>
-                                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
+                                <tr id="row-2" class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
                                     <td class="py-4 px-6 font-medium text-gray-500">2</td>
                                     <td class="py-4 px-6">
-                                        <div class="font-semibold text-gray-800 dark:text-gray-200">Budi Santoso</div>
+                                        <div class="font-semibold text-gray-800 dark:text-gray-200 name-text">Budi
+                                            Santoso</div>
                                         <div class="text-xs text-gray-400">Owner Cabang 1</div>
                                     </td>
-                                    <td class="py-4 px-6 text-gray-600 dark:text-gray-300">budi@example.com</td>
-                                    <td class="py-4 px-6">
-                                        <span class="px-3 py-1 text-xs font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Owner Cabang</span>
+                                    <td class="py-4 px-6 text-gray-600 dark:text-gray-300 email-text">budi@example.com
                                     </td>
                                     <td class="py-4 px-6">
-                                        <span class="px-3 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 rounded-full">Aktif</span>
+                                        <span
+                                            class="px-3 py-1 text-xs font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full role-text">Owner
+                                            Cabang</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <span
+                                            class="px-3 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 rounded-full">Aktif</span>
                                     </td>
                                     <td class="py-4 px-6 text-center space-x-1">
-                                        <button class="px-3 py-1.5 bg-primary-50 dark:bg-gray-700 text-primary-600 dark:text-primary-400 hover:bg-primary-100 rounded-lg text-xs font-semibold transition-colors" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
-                                        <button class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                        <button onclick="openModal('edit', '2')"
+                                            class="px-3 py-1.5 bg-primary-50 dark:bg-gray-700 text-primary-600 dark:text-primary-400 hover:bg-primary-100 rounded-lg text-xs font-semibold transition-colors"
+                                            title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                                        <button onclick="deleteRow('2')"
+                                            class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors"
+                                            title="Hapus"><i class="fa-solid fa-trash"></i></button>
                                     </td>
                                 </tr>
-                                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
+                                <tr id="row-3" class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
                                     <td class="py-4 px-6 font-medium text-gray-500">3</td>
                                     <td class="py-4 px-6">
-                                        <div class="font-semibold text-gray-800 dark:text-gray-200">Siti Rahma</div>
+                                        <div class="font-semibold text-gray-800 dark:text-gray-200 name-text">Siti Rahma
+                                        </div>
                                         <div class="text-xs text-gray-400">Kasir Operasional</div>
                                     </td>
-                                    <td class="py-4 px-6 text-gray-600 dark:text-gray-300">siti@example.com</td>
-                                    <td class="py-4 px-6">
-                                        <span class="px-3 py-1 text-xs font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Staf / Kasir</span>
+                                    <td class="py-4 px-6 text-gray-600 dark:text-gray-300 email-text">siti@example.com
                                     </td>
                                     <td class="py-4 px-6">
-                                        <span class="px-3 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 rounded-full">Aktif</span>
+                                        <span
+                                            class="px-3 py-1 text-xs font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full role-text">Staf
+                                            / Kasir</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <span
+                                            class="px-3 py-1 text-xs font-semibold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 rounded-full">Aktif</span>
                                     </td>
                                     <td class="py-4 px-6 text-center space-x-1">
-                                        <button class="px-3 py-1.5 bg-primary-50 dark:bg-gray-700 text-primary-600 dark:text-primary-400 hover:bg-primary-100 rounded-lg text-xs font-semibold transition-colors" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
-                                        <button class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                        <button onclick="openModal('edit', '3')"
+                                            class="px-3 py-1.5 bg-primary-50 dark:bg-gray-700 text-primary-600 dark:text-primary-400 hover:bg-primary-100 rounded-lg text-xs font-semibold transition-colors"
+                                            title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                                        <button onclick="deleteRow('3')"
+                                            class="px-3 py-1.5 bg-red-50 dark:bg-gray-700 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs font-semibold transition-colors"
+                                            title="Hapus"><i class="fa-solid fa-trash"></i></button>
                                     </td>
                                 </tr>
                             </tbody>
@@ -220,89 +284,221 @@
         </div>
     </div>
 
-    <!-- Modal Tambah Pengguna -->
-    <div id="addUserModal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm hidden">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md mx-4 overflow-hidden transform transition-all border border-gray-100 dark:border-gray-700">
+    <!-- Modal Form (Tambah / Edit Pengguna & Checklist Akses) -->
+    <div id="addUserModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm hidden">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-lg mx-4 overflow-hidden transform transition-all border border-gray-100 dark:border-gray-700 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between px-6 pt-6 pb-2">
-                <h3 class="text-lg font-bold text-gray-800 dark:text-white">Tambah Pengguna Baru</h3>
-                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-800 dark:text-white">Tambah Pengguna Baru</h3>
+                <button onclick="closeModal()"
+                    class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div class="p-6 space-y-4">
+
+            <div class="p-6 space-y-4 overflow-y-auto flex-1">
+                <input type="hidden" id="editRowId">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Nama Lengkap</label>
-                    <input type="text" placeholder="Masukkan nama lengkap" class="w-full px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
+                    <label
+                        class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Nama
+                        Lengkap</label>
+                    <input type="text" id="inputName" placeholder="Masukkan nama lengkap"
+                        class="w-full px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Email</label>
-                    <input type="email" placeholder="nama@email.com" class="w-full px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
+                    <label
+                        class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Email</label>
+                    <input type="email" id="inputEmail" placeholder="nama@email.com"
+                        class="w-full px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Peran (Role)</label>
-                    <select class="w-full px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
-                        <option selected>Pilih peran...</option>
-                        <option value="admin">Super Admin</option>
-                        <option value="owner">Owner Cabang</option>
-                        <option value="staf">Staf / Kasir</option>
+                    <label
+                        class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Peran
+                        (Role)</label>
+                    <select id="inputRole"
+                        class="w-full px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
+                        <option value="">Pilih peran...</option>
+                        <option value="Super Admin">Super Admin</option>
+                        <option value="Owner Cabang">Owner Cabang</option>
+                        <option value="Staf / Kasir">Staf / Kasir</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Password</label>
-                    <input type="password" placeholder="••••••••" class="w-full px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
+                    <label
+                        class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Password</label>
+                    <input type="password" placeholder="••••••••"
+                        class="w-full px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-800 dark:text-gray-200 transition-all">
+                </div>
+
+                <!-- Checklist Hak Akses Halaman -->
+                <div>
+                    <label
+                        class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Checklist
+                        Hak Akses Halaman</label>
+                    <div
+                        class="space-y-2.5 bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-200 dark:border-gray-700/80">
+                        <div
+                            class="space-y-2.5 bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-200 dark:border-gray-700/80 max-h-48 overflow-y-auto">
+                            <div class="space-y-2.5 bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-200 dark:border-gray-700/80 max-h-48 overflow-y-auto">
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>Dashboard Utama / Beranda</span>
+    </label>
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>Cabang Toko & Tambah Cabang</span>
+    </label>
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>Manajemen Staf / Pegawai</span>
+    </label>
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>Produk, Kategori, & Inventaris</span>
+    </label>
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>Bahan Baku & Resep Produk</span>
+    </label>
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>Riwayat Stok (Kartu Stok)</span>
+    </label>
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" checked class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>Kasir (POS) & Riwayat Transaksi</span>
+    </label>
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>QR Order & Daftar Pesanan</span>
+    </label>
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>Akun Pembayaran & Mutasi Kas</span>
+    </label>
+    <label class="flex items-center space-x-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" class="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+        <span>Tagihan (Hutang, Piutang, & Biaya)</span>
+    </label>
+</div>
+                        <p class="text-[11px] text-gray-400 mt-1">Halaman yang tidak dicentang tidak akan bisa diakses
+                            oleh akun pengguna tersebut.</p>
+                    </div>
+                </div>
+
+                <div
+                    class="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-100 dark:border-gray-700">
+                    <button onclick="closeModal()"
+                        class="px-4 py-2 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-gray-700 rounded-xl transition-colors">Batal</button>
+                    <button onclick="saveUser()"
+                        class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-xl shadow-md shadow-primary-500/20 transition-all">Simpan
+                        Pengguna</button>
                 </div>
             </div>
-            <div class="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-100 dark:border-gray-700">
-                <button onclick="closeModal()" class="px-4 py-2 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-gray-700 rounded-xl transition-colors">Batal</button>
-                <button onclick="closeModal()" class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-xl shadow-md shadow-primary-500/20 transition-all">Simpan Pengguna</button>
-            </div>
         </div>
-    </div>
 
-    <!-- Script untuk Toggle Dark Mode & Light Mode serta Modal -->
-    <script>
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
+        <!-- Script Fungsionalitas (Dark Mode, Edit, Hapus, Modal) -->
+        <script>
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
 
-        function updateThemeIcon(isDark) {
-            if (isDark) {
-                themeIcon.classList.remove('fa-sun');
-                themeIcon.classList.add('fa-moon');
-            } else {
-                themeIcon.classList.remove('fa-moon');
-                themeIcon.classList.add('fa-sun');
+            function updateThemeIcon(isDark) {
+                if (isDark) {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                } else {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                }
             }
-        }
 
-        const isDarkMode = localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        
-        if (isDarkMode) {
-            document.documentElement.classList.add('dark');
-            updateThemeIcon(true);
-        } else {
-            document.documentElement.classList.remove('dark');
-            updateThemeIcon(false);
-        }
-
-        themeToggleBtn.addEventListener('click', function () {
-            document.documentElement.classList.toggle('dark');
-            
-            const currentlyDark = document.documentElement.classList.contains('dark');
-            if (currentlyDark) {
-                localStorage.theme = 'dark';
+            const isDarkMode = localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark');
                 updateThemeIcon(true);
             } else {
-                localStorage.theme = 'light';
+                document.documentElement.classList.remove('dark');
                 updateThemeIcon(false);
             }
-        });
 
-        function openModal() {
-            document.getElementById('addUserModal').classList.remove('hidden');
-        }
-        function closeModal() {
-            document.getElementById('addUserModal').classList.add('hidden');
-        }
-    </script>
+            themeToggleBtn.addEventListener('click', function () {
+                document.documentElement.classList.toggle('dark');
+                const currentlyDark = document.documentElement.classList.contains('dark');
+                if (currentlyDark) {
+                    localStorage.theme = 'dark';
+                    updateThemeIcon(true);
+                } else {
+                    localStorage.theme = 'light';
+                    updateThemeIcon(false);
+                }
+            });
+
+            // Logika Modal, Edit, dan Hapus
+            function openModal(mode, rowId = '') {
+                const modal = document.getElementById('addUserModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const editRowId = document.getElementById('editRowId');
+
+                modal.classList.remove('hidden');
+
+                if (mode === 'edit') {
+                    modalTitle.innerText = "Edit Pengguna";
+                    editRowId.value = rowId;
+
+                    // Ambil data teks dari baris tabel terkait untuk dimasukkan ke input modal
+                    const row = document.getElementById('row-' + rowId);
+                    const name = row.querySelector('.name-text').innerText;
+                    const email = row.querySelector('.email-text').innerText;
+                    const role = row.querySelector('.role-text').innerText;
+
+                    document.getElementById('inputName').value = name;
+                    document.getElementById('inputEmail').value = email;
+                    document.getElementById('inputRole').value = role;
+                } else {
+                    modalTitle.innerText = "Tambah Pengguna Baru";
+                    editRowId.value = '';
+                    document.getElementById('inputName').value = '';
+                    document.getElementById('inputEmail').value = '';
+                    document.getElementById('inputRole').value = '';
+                }
+            }
+
+            function closeModal() {
+                document.getElementById('addUserModal').classList.add('hidden');
+            }
+
+            function saveUser() {
+                const editRowId = document.getElementById('editRowId').value;
+                const name = document.getElementById('inputName').value;
+                const email = document.getElementById('inputEmail').value;
+                const role = document.getElementById('inputRole').value;
+
+                if (!name || !email) {
+                    alert("Nama dan Email wajib diisi!");
+                    return;
+                }
+
+                if (editRowId) {
+                    // Proses Update Baris yang Diedit
+                    const row = document.getElementById('row-' + editRowId);
+                    row.querySelector('.name-text').innerText = name;
+                    row.querySelector('.email-text').innerText = email;
+                    row.querySelector('.role-text').innerText = role;
+                } else {
+                    // Contoh interaksi penambahan data baru secara sederhana
+                    alert("Simpan data baru berhasil!");
+                }
+                closeModal();
+            }
+
+            function deleteRow(rowId) {
+                if (confirm("Apakah Anda yakin ingin menghapus pengguna ini?")) {
+                    const row = document.getElementById('row-' + rowId);
+                    row.remove();
+                }
+            }
+        </script>
 </body>
+
 </html>
