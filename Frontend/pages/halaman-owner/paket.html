@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950" data-halaman="owner" data-mode="multicabang">
+<head>
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paket Langganan - Rinfis POS Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Perbaikan HP bersama (dvh, area ketuk, touch-action); lihat assets/css/mobile.css -->
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=1796883718">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/halaman-owner/dashboard.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .premium-hover {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+        }
+        .premium-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.12);
+        }
+    </style>
+<link rel="stylesheet" href="../../assets/css/mobile-statis.css">
+<script src="../../assets/js/data-contoh.js"></script>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- Lapisan HP: nav bawah z-40, panel keranjang Kasir z-60, modal halaman z-100+. Overlay + sidebar harus di atas nav dan keranjang (z-90 / z-95); di desktop sidebar tetap z-50 agar modal tetap menggelapkannya. -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR: dua kelompok menu (Semua Cabang / Toko); satu aktif sesuai $mode_sidebar, lihat header.php -->
+<aside id="mobile-sidebar" class="w-64 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-[95] md:z-50 flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-300">
+        
+        <!-- BAGIAN ATAS (FIXED): Logo & Nama Aplikasi -->
+        <div class="shrink-0">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                        <img src="../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN TENGAH (SCROLL): Menu Navigasi. Hanya menu mode aktif yang dirender (Multi Cabang hanya untuk owner utama berpaket Bisnis / Enterprise / Custom). -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+            <nav class="space-y-1.5" aria-label="Menu utama">
+                                <div class="space-y-1" data-kelompok="semua-cabang">
+                    <div class="px-4 pt-1 pb-1 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Semua Cabang</span>
+                    </div>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-chart-line w-5 shrink-0"></i><span class="truncate">Dashboard Cabang</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/multicabang.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-store w-5 shrink-0"></i><span class="truncate">Cabang &amp; Staf</span></a>
+                                        
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/feedback.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-star w-5 shrink-0"></i><span class="truncate">Feedback Cabang</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/perusahaan.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-building w-5 shrink-0"></i><span class="truncate">Perusahaan</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/produk.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-boxes-stacked w-5 shrink-0"></i><span class="truncate">Produk &amp; Inventaris</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/akun_pembayaran.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-wallet w-5 shrink-0"></i><span class="truncate">Akun Pembayaran</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/diskon.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-tags w-5 shrink-0"></i><span class="truncate">Diskon Cabang</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/desain_struk.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-receipt w-5 shrink-0"></i><span class="truncate">Desain Struk</span></a>
+                                    </div>
+            </nav>
+        </div>
+
+        <!-- BAGIAN BAWAH (FIXED): Paket, Bantuan, Feedback Website, Profil, & Logout -->
+        <div class="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <!-- Kartu paket (dinamis: nama paket owner, pemakaian batas transaksi, tombol upgrade) -->
+                        <div class="bg-indigo-50/70 dark:bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50 text-center">
+                <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 mb-0.5 flex items-center justify-center gap-1 truncate">
+                    <i class="fa-solid fa-crown text-yellow-500 shrink-0"></i> <span class="truncate">Paket Enterprise</span>
+                </div>
+                                                <a href="../../pages/halaman-owner/paket.html" class="block w-full py-1 mt-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 hover:bg-indigo-200 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold transition truncate">Lihat Paket</a>
+                            </div>
+            
+            <!-- Menu umum (sejajar dengan folder halaman-multicabang dan halaman-toko), tetap sama di kedua mode -->
+            <div class="space-y-1">
+                                <a href="../../pages/halaman-owner/bantuan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-circle-question w-4 shrink-0"></i><span class="truncate">Bantuan</span></a>                                                <a href="../../pages/halaman-owner/feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-comment-dots w-4 shrink-0"></i><span class="truncate">Feedback</span></a>                                                <a href="../../pages/halaman-owner/profil.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-user w-4 shrink-0"></i><span class="truncate">Profil</span></a>                                <a href="../../pages/halaman-autentifikasi/login.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition">
+                    <i class="fa-solid fa-power-off w-4 shrink-0"></i>
+                    <span class="truncate">Logout</span>
+                </a>
+            </div>
+        </div>
+
+    </aside>
+
+    <div class="min-h-full flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950">
+        <div class="hidden md:block w-64 shrink-0"></div>
+
+        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+            <!-- HEADER UTAMA -->
+            <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+
+                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+
+                        <!-- Tombol Sidebar Mobile -->
+                        <button
+                            onclick="toggleSidebar()"
+                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0"
+                            aria-label="Buka menu"
+                        >
+                            <i class="fa-solid fa-bars text-base"></i>
+                        </button>
+
+                        <!-- Judul halaman di HP (di sm ke atas dipakai blok breadcrumb di bawah). Tanpa ini pengguna HP tidak tahu sedang di halaman mana. -->
+                        <h1 class="sm:hidden min-w-0 truncate text-sm font-bold text-slate-900 dark:text-white">Paket Langganan</h1>
+
+                        <!-- JUDUL HALAMAN -->
+                        <div class="hidden sm:flex flex-col min-w-0">
+
+                            <!-- Breadcrumb -->
+                            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-none mb-1">
+                                <span class="truncate">
+                                    Paket                                </span>
+
+                                                                    <i class="fa-solid fa-chevron-right text-[8px] text-slate-300 dark:text-slate-700"></i>
+
+                                    <span class="text-indigo-500 dark:text-indigo-400 truncate">
+                                        Paket Langganan                                    </span>
+                                                            </div>
+
+                            <!-- Nama Halaman -->
+                            <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate leading-tight">
+                                Paket Langganan                            </h1>
+
+                        </div>
+
+                    </div>
+
+                    <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+                        
+                        
+                        <button onclick="toggleDarkMode()" class="min-w-[40px] min-h-[40px] flex items-center justify-center p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0">
+                            <i id="dark-mode-icon" class="fa-solid fa-sun text-sm sm:text-base text-amber-500"></i>
+                        </button>
+
+                        <!-- User Info Dinamis -->
+                        <div class="flex items-center space-x-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:pl-4">
+                            <div class="hidden sm:block text-right">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate max-w-[120px]">Budi Santoso</div>
+                                <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate">Owner Utama</div>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                </div>
+            </header>
+
+            
+
+            <script>
+                // Sama dengan dashboard.js (dimuat belakangan dan yang akhirnya dipakai; pendengar Esc / layar melebar ada di sana).
+                function toggleSidebar(paksaTutup) {
+                    const sidebar = document.getElementById('mobile-sidebar');
+                    const overlay = document.getElementById('sidebar-overlay');
+                    if (!sidebar || !overlay) return;
+                    const buka = paksaTutup === true ? false : sidebar.classList.contains('-translate-x-full');
+                    sidebar.classList.toggle('-translate-x-full', !buka);
+                    overlay.classList.toggle('hidden', !buka);
+                    document.body.classList.toggle('overflow-hidden', buka);
+                }
+
+                function toggleSidebarDropdown(menuId, arrowId) {
+                    const menu = document.getElementById(menuId);
+                    const arrow = document.getElementById(arrowId);
+                    if (menu) menu.classList.toggle('hidden');
+                    if (arrow) arrow.classList.toggle('rotate-180');
+                }
+
+                function toggleDarkMode() {
+                    const isDark = document.documentElement.classList.toggle('dark');
+                    localStorage.setItem('rinfis_theme', isDark ? 'dark' : 'light');
+                }
+            </script>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+
+    <div class="text-center max-w-3xl mx-auto">
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Paket Langganan 🎯</h1>
+        <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">
+            Paket Anda saat ini:
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900">
+                <i class="fa-solid fa-crown text-yellow-500"></i> Enterprise            </span>
+        </p>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Pilih paket dan durasi, lalu lanjutkan pemesanan lewat WhatsApp admin RINFIS.</p>
+    </div>
+
+    
+    
+    <div class="flex overflow-x-auto gap-6 pb-6 -my-4 py-4 snap-x snap-mandatory px-2 -mx-2">
+                <div class="relative min-w-[280px] sm:min-w-[300px] flex-1 snap-start rounded-2xl p-6 shadow-sm flex flex-col justify-between bg-white dark:bg-slate-800 border border-indigo-100 dark:border-slate-700"
+             data-paket="free" data-label="Free" data-base-price="0"
+             data-aktif="0" data-arah="turun">
+
+            
+            <div>
+                <div class="text-sm font-semibold uppercase tracking-wider mb-2 text-slate-600 dark:text-slate-300">
+                    🌱 Free                </div>
+                                <div class="text-3xl font-extrabold text-slate-900 dark:text-white mb-1">Rp0 <span class="text-sm font-normal text-slate-600 dark:text-slate-300">/ selamanya</span></div>
+                <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mb-4">Gratis Tanpa Komitmen</p>
+                                <p class="text-sm text-slate-700 dark:text-slate-200 mb-6">Cocok untuk usaha rintisan atau UMKM skala kecil yang baru memulai.</p>
+                <ul class="space-y-3.5 text-sm text-slate-800 dark:text-slate-200 mb-8">
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> 1 Toko</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> 200 Transaksi / hari</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Kasir, Produk &amp; Stok Otomatis</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Bahan Baku &amp; Resep</li>
+                                    </ul>
+            </div>
+
+            <div>
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                        Durasi Langganan                    </label>
+                                        <select disabled class="w-full text-xs py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 cursor-not-allowed">
+                        <option>Selamanya Gratis</option>
+                    </select>
+                    <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-1.5 font-medium">Total: Rp0 / bulan</div>
+                                    </div>
+
+                                <a href="#" data-wa-tombol target="_blank" rel="noopener noreferrer"
+                   class="block w-full py-3 px-4 rounded-xl bg-indigo-50 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-slate-600 text-indigo-700 dark:text-indigo-300 font-semibold text-center text-sm transition">
+                    <i class="fa-brands fa-whatsapp mr-1"></i>
+                    Turun ke Free                </a>
+                            </div>
+        </div>
+                <div class="relative min-w-[280px] sm:min-w-[300px] flex-1 snap-start rounded-2xl p-6 shadow-sm flex flex-col justify-between bg-white dark:bg-slate-800 border border-indigo-100 dark:border-slate-700"
+             data-paket="starter" data-label="Starter" data-base-price="30000"
+             data-aktif="0" data-arah="turun">
+
+            
+            <div>
+                <div class="text-sm font-semibold uppercase tracking-wider mb-2 text-slate-600 dark:text-slate-300">
+                    🚀 Starter                </div>
+                                <div class="text-3xl font-extrabold text-slate-900 dark:text-white mb-1">
+                    <span class="price-display">Rp30.000</span>
+                    <span class="text-sm font-normal text-slate-600 dark:text-slate-300 billing-cycle">/ bulan</span>
+                </div>
+                <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mb-4 discount-note">Harga Normal</p>
+                                <p class="text-sm text-slate-700 dark:text-slate-200 mb-6">Untuk usaha berkembang yang butuh otomatisasi stok awal.</p>
+                <ul class="space-y-3.5 text-sm text-slate-800 dark:text-slate-200 mb-8">
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> 1 Toko</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Transaksi Tidak Terbatas</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> QR Order untuk Pelanggan</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Stok Otomatis &amp; Resep</li>
+                                    </ul>
+            </div>
+
+            <div>
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                        Pilih Durasi                    </label>
+                                        <div class="relative">
+                        <select class="duration-select w-full text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer">
+                            <option value="1">1 Bulan (Normal)</option>
+                            <option value="6">6 Bulan (Hemat 10%)</option>
+                            <option value="12">1 Tahun (Hemat 15%)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500 dark:text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
+                    </div>
+                    <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1.5 total-payment-display">
+                        Total Tagihan: Rp30.000 / 1 bulan
+                    </div>
+                                    </div>
+
+                                <a href="#" data-wa-tombol target="_blank" rel="noopener noreferrer"
+                   class="block w-full py-3 px-4 rounded-xl bg-indigo-50 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-slate-600 text-indigo-700 dark:text-indigo-300 font-semibold text-center text-sm transition">
+                    <i class="fa-brands fa-whatsapp mr-1"></i>
+                    Turun ke Starter                </a>
+                            </div>
+        </div>
+                <div class="relative min-w-[280px] sm:min-w-[300px] flex-1 snap-start rounded-2xl p-6 shadow-sm flex flex-col justify-between bg-white dark:bg-slate-800 border-2 border-indigo-600 dark:border-indigo-500"
+             data-paket="premium" data-label="Premium" data-base-price="50000"
+             data-aktif="0" data-arah="turun">
+
+                        <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider py-1 px-3 rounded-full shadow whitespace-nowrap">🔥 Terpopuler</div>
+            
+            <div>
+                <div class="text-sm font-semibold uppercase tracking-wider mb-2 text-indigo-600 dark:text-indigo-400">
+                    ⭐ Premium                </div>
+                                <div class="text-3xl font-extrabold text-slate-900 dark:text-white mb-1">
+                    <span class="price-display">Rp50.000</span>
+                    <span class="text-sm font-normal text-slate-600 dark:text-slate-300 billing-cycle">/ bulan</span>
+                </div>
+                <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mb-4 discount-note">Harga Normal</p>
+                                <p class="text-sm text-slate-700 dark:text-slate-200 mb-6">Fitur lengkap untuk bisnis yang sedang berkembang pesat.</p>
+                <ul class="space-y-3.5 text-sm text-slate-800 dark:text-slate-200 mb-8">
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Transaksi Tidak Terbatas</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> QR Order untuk Pelanggan</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Halaman Riwayat (Transaksi, Mutasi Kas, Stok)</li>
+                                    </ul>
+            </div>
+
+            <div>
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                        Pilih Durasi                    </label>
+                                        <div class="relative">
+                        <select class="duration-select w-full text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer">
+                            <option value="1">1 Bulan (Normal)</option>
+                            <option value="6">6 Bulan (Hemat 10%)</option>
+                            <option value="12">1 Tahun (Hemat 15%)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500 dark:text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
+                    </div>
+                    <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1.5 total-payment-display">
+                        Total Tagihan: Rp50.000 / 1 bulan
+                    </div>
+                                    </div>
+
+                                <a href="#" data-wa-tombol target="_blank" rel="noopener noreferrer"
+                   class="block w-full py-3 px-4 rounded-xl bg-indigo-50 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-slate-600 text-indigo-700 dark:text-indigo-300 font-semibold text-center text-sm transition">
+                    <i class="fa-brands fa-whatsapp mr-1"></i>
+                    Turun ke Premium                </a>
+                            </div>
+        </div>
+                <div class="relative min-w-[280px] sm:min-w-[300px] flex-1 snap-start rounded-2xl p-6 shadow-sm flex flex-col justify-between bg-white dark:bg-slate-800 border border-indigo-100 dark:border-slate-700"
+             data-paket="bisnis" data-label="Bisnis" data-base-price="65000"
+             data-aktif="0" data-arah="turun">
+
+            
+            <div>
+                <div class="text-sm font-semibold uppercase tracking-wider mb-2 text-slate-600 dark:text-slate-300">
+                    🏢 Bisnis                </div>
+                                <div class="text-3xl font-extrabold text-slate-900 dark:text-white mb-1">
+                    <span class="price-display">Rp65.000</span>
+                    <span class="text-sm font-normal text-slate-600 dark:text-slate-300 billing-cycle">/ bulan</span>
+                </div>
+                <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mb-4 discount-note">Harga Normal</p>
+                                <p class="text-sm text-slate-700 dark:text-slate-200 mb-6">Solusi maksimal untuk multi-cabang dan manajemen profesional.</p>
+                <ul class="space-y-3.5 text-sm text-slate-800 dark:text-slate-200 mb-8">
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Maks. 5 Toko (Multi Cabang)</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Dashboard Multi Cabang</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Manajemen Staf (Owner Cabang &amp; Karyawan)</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Semua fitur Premium</li>
+                                    </ul>
+            </div>
+
+            <div>
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                        Pilih Durasi                    </label>
+                                        <div class="relative">
+                        <select class="duration-select w-full text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer">
+                            <option value="1">1 Bulan (Normal)</option>
+                            <option value="6">6 Bulan (Hemat 10%)</option>
+                            <option value="12">1 Tahun (Hemat 15%)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500 dark:text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
+                    </div>
+                    <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1.5 total-payment-display">
+                        Total Tagihan: Rp65.000 / 1 bulan
+                    </div>
+                                    </div>
+
+                                <a href="#" data-wa-tombol target="_blank" rel="noopener noreferrer"
+                   class="block w-full py-3 px-4 rounded-xl bg-indigo-50 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-slate-600 text-indigo-700 dark:text-indigo-300 font-semibold text-center text-sm transition">
+                    <i class="fa-brands fa-whatsapp mr-1"></i>
+                    Turun ke Bisnis                </a>
+                            </div>
+        </div>
+                <div class="relative min-w-[280px] sm:min-w-[300px] flex-1 snap-start rounded-2xl p-6 shadow-sm flex flex-col justify-between bg-indigo-50/70 dark:bg-indigo-950/40 border-2 border-emerald-500 dark:border-emerald-400 ring-4 ring-emerald-500/10"
+             data-paket="enterprise" data-label="Enterprise" data-base-price="75000"
+             data-aktif="1" data-arah="aktif">
+
+                        <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider py-1 px-3 rounded-full shadow whitespace-nowrap">
+                <i class="fa-solid fa-circle-check mr-1"></i> Paket Anda Saat Ini
+            </div>
+            
+            <div>
+                <div class="text-sm font-semibold uppercase tracking-wider mb-2 text-indigo-600 dark:text-indigo-400">
+                    🌈 Enterprise                </div>
+                                <div class="text-3xl font-extrabold text-slate-900 dark:text-white mb-1">
+                    <span class="price-display">Rp75.000</span>
+                    <span class="text-sm font-normal text-slate-600 dark:text-slate-300 billing-cycle">/ bulan</span>
+                </div>
+                <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mb-4 discount-note">Harga Normal</p>
+                                <p class="text-sm text-slate-700 dark:text-slate-200 mb-6">Skala enterprise lengkap untuk manajemen multi-cabang skala besar.</p>
+                <ul class="space-y-3.5 text-sm text-slate-800 dark:text-slate-200 mb-8">
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Maks. 10 Toko (Multi Cabang)</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Penjaga Pusat</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Data Perusahaan &amp; Target Pusat</li>
+                                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mr-3"></i> Semua fitur Bisnis</li>
+                                    </ul>
+            </div>
+
+            <div>
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                        Pilih Durasi                    </label>
+                                        <div class="relative">
+                        <select class="duration-select w-full text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer">
+                            <option value="1">1 Bulan (Normal)</option>
+                            <option value="6">6 Bulan (Hemat 10%)</option>
+                            <option value="12">1 Tahun (Hemat 15%)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500 dark:text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
+                    </div>
+                    <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1.5 total-payment-display">
+                        Total Tagihan: Rp75.000 / 1 bulan
+                    </div>
+                                    </div>
+
+                                <span class="block w-full py-3 px-4 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-semibold text-center text-sm cursor-default">
+                    <i class="fa-solid fa-circle-check mr-1"></i> Paket Aktif
+                </span>
+                            </div>
+        </div>
+            </div>
+        <section class="rounded-2xl bg-white dark:bg-slate-800 border border-indigo-100 dark:border-slate-700 overflow-hidden shadow-sm">
+        <div class="p-5 bg-indigo-50/50 dark:bg-slate-700/50 border-b border-indigo-100 dark:border-slate-700">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Perbandingan Fitur Lengkap</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-indigo-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-indigo-50/30 dark:bg-slate-800/80">
+                        <th class="py-3.5 px-5 font-semibold">Fitur</th>
+                                                <th class="py-3.5 px-5 font-semibold text-center ">
+                            Free                        </th>
+                                                <th class="py-3.5 px-5 font-semibold text-center ">
+                            Starter                        </th>
+                                                <th class="py-3.5 px-5 font-semibold text-center ">
+                            Premium                        </th>
+                                                <th class="py-3.5 px-5 font-semibold text-center ">
+                            Bisnis                        </th>
+                                                <th class="py-3.5 px-5 font-semibold text-center text-emerald-600 dark:text-emerald-400">
+                            Enterprise <span class="block text-[10px] font-bold uppercase">Paket Anda</span>                        </th>
+                                            </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700 text-slate-800 dark:text-slate-200">
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Harga per Bulan</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            Gratis                        </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            Rp30.000                        </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            Rp50.000                        </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            Rp65.000                        </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            Rp75.000                        </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Jumlah Toko</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            1                        </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            1                        </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            1                        </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            Maks. 5                        </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            Maks. 10                        </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Transaksi Kasir per Hari</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            200 / hari                        </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            Tidak terbatas                        </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            Tidak terbatas                        </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            Tidak terbatas                        </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            Tidak terbatas                        </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Kasir, Produk, Bahan Baku, Stok Otomatis &amp; Resep</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Diskon, Desain Struk, Akun Pembayaran &amp; Tagihan</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">QR Order untuk Pelanggan Memesan</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Halaman Riwayat (Riwayat Transaksi, Mutasi Kas, Riwayat Stok)</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Manajemen Staf (Owner Cabang &amp; Karyawan)</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Dashboard Multi Cabang &amp; Tambah Cabang</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Penjaga Pusat</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                            </tr>
+                                        <tr>
+                        <td class="py-3.5 px-5 font-medium">Data Perusahaan (detail perusahaan)</td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center ">
+                            <span class="text-slate-400">✕</span>
+                                                    </td>
+                                                <td class="py-3.5 px-5 text-center bg-emerald-50/60 dark:bg-emerald-950/20">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>
+                                                    </td>
+                                            </tr>
+                                    </tbody>
+            </table>
+        </div>
+        <p class="px-5 py-4 text-xs text-slate-500 dark:text-slate-400 border-t border-indigo-100 dark:border-slate-700">
+            Paket Bisnis mendukung multi cabang dan staf (Owner Cabang &amp; Karyawan), tetapi tidak dapat menambah atau memiliki Penjaga Pusat:
+            peran itu khusus Enterprise dan Custom. Paket Custom disusun khusus oleh admin sesuai kebutuhan.
+        </p>
+    </section>
+</main>
+
+<script>
+(function () {
+    const WA_NOMOR = '628112224984';
+    const PAKET_SAAT_INI = "Enterprise";
+    const IDENTITAS = "Budi Santoso (budi@contoh.id)";
+    const rp = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
+
+    function perbarui(card) {
+        const dasar = parseFloat(card.dataset.basePrice) || 0;
+        const pilih = card.querySelector('.duration-select');
+        const bulan = pilih ? parseInt(pilih.value, 10) : 1;
+        const diskon = bulan === 12 ? 0.15 : (bulan === 6 ? 0.10 : 0);
+        const perBulan = dasar * (1 - diskon);
+        const total = Math.round(perBulan * bulan);
+        const durasi = bulan === 12 ? '1 tahun' : bulan + ' bulan';
+
+        if (pilih) {
+            card.querySelector('.price-display').textContent = rp(perBulan);
+            card.querySelector('.billing-cycle').textContent = bulan === 1 ? '/ bulan' : (bulan === 6 ? '/ bulan (ditagih 6 bln)' : '/ bulan (ditagih 1 thn)');
+            card.querySelector('.discount-note').textContent = bulan === 1 ? 'Harga Normal'
+                : 'Diskon ' + (diskon * 100) + '% Hemat ' + rp(dasar * bulan * diskon);
+            card.querySelector('.total-payment-display').textContent = 'Total Tagihan: ' + rp(total) + ' / ' + (bulan === 12 ? '1 tahun' : bulan + ' bulan');
+        }
+
+        const tombol = card.querySelector('[data-wa-tombol]');
+        if (!tombol) return;
+
+        const label = card.dataset.label;
+        const arah = card.dataset.arah === 'upgrade' ? 'upgrade' : 'ganti';
+        let pesan = 'halo, saya mau ' + (arah === 'upgrade' ? 'upgrade' : 'berlangganan') + ' paket ' + label;
+        pesan += dasar > 0 ? ' selama ' + durasi : '';
+        pesan += ' (paket saat ini: ' + PAKET_SAAT_INI + ')';
+        if (IDENTITAS) pesan += '. Akun: ' + IDENTITAS;
+        tombol.href = 'https://wa.me/' + WA_NOMOR + '?text=' + encodeURIComponent(pesan);
+    }
+
+    document.querySelectorAll('[data-base-price]').forEach((card) => {
+        const pilih = card.querySelector('.duration-select');
+        if (pilih) pilih.addEventListener('change', () => perbarui(card));
+        perbarui(card);
+    });
+})();
+</script>
+
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2 min-w-0">
+                        <div class="w-6 h-6 rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                            <img src="../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-xs font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                        <span class="text-slate-300 dark:text-slate-700">|</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">&copy; 2026 Rinfis POS System. Hak Cipta Dilindungi.</p>
+                    </div>
+                                        <div class="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                                <a href="../../pages/halaman-owner/paket.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Paket</a>
+                                                <a href="../../pages/halaman-owner/bantuan.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Bantuan</a>
+                                                <a href="../../pages/halaman-owner/profil.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Profil</a>
+                                                <a href="../../pages/halaman-owner/feedback.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Feedback</a>
+                                            </div>
+                                    </div>
+            </footer>
+
+                        <div class="h-20 md:hidden"></div>
+            
+        </div>
+
+    </div>
+
+    <!-- Mobile Bottom Navigation (disusun dari halaman yang ada; tidak dirender di Kasir) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-40 px-3 py-2 flex items-center justify-around shadow-lg transition-colors duration-300" aria-label="Navigasi utama">
+                            <a href="../../pages/halaman-owner/halaman-multicabang/dashboard.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-chart-line text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Dashboard</span>
+        </a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/multicabang.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-store text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Cabang</span>
+        </a>
+                                        
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/feedback.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-star text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Feedback</span>
+        </a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/perusahaan.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-building text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Pusat</span>
+        </a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/produk.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-sliders text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Setup</span>
+        </a>
+                        </nav>
+
+    <!-- Script JavaScript -->
+    <script src="../../assets/js/halaman-owner/dashboard.js"></script>
+    <!-- Format rupiah untuk semua input harga / nominal (hanya bekerja pada input[data-rupiah]) -->
+    <script src="../../assets/js/umum/rupiah.js"></script>
+    <!-- Kotak tabel setinggi 6 baris untuk tabel riwayat / mutasi (hanya bekerja pada [data-tabel-gulir]) -->
+    <script src="../../assets/js/umum/tabel_gulir.js"></script>
+    <script>
+        // Ikon tema mengikuti tema yang tersimpan (ikon di header selalu dirender sebagai matahari).
+        (function () {
+            const ikon = document.getElementById('dark-mode-icon');
+            if (ikon && document.documentElement.classList.contains('dark')) {
+                ikon.className = 'fa-solid fa-moon text-sm sm:text-base text-slate-300';
+            }
+        })();
+    </script>
+<script src="../../assets/js/mobile-statis.js"></script>
+<script src="../../assets/js/umum/tabel-bulan.js" data-b></script>
+<script src="../../assets/js/umum/gabung-menu.js"></script>
+</body>
+</html>

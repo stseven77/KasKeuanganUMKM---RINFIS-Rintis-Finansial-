@@ -1,0 +1,120 @@
+/* Override MOBILE (layar < 768px) saja. Desktop tidak disentuh.
+   !important dipakai karena Tailwind CDN menyisipkan gayanya setelah file ini. */
+.aksi-bar, .tombol-saring { display: none; }
+
+@media (max-width: 767px) {
+  /* Dasar: gutter 16px, jarak antar blok lebih rapat, fokus terlihat */
+  main { padding: 14px 16px !important; }
+  main.space-y-8 > * + *, main.space-y-6 > * + * { margin-top: 14px !important; }
+  :focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+
+  /* Header: judul halaman diutamakan, nama toko dipersingkat */
+  header.sticky { padding-top: env(safe-area-inset-top, 0px); }
+  header h1.truncate { white-space: normal !important; line-height: 1.2 !important;
+    display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  header button[onclick*="PilihToko"] { max-width: 118px !important; min-height: 40px; }
+  header button[onclick*="PilihToko"] > i:first-child { display: none; }
+
+  /* Navigasi bawah: kontras cukup, halaman aktif jelas */
+  nav[aria-label="Navigasi utama"] { min-height: 64px; padding: 6px 8px calc(var(--jarak-bawah-hp, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
+  nav[aria-label="Navigasi utama"] a { flex: 1 1 0; min-width: 0; min-height: 52px; justify-content: center; border-radius: 12px; }
+  nav[aria-label="Navigasi utama"] a span { font-size: 11px !important; white-space: nowrap; }
+  nav[aria-label="Navigasi utama"] a i { font-size: 18px !important; }
+  nav[aria-label="Navigasi utama"] a:not([aria-current="page"]):not(.-top-4) { color: #64748b !important; }
+  nav[aria-label="Navigasi utama"] a[aria-current="page"]:not(.-top-4) { background: rgba(99,102,241,.12); }
+
+  /* Judul ganda & penjelasan panjang disembunyikan agar data langsung terlihat */
+  .judul-ganda, .judul-ganda + p { display: none !important; }
+  main div:has(> .judul-ganda) ~ button { margin-left: auto; }
+
+  /* Banner dashboard ringkas */
+  main > div[class*="from-indigo-900"] { padding: 16px !important; border-radius: 18px !important; gap: 12px !important; }
+  main > div[class*="from-indigo-900"] p,
+  main > div[class*="from-indigo-900"] .absolute.text-9xl,
+  main > div[class*="from-indigo-900"] span.uppercase { display: none !important; }
+  main > div[class*="from-indigo-900"] h2 { white-space: normal !important; font-size: 18px !important; margin: 0 !important; }
+  main button[class*="rounded"] { min-height: 40px; }
+
+  /* Kartu angka: 2 kolom. Jika ganjil, kartu pertama (terpenting) selebar layar */
+  main .ringkas { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  main .ringkas > * { padding: 12px !important; min-width: 0; margin: 0 !important; }
+  main .ringkas.ganjil > :first-child { grid-column: 1 / -1; }
+  main .ringkas [class*="text-2xl"], main .ringkas [class*="text-3xl"] { font-size: 17px !important; line-height: 1.3 !important; overflow-wrap: anywhere; }
+  main .ringkas .truncate { white-space: normal !important; }
+  main .ringkas .mb-4 { margin-bottom: 6px !important; }
+  main .ringkas [class*="w-10"], main .ringkas [class*="w-12"] { width: 32px !important; height: 32px !important; flex-shrink: 0; }
+
+  /* Filter: pilihan berdampingan, pencarian selebar layar */
+  main .saring { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  main .saring > :first-child { grid-column: 1 / -1; }
+
+  main .saring > .tombol-saring { display: block; grid-column: 1 / -1; min-height: 40px; border: 1px solid #c7d2fe; border-radius: 12px; color: #4f46e5; font-size: 13px; font-weight: 600; }
+  main .saring:not(.buka) > select { display: none; }
+
+  /* Aksi cepat Dashboard: satu baris ikon, mudah dijangkau di bagian atas */
+  main #quick-actions-grid { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px !important; }
+  main #quick-actions-grid > * { flex-direction: column; justify-content: flex-start; gap: 6px; padding: 10px 2px !important; margin: 0 !important; grid-column: auto !important; text-align: center; border-radius: 14px !important; }
+  main #quick-actions-grid > * > * { margin: 0 !important; }
+  main #quick-actions-grid > * > div:last-child { flex: none; width: 100%; }
+  main #quick-actions-grid > * > div:last-child > div:first-child { white-space: normal !important; font-size: 11px !important; line-height: 1.2; }
+  main #quick-actions-grid > * > div:last-child > div + div { display: none; }
+  main div:has(> #quick-actions-grid) > h3 { margin-bottom: 8px !important; font-size: 12px !important; }
+
+  /* Produk: semua tombol aksi terlihat, tombol utama paling atas */
+  main div:has(> button[onclick="openModalTambahProduk()"]) { flex-wrap: wrap; overflow: visible !important; }
+  main div:has(> button[onclick="openModalTambahProduk()"]) > * { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  main button[onclick="openModalTambahProduk()"] { order: -1; flex-basis: 100% !important; }
+
+  /* Kasir: tombol alat diberi label supaya tidak perlu menebak ikon */
+  main > section:first-child:has(#btnPesananPelanggan) { margin-bottom: 10px !important; }
+  main > section:first-child:has(#btnPesananPelanggan) > div > :first-child { display: none !important; }
+  main > section:first-child:has(#btnPesananPelanggan) > div > :last-child { display: grid !important; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; gap: 8px; }
+  main > section:first-child:has(#btnPesananPelanggan) > div > :last-child > * { width: auto !important; height: 54px !important; padding: 4px !important; flex-direction: column; justify-content: center; align-items: center; gap: 3px !important; }
+  main > section:first-child:has(#btnPesananPelanggan) > div > :last-child > ::after { font-size: 11px; font-weight: 600; }
+  main > section:first-child > div > :last-child > a[href$="daftar_pesanan.html"]::after { content: "Daftar"; }
+  main > section:first-child > div > :last-child > #btnPesananPelanggan::after { content: "Pelanggan"; }
+  main > section:first-child > div > :last-child > #btnRating::after { content: "Panggil"; }
+  main > section:first-child:has(#btnPesananPelanggan) > div > :last-child > :nth-child(4)::after { content: "Info"; }
+
+  /* Menu tanpa foto: area gambar dipendekkan agar lebih banyak produk terlihat */
+  main [class*="aspect-"]:not(:has(img)) { aspect-ratio: auto !important; height: 68px !important; }
+  main div[class*="h-36"]:not(:has(img)) { height: 84px !important; }
+  /* Tombol + selalu terlihat (layar sentuh tidak punya hover) */
+  main [data-plus] { opacity: 1 !important; }
+
+  main button:not([class*="w-"]):not([class*="h-"]) { min-height: 44px; }
+
+  /* Tabel jadi kartu berlabel (dibuat oleh mobile-statis.js) */
+  table.kartu-tabel { display: block; min-width: 0 !important; background: none !important; border: 0 !important; }
+  table.kartu-tabel thead { display: none; }
+  table.kartu-tabel tbody { display: block; }
+  table.kartu-tabel tbody tr { display: block; background: #fff; border: 1px solid #e2e8f0 !important; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+  table.kartu-tabel td { display: flex !important; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0 !important; border: 0 !important; text-align: right; font-size: 14px; white-space: normal !important; }
+  table.kartu-tabel td::before { content: attr(data-label); color: #64748b; font-size: 12px; text-align: left; flex-shrink: 0; }
+  table.kartu-tabel td:first-child { font-weight: 600; font-size: 15px; text-align: left; justify-content: flex-start; padding-bottom: 8px !important; margin-bottom: 4px; border-bottom: 1px solid #e2e8f0 !important; }
+  table.kartu-tabel td:first-child::before { content: none; }
+  table.kartu-tabel td > .isi { min-width: 0; overflow-wrap: anywhere; }
+  table.kartu-tabel td:first-child > .isi { text-align: left; }
+  /* Baris "data kosong / memuat" bukan kartu berlabel */
+  table.kartu-tabel td[colspan] { justify-content: center; text-align: center; border: 0 !important; font-weight: 400; }
+  .dark table.kartu-tabel tbody tr { background: #0f172a; border-color: #1e293b !important; }
+
+  /* Tombol aksi mengambang: muncul hanya saat tombol aslinya tergulir keluar layar */
+  .aksi-bar { position: fixed; right: 16px; z-index: 35; }
+  .aksi-bar.tampil { display: block; }
+  .aksi-bar button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: #4f46e5; color: #fff; font-weight: 600; font-size: 14px; box-shadow: 0 8px 20px rgba(49,46,129,.3); }
+  .aksi-bar button:active { background: #4338ca; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+@media (max-width: 767px) { main { min-width: 0; max-width: 100%; overflow-x: clip; } }
+
+/* Modal tidak melewati layar, juga di WebView lama yang belum mengenal dvh */
+@media (max-width: 767px) {
+  div.fixed.inset-0[id^="modal"] { z-index: 120 !important; padding: 12px !important; align-items: center !important; }
+  div.fixed.inset-0[id^="modal"] > div { width: 100%; max-height: calc(100vh - 96px) !important; max-height: calc(100dvh - 24px) !important; overflow-y: auto !important; overscroll-behavior: contain; }
+  div.fixed.inset-0[id^="modal"] input, div.fixed.inset-0[id^="modal"] select, div.fixed.inset-0[id^="modal"] textarea { max-width: 100%; min-width: 0; }
+}

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950" data-halaman="owner" data-mode="multicabang">
+<head>
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - Rinfis POS Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Perbaikan HP bersama (dvh, area ketuk, touch-action); lihat assets/css/mobile.css -->
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=1796883718">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/halaman-owner/dashboard.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .premium-hover {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+        }
+        .premium-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.12);
+        }
+    </style>
+<link rel="stylesheet" href="../../assets/css/mobile-statis.css">
+<script src="../../assets/js/data-contoh.js"></script>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- Lapisan HP: nav bawah z-40, panel keranjang Kasir z-60, modal halaman z-100+. Overlay + sidebar harus di atas nav dan keranjang (z-90 / z-95); di desktop sidebar tetap z-50 agar modal tetap menggelapkannya. -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR: dua kelompok menu (Semua Cabang / Toko); satu aktif sesuai $mode_sidebar, lihat header.php -->
+<aside id="mobile-sidebar" class="w-64 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-[95] md:z-50 flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-300">
+        
+        <!-- BAGIAN ATAS (FIXED): Logo & Nama Aplikasi -->
+        <div class="shrink-0">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                        <img src="../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN TENGAH (SCROLL): Menu Navigasi. Hanya menu mode aktif yang dirender (Multi Cabang hanya untuk owner utama berpaket Bisnis / Enterprise / Custom). -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+            <nav class="space-y-1.5" aria-label="Menu utama">
+                                <div class="space-y-1" data-kelompok="semua-cabang">
+                    <div class="px-4 pt-1 pb-1 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Semua Cabang</span>
+                    </div>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-chart-line w-5 shrink-0"></i><span class="truncate">Dashboard Cabang</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/multicabang.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-store w-5 shrink-0"></i><span class="truncate">Cabang &amp; Staf</span></a>
+                                        
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/feedback.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-star w-5 shrink-0"></i><span class="truncate">Feedback Cabang</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/perusahaan.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-building w-5 shrink-0"></i><span class="truncate">Perusahaan</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/produk.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-boxes-stacked w-5 shrink-0"></i><span class="truncate">Produk &amp; Inventaris</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/akun_pembayaran.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-wallet w-5 shrink-0"></i><span class="truncate">Akun Pembayaran</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/diskon.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-tags w-5 shrink-0"></i><span class="truncate">Diskon Cabang</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/desain_struk.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-receipt w-5 shrink-0"></i><span class="truncate">Desain Struk</span></a>
+                                    </div>
+            </nav>
+        </div>
+
+        <!-- BAGIAN BAWAH (FIXED): Paket, Bantuan, Feedback Website, Profil, & Logout -->
+        <div class="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <!-- Kartu paket (dinamis: nama paket owner, pemakaian batas transaksi, tombol upgrade) -->
+                        <div class="bg-indigo-50/70 dark:bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50 text-center">
+                <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 mb-0.5 flex items-center justify-center gap-1 truncate">
+                    <i class="fa-solid fa-crown text-yellow-500 shrink-0"></i> <span class="truncate">Paket Enterprise</span>
+                </div>
+                                                <a href="../../pages/halaman-owner/paket.html" class="block w-full py-1 mt-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 hover:bg-indigo-200 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold transition truncate">Lihat Paket</a>
+                            </div>
+            
+            <!-- Menu umum (sejajar dengan folder halaman-multicabang dan halaman-toko), tetap sama di kedua mode -->
+            <div class="space-y-1">
+                                <a href="../../pages/halaman-owner/bantuan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-circle-question w-4 shrink-0"></i><span class="truncate">Bantuan</span></a>                                                <a href="../../pages/halaman-owner/feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-comment-dots w-4 shrink-0"></i><span class="truncate">Feedback</span></a>                                                <a href="../../pages/halaman-owner/profil.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold transition" aria-current="page"><i class="fa-solid fa-user w-4 shrink-0"></i><span class="truncate">Profil</span></a>                                <a href="../../pages/halaman-autentifikasi/login.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition">
+                    <i class="fa-solid fa-power-off w-4 shrink-0"></i>
+                    <span class="truncate">Logout</span>
+                </a>
+            </div>
+        </div>
+
+    </aside>
+
+    <div class="min-h-full flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950">
+        <div class="hidden md:block w-64 shrink-0"></div>
+
+        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+            <!-- HEADER UTAMA -->
+            <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+
+                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+
+                        <!-- Tombol Sidebar Mobile -->
+                        <button
+                            onclick="toggleSidebar()"
+                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0"
+                            aria-label="Buka menu"
+                        >
+                            <i class="fa-solid fa-bars text-base"></i>
+                        </button>
+
+                        <!-- Judul halaman di HP (di sm ke atas dipakai blok breadcrumb di bawah). Tanpa ini pengguna HP tidak tahu sedang di halaman mana. -->
+                        <h1 class="sm:hidden min-w-0 truncate text-sm font-bold text-slate-900 dark:text-white">Profil</h1>
+
+                        <!-- JUDUL HALAMAN -->
+                        <div class="hidden sm:flex flex-col min-w-0">
+
+                            <!-- Breadcrumb -->
+                            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-none mb-1">
+                                <span class="truncate">
+                                    Profil                                </span>
+
+                                                            </div>
+
+                            <!-- Nama Halaman -->
+                            <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate leading-tight">
+                                Profil                            </h1>
+
+                        </div>
+
+                    </div>
+
+                    <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+                        
+                        
+                        <button onclick="toggleDarkMode()" class="min-w-[40px] min-h-[40px] flex items-center justify-center p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0">
+                            <i id="dark-mode-icon" class="fa-solid fa-sun text-sm sm:text-base text-amber-500"></i>
+                        </button>
+
+                        <!-- User Info Dinamis -->
+                        <div class="flex items-center space-x-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:pl-4">
+                            <div class="hidden sm:block text-right">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate max-w-[120px]">Budi Santoso</div>
+                                <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate">Owner Utama</div>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                </div>
+            </header>
+
+            
+
+            <script>
+                // Sama dengan dashboard.js (dimuat belakangan dan yang akhirnya dipakai; pendengar Esc / layar melebar ada di sana).
+                function toggleSidebar(paksaTutup) {
+                    const sidebar = document.getElementById('mobile-sidebar');
+                    const overlay = document.getElementById('sidebar-overlay');
+                    if (!sidebar || !overlay) return;
+                    const buka = paksaTutup === true ? false : sidebar.classList.contains('-translate-x-full');
+                    sidebar.classList.toggle('-translate-x-full', !buka);
+                    overlay.classList.toggle('hidden', !buka);
+                    document.body.classList.toggle('overflow-hidden', buka);
+                }
+
+                function toggleSidebarDropdown(menuId, arrowId) {
+                    const menu = document.getElementById(menuId);
+                    const arrow = document.getElementById(arrowId);
+                    if (menu) menu.classList.toggle('hidden');
+                    if (arrow) arrow.classList.toggle('rotate-180');
+                }
+
+                function toggleDarkMode() {
+                    const isDark = document.documentElement.classList.toggle('dark');
+                    localStorage.setItem('rinfis_theme', isDark ? 'dark' : 'light');
+                }
+            </script>
+
+<main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+
+    <!-- Kartu profil singkat -->
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+        <div class="relative">
+            <div id="profil-inisial" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-3xl sm:text-4xl shadow-xl border-4 border-white dark:border-slate-800">
+                BS            </div>
+            <span class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900 flex items-center justify-center text-[10px] text-white" title="Akun Aktif">
+                <i class="fa-solid fa-check"></i>
+            </span>
+        </div>
+        <div class="flex-1 min-w-0 text-center sm:text-left space-y-1.5">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <h2 id="profil-nama-tampil" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">Budi Santoso</h2>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900 mx-auto sm:mx-0">
+                    <i class="fa-solid fa-crown mr-1 text-yellow-500"></i>                    Owner Utama                </span>
+            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 break-words">budi@contoh.id • 081234567890</p>
+                                        <p class="text-xs text-slate-600 dark:text-slate-300 pt-1">Bergabung sejak Desember 2026 • Mengelola 2 toko</p>
+                    </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <!-- Form informasi akun -->
+        <div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-6">
+            <div class="pb-4 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Informasi Akun</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Perbarui nama dan nomor telepon Anda.</p>
+            </div>
+
+            <form id="profil-form" onsubmit="profilSimpan(event)" class="space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="profilNama" class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Lengkap</label>
+                        <input type="text" id="profilNama" maxlength="255" value="Budi Santoso" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="profilEmail" class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Alamat Email</label>
+                        <input type="email" id="profilEmail" value="budi@contoh.id" readonly tabindex="-1" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="profilPhone" class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nomor Telepon / WhatsApp</label>
+                        <input type="text" id="profilPhone" inputmode="tel" maxlength="20" value="081234567890" placeholder="0812-3456-7890" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="profilToko" class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Toko Aktif</label>
+                        <input type="text" id="profilToko" value="Warung Contoh Pusat (Pusat)" readonly tabindex="-1" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-500 dark:text-slate-400 outline-none cursor-not-allowed">
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Email dipakai untuk masuk dan menerima kode OTP, jadi tidak bisa diubah di sini. Nama dan pengaturan toko diubah lewat menu toko.
+                </p>
+
+                <div id="profil-pesan" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+                <div class="pt-2 flex justify-end">
+                    <button type="submit" id="profil-simpan-btn" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md transition flex items-center gap-2 disabled:opacity-70">
+                        <i class="fa-solid fa-floppy-disk text-xs"></i> <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Panel kanan -->
+        <div class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-4">
+                <div class="pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Keamanan & Sandi</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Kelola autentikasi sandi akun Anda.</p>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Demi keamanan, mengganti sandi memerlukan kode OTP yang dikirim ke email terdaftar (b**i@contoh.id).
+                    </p>
+                    <button type="button" onclick="profilModal(true)" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold transition shadow-sm mt-2 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-key text-xs"></i> Ganti Sandi Akun
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 rounded-3xl p-6 space-y-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shrink-0 shadow-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h4 class="text-xs font-bold text-slate-900 dark:text-white">Paket & Peran</h4>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-400 truncate">Paket Enterprise • Owner Utama</p>
+                    </div>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Peran dan paket diatur oleh owner toko atau admin RINFIS.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal ganti sandi + OTP -->
+<div id="passwordModal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="modal-judul">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+                <h3 id="modal-judul" class="text-base font-bold text-slate-900 dark:text-white">Ganti Kata Sandi</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Masukkan sandi baru beserta kode OTP verifikasi.</p>
+            </div>
+            <button type="button" onclick="profilModal(false)" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1" aria-label="Tutup">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form id="sandi-form" onsubmit="profilGantiSandi(event)" class="space-y-4 text-xs">
+            <div>
+                <label for="modalOldPassword" class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kata Sandi Lama</label>
+                <input type="password" id="modalOldPassword" required autocomplete="current-password" maxlength="72" placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+                <label for="modalNewPassword" class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kata Sandi Baru</label>
+                <input type="password" id="modalNewPassword" required minlength="6" maxlength="72" autocomplete="new-password" placeholder="Minimal 6 karakter" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+                <label for="modalConfirmPassword" class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Konfirmasi Sandi Baru</label>
+                <input type="password" id="modalConfirmPassword" required maxlength="72" autocomplete="new-password" placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label for="modalOTPCode" class="block font-semibold text-slate-700 dark:text-slate-300">Kode OTP Verifikasi</label>
+                    <button type="button" id="otp-kirim-btn" onclick="profilKirimOtp()" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium disabled:opacity-60 disabled:no-underline disabled:cursor-not-allowed">Kirim OTP</button>
+                </div>
+                <input type="text" id="modalOTPCode" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Masukkan 6 digit kode OTP" class="w-full bg-slate-50 dark:bg-slate-800 border border-indigo-300 dark:border-slate-700 rounded-xl px-3.5 py-3 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 tracking-widest font-mono">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Kode dikirim ke email akun Anda dan berlaku 5 menit. Cek juga folder Spam.</p>
+            </div>
+
+            <div id="sandi-pesan" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+            <div class="pt-3 flex items-center gap-3">
+                <button type="button" onclick="profilModal(false)" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold transition">
+                    Batal
+                </button>
+                <button type="submit" id="sandi-simpan-btn" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md transition disabled:opacity-70">
+                    Verifikasi & Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="profilToast" class="fixed top-5 right-5 z-[120] bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-medium transform -translate-y-[200%] transition-transform duration-300 flex items-center gap-2 max-w-[90vw]" role="status" aria-live="polite">
+    <i id="profilToastIkon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="profilToastPesan"></span>
+</div>
+
+<script>
+    (function () {
+        const URL_PROFIL = "\/process\/pengguna\/profil_process.php";
+        const CSRF = "c9bb51b0a1e3ee5af1645d9794e3f5251dca085aa7f816a8c4bc025422d83153";
+        let hitungMundur = null;
+        let toastTimer = null;
+
+        function el(id) { return document.getElementById(id); }
+
+        async function kirim(aksi, data) {
+            const fd = new FormData();
+            fd.append('csrf', CSRF);
+            fd.append('aksi', aksi);
+            Object.keys(data || {}).forEach((k) => fd.append(k, data[k]));
+
+            try {
+                const res = await fetch(URL_PROFIL, { method: 'POST', body: fd, credentials: 'same-origin' });
+                const teks = await res.text();
+                try {
+                    return JSON.parse(teks);
+                } catch (err) {
+                    console.error('Respon server mentah:', teks);
+                    return { success: false, message: 'Respon server tidak valid. Coba lagi.' };
+                }
+            } catch (err) {
+                return { success: false, message: 'Tidak bisa terhubung ke server. Periksa koneksi Anda.' };
+            }
+        }
+
+        function toast(pesan, sukses) {
+            const t = el('profilToast');
+            el('profilToastPesan').textContent = pesan;
+            el('profilToastIkon').className = sukses
+                ? 'fa-solid fa-circle-check text-emerald-400'
+                : 'fa-solid fa-circle-exclamation text-rose-400';
+            t.classList.remove('-translate-y-[200%]');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('-translate-y-[200%]'), 4000);
+        }
+
+        function pesanDi(idKotak, pesan, sukses) {
+            const k = el(idKotak);
+            k.className = 'p-3 rounded-xl text-xs font-semibold ' + (sukses
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+                : 'bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800');
+            k.textContent = pesan;
+        }
+
+        function sembunyikan(idKotak) { el(idKotak).classList.add('hidden'); }
+
+        function mulaiHitungMundur(detik) {
+            const tombol = el('otp-kirim-btn');
+            clearInterval(hitungMundur);
+            let sisa = detik;
+            tombol.disabled = true;
+            tombol.textContent = 'Kirim ulang (' + sisa + 's)';
+            hitungMundur = setInterval(() => {
+                sisa -= 1;
+                if (sisa <= 0) {
+                    clearInterval(hitungMundur);
+                    tombol.disabled = false;
+                    tombol.textContent = 'Kirim OTP';
+                    return;
+                }
+                tombol.textContent = 'Kirim ulang (' + sisa + 's)';
+            }, 1000);
+        }
+
+        window.profilModal = function (tampil) {
+            const m = el('passwordModal');
+            if (tampil) {
+                m.classList.remove('hidden');
+                el('modalOldPassword').focus();
+                return;
+            }
+            m.classList.add('hidden');
+            el('sandi-form').reset();
+            sembunyikan('sandi-pesan');
+        };
+
+        window.profilSimpan = async function (e) {
+            e.preventDefault();
+            const btn = el('profil-simpan-btn');
+            sembunyikan('profil-pesan');
+            btn.disabled = true;
+
+            const hasil = await kirim('simpan', {
+                nama: el('profilNama').value,
+                no_telepon: el('profilPhone').value
+            });
+
+            btn.disabled = false;
+
+            if (!hasil.success) {
+                pesanDi('profil-pesan', hasil.message, false);
+                el('profil-pesan').classList.remove('hidden');
+                return;
+            }
+
+            if (hasil.nama) {
+                el('profilNama').value = hasil.nama;
+                el('profil-nama-tampil').textContent = hasil.nama;
+                const kata = hasil.nama.trim().split(/\s+/);
+                el('profil-inisial').textContent = (kata[0][0] + (kata.length > 1 ? kata[kata.length - 1][0] : '')).toUpperCase();
+            }
+
+            toast(hasil.message, true);
+        };
+
+        window.profilKirimOtp = async function () {
+            const tombol = el('otp-kirim-btn');
+            tombol.disabled = true;
+            tombol.textContent = 'Mengirim...';
+            sembunyikan('sandi-pesan');
+
+            const hasil = await kirim('kirim_otp', {});
+
+            if (hasil.success) {
+                pesanDi('sandi-pesan', hasil.message, true);
+                el('sandi-pesan').classList.remove('hidden');
+                mulaiHitungMundur(hasil.tunggu || 45);
+                el('modalOTPCode').focus();
+                return;
+            }
+
+            pesanDi('sandi-pesan', hasil.message, false);
+            el('sandi-pesan').classList.remove('hidden');
+
+            if (hasil.tunggu) {
+                mulaiHitungMundur(hasil.tunggu);
+            } else {
+                tombol.disabled = false;
+                tombol.textContent = 'Kirim OTP';
+            }
+        };
+
+        window.profilGantiSandi = async function (e) {
+            e.preventDefault();
+            sembunyikan('sandi-pesan');
+
+            const baru = el('modalNewPassword').value;
+            const konfirmasi = el('modalConfirmPassword').value;
+            const kode = el('modalOTPCode').value.trim();
+
+            if (baru.length < 6) {
+                pesanDi('sandi-pesan', 'Kata sandi baru minimal 6 karakter.', false);
+                el('sandi-pesan').classList.remove('hidden');
+                return;
+            }
+            if (baru !== konfirmasi) {
+                pesanDi('sandi-pesan', 'Konfirmasi sandi baru tidak sesuai!', false);
+                el('sandi-pesan').classList.remove('hidden');
+                return;
+            }
+            if (!/^\d{6}$/.test(kode)) {
+                pesanDi('sandi-pesan', 'Masukkan 6 digit kode OTP. Tekan "Kirim OTP" bila belum menerimanya.', false);
+                el('sandi-pesan').classList.remove('hidden');
+                return;
+            }
+
+            const btn = el('sandi-simpan-btn');
+            btn.disabled = true;
+
+            const hasil = await kirim('ganti_sandi', {
+                sandi_lama: el('modalOldPassword').value,
+                sandi_baru: baru,
+                konfirmasi: konfirmasi,
+                kode: kode
+            });
+
+            btn.disabled = false;
+
+            if (!hasil.success) {
+                pesanDi('sandi-pesan', hasil.message, false);
+                el('sandi-pesan').classList.remove('hidden');
+                return;
+            }
+
+            clearInterval(hitungMundur);
+            el('otp-kirim-btn').disabled = false;
+            el('otp-kirim-btn').textContent = 'Kirim OTP';
+            window.profilModal(false);
+            toast(hasil.message, true);
+        };
+
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape' && !el('passwordModal').classList.contains('hidden')) {
+                window.profilModal(false);
+            }
+        });
+    })();
+</script>
+
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2 min-w-0">
+                        <div class="w-6 h-6 rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                            <img src="../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-xs font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                        <span class="text-slate-300 dark:text-slate-700">|</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">&copy; 2026 Rinfis POS System. Hak Cipta Dilindungi.</p>
+                    </div>
+                                        <div class="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                                <a href="../../pages/halaman-owner/paket.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Paket</a>
+                                                <a href="../../pages/halaman-owner/bantuan.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Bantuan</a>
+                                                <a href="../../pages/halaman-owner/profil.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Profil</a>
+                                                <a href="../../pages/halaman-owner/feedback.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Feedback</a>
+                                            </div>
+                                    </div>
+            </footer>
+
+                        <div class="h-20 md:hidden"></div>
+            
+        </div>
+
+    </div>
+
+    <!-- Mobile Bottom Navigation (disusun dari halaman yang ada; tidak dirender di Kasir) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-40 px-3 py-2 flex items-center justify-around shadow-lg transition-colors duration-300" aria-label="Navigasi utama">
+                            <a href="../../pages/halaman-owner/halaman-multicabang/dashboard.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-chart-line text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Dashboard</span>
+        </a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/multicabang.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-store text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Cabang</span>
+        </a>
+                                        
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/feedback.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-star text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Feedback</span>
+        </a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/perusahaan.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-building text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Pusat</span>
+        </a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/produk.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-sliders text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Setup</span>
+        </a>
+                        </nav>
+
+    <!-- Script JavaScript -->
+    <script src="../../assets/js/halaman-owner/dashboard.js"></script>
+    <!-- Format rupiah untuk semua input harga / nominal (hanya bekerja pada input[data-rupiah]) -->
+    <script src="../../assets/js/umum/rupiah.js"></script>
+    <!-- Kotak tabel setinggi 6 baris untuk tabel riwayat / mutasi (hanya bekerja pada [data-tabel-gulir]) -->
+    <script src="../../assets/js/umum/tabel_gulir.js"></script>
+    <script>
+        // Ikon tema mengikuti tema yang tersimpan (ikon di header selalu dirender sebagai matahari).
+        (function () {
+            const ikon = document.getElementById('dark-mode-icon');
+            if (ikon && document.documentElement.classList.contains('dark')) {
+                ikon.className = 'fa-solid fa-moon text-sm sm:text-base text-slate-300';
+            }
+        })();
+    </script>
+<script src="../../assets/js/mobile-statis.js"></script>
+<script src="../../assets/js/umum/tabel-bulan.js" data-b></script>
+<script src="../../assets/js/umum/gabung-menu.js"></script>
+</body>
+</html>

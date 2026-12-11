@@ -1,0 +1,3280 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950" data-halaman="owner" data-mode="toko">
+<head>
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produk - Rinfis POS Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Perbaikan HP bersama (dvh, area ketuk, touch-action); lihat assets/css/mobile.css -->
+    <link rel="stylesheet" href="../../../../assets/css/mobile.css?v=1796883718">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="../../../../assets/css/halaman-owner/dashboard.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .premium-hover {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+        }
+        .premium-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.12);
+        }
+    </style>
+<link rel="stylesheet" href="../../../../assets/css/mobile-statis.css">
+<script src="../../../../assets/js/data-contoh.js"></script>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- Lapisan HP: nav bawah z-40, panel keranjang Kasir z-60, modal halaman z-100+. Overlay + sidebar harus di atas nav dan keranjang (z-90 / z-95); di desktop sidebar tetap z-50 agar modal tetap menggelapkannya. -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR: dua kelompok menu (Semua Cabang / Toko); satu aktif sesuai $mode_sidebar, lihat header.php -->
+<aside id="mobile-sidebar" class="w-64 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-[95] md:z-50 flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-300">
+        
+        <!-- BAGIAN ATAS (FIXED): Logo & Nama Aplikasi -->
+        <div class="shrink-0">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                        <img src="../../../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN TENGAH (SCROLL): Menu Navigasi. Hanya menu mode aktif yang dirender (Multi Cabang hanya untuk owner utama berpaket Bisnis / Enterprise / Custom). -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+            <nav class="space-y-1.5" aria-label="Menu utama">
+                                <!-- Multi Cabang: hanya owner utama berpaket Bisnis / Enterprise / Custom (kembali ke dashboard gabungan) -->
+                                <a href="../../../../pages/halaman-owner/halaman-multicabang/dashboard.html" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-sm font-medium transition">
+                    <i class="fa-solid fa-layer-group w-5 shrink-0"></i>
+                    <span class="truncate">Semua Cabang</span>
+                </a>
+                
+                                <a href="../../../../pages/halaman-owner/halaman-toko/dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-chart-pie w-5 shrink-0"></i><span class="truncate">Dashboard</span></a>
+                
+                <div class="space-y-1"><button type="button" onclick="toggleSidebarDropdown('operasional-menu', 'operasional-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition"><div class="flex items-center space-x-3 truncate"><i class="fa-solid fa-store w-5 shrink-0"></i><span class="truncate">Operasional</span></div><i id="operasional-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i></button><div id="operasional-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1"><a href="../../../../pages/halaman-owner/halaman-toko/operasional/staf.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-users-gear w-4 shrink-0"></i><span class="truncate">Staf</span></a><a href="../../../../pages/halaman-owner/halaman-toko/operasional/feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-star w-4 shrink-0"></i><span class="truncate">Feedback Pelanggan</span></a><a href="../../../../pages/halaman-owner/halaman-toko/operasional/toko.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-sliders w-4 shrink-0"></i><span class="truncate">Pengaturan Toko</span></a></div></div>
+                <div class="space-y-1"><button type="button" onclick="toggleSidebarDropdown('produk-menu', 'produk-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-indigo-600 dark:text-indigo-400 font-semibold text-sm transition"><div class="flex items-center space-x-3 truncate"><i class="fa-solid fa-boxes-stacked w-5 shrink-0"></i><span class="truncate">Produk &amp; Inventaris</span></div><i id="produk-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 rotate-180"></i></button><div id="produk-menu" class="pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1"><a href="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold transition" aria-current="page"><i class="fa-solid fa-box w-4 shrink-0"></i><span class="truncate">Produk</span></a><a href="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/kategori_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-tags w-4 shrink-0"></i><span class="truncate">Kategori Produk</span></a><a href="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/bahan_baku.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-warehouse w-4 shrink-0"></i><span class="truncate">Bahan Baku</span></a><a href="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/transaksi_bahan_baku.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-file-invoice w-4 shrink-0"></i><span class="truncate">Transaksi Bahan Baku</span></a><a href="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/resep_produk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-book-open w-4 shrink-0"></i><span class="truncate">Resep Produk</span></a><a href="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/riwayat_stok.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i><span class="truncate">Riwayat Stok</span></a><a href="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/konversi_bahan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-arrow-right-arrow-left w-4 shrink-0"></i><span class="truncate">Konversi Satuan</span></a></div></div>
+                <div class="space-y-1"><button type="button" onclick="toggleSidebarDropdown('transaksi-menu', 'transaksi-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition"><div class="flex items-center space-x-3 truncate"><i class="fa-solid fa-receipt w-5 shrink-0"></i><span class="truncate">Transaksi</span></div><i id="transaksi-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i></button><div id="transaksi-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1"><a href="../../../../pages/halaman-owner/halaman-toko/transaksi/kasir.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-cash-register w-4 shrink-0"></i><span class="truncate">Kasir</span></a><a href="../../../../pages/halaman-owner/halaman-toko/transaksi/riwayat_transaksi.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-clock-rotate-left w-4 shrink-0"></i><span class="truncate">Riwayat Transaksi</span></a><a href="../../../../pages/halaman-owner/halaman-toko/transaksi/qr_order.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-qrcode w-4 shrink-0"></i><span class="truncate">QR Order</span></a><a href="../../../../pages/halaman-owner/halaman-toko/transaksi/daftar_pesanan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-list-check w-4 shrink-0"></i><span class="truncate">Daftar Pesanan</span></a><a href="../../../../pages/halaman-owner/halaman-toko/transaksi/pelanggan_member.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-id-card w-4 shrink-0"></i><span class="truncate">Pelanggan Member</span></a><a href="../../../../pages/halaman-owner/halaman-toko/transaksi/antrian_pesanan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-hourglass-half w-4 shrink-0"></i><span class="truncate">Antrian Pesanan</span></a><a href="../../../../pages/halaman-owner/halaman-toko/transaksi/diskon.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-percent w-4 shrink-0"></i><span class="truncate">Diskon &amp; Promo</span></a><a href="../../../../pages/halaman-owner/halaman-toko/transaksi/desain_struk.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-receipt w-4 shrink-0"></i><span class="truncate">Desain Struk</span></a></div></div>
+                <div class="space-y-1"><button type="button" onclick="toggleSidebarDropdown('keuangan-menu', 'keuangan-arrow')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium text-sm transition"><div class="flex items-center space-x-3 truncate"><i class="fa-solid fa-wallet w-5 shrink-0"></i><span class="truncate">Keuangan</span></div><i id="keuangan-arrow" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i></button><div id="keuangan-menu" class="hidden pl-4 space-y-1 border-l-2 border-slate-100 dark:border-slate-800 ml-4 my-1"><a href="../../../../pages/halaman-owner/halaman-toko/keuangan/akun_pembayaran.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-credit-card w-4 shrink-0"></i><span class="truncate">Akun Pembayaran</span></a><a href="../../../../pages/halaman-owner/halaman-toko/keuangan/mutasi_kas.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-money-bill-transfer w-4 shrink-0"></i><span class="truncate">Mutasi Kas</span></a><a href="../../../../pages/halaman-owner/halaman-toko/keuangan/tagihan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-file-invoice-dollar w-4 shrink-0"></i><span class="truncate">Tagihan</span></a></div></div>            </nav>
+        </div>
+
+        <!-- BAGIAN BAWAH (FIXED): Paket, Bantuan, Feedback Website, Profil, & Logout -->
+        <div class="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <!-- Kartu paket (dinamis: nama paket owner, pemakaian batas transaksi, tombol upgrade) -->
+                        <div class="bg-indigo-50/70 dark:bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50 text-center">
+                <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 mb-0.5 flex items-center justify-center gap-1 truncate">
+                    <i class="fa-solid fa-crown text-yellow-500 shrink-0"></i> <span class="truncate">Paket Enterprise</span>
+                </div>
+                                                <a href="../../../../pages/halaman-owner/paket.html" class="block w-full py-1 mt-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 hover:bg-indigo-200 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold transition truncate">Lihat Paket</a>
+                            </div>
+            
+            <!-- Menu umum (sejajar dengan folder halaman-multicabang dan halaman-toko), tetap sama di kedua mode -->
+            <div class="space-y-1">
+                                <a href="../../../../pages/halaman-owner/bantuan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-circle-question w-4 shrink-0"></i><span class="truncate">Bantuan</span></a>                                                <a href="../../../../pages/halaman-owner/feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-comment-dots w-4 shrink-0"></i><span class="truncate">Feedback</span></a>                                                <a href="../../../../pages/halaman-owner/profil.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-user w-4 shrink-0"></i><span class="truncate">Profil</span></a>                                <a href="../../../../pages/halaman-autentifikasi/login.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition">
+                    <i class="fa-solid fa-power-off w-4 shrink-0"></i>
+                    <span class="truncate">Logout</span>
+                </a>
+            </div>
+        </div>
+
+    </aside>
+
+    <div class="min-h-full flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950">
+        <div class="hidden md:block w-64 shrink-0"></div>
+
+        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+            <!-- HEADER UTAMA -->
+            <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+
+                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+
+                        <!-- Tombol Sidebar Mobile -->
+                        <button
+                            onclick="toggleSidebar()"
+                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0"
+                            aria-label="Buka menu"
+                        >
+                            <i class="fa-solid fa-bars text-base"></i>
+                        </button>
+
+                        <!-- Judul halaman di HP (di sm ke atas dipakai blok breadcrumb di bawah). Tanpa ini pengguna HP tidak tahu sedang di halaman mana. -->
+                        <h1 class="sm:hidden min-w-0 truncate text-sm font-bold text-slate-900 dark:text-white">Produk</h1>
+
+                        <!-- JUDUL HALAMAN -->
+                        <div class="hidden sm:flex flex-col min-w-0">
+
+                            <!-- Breadcrumb -->
+                            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-none mb-1">
+                                <span class="truncate">
+                                    Produk &amp; Inventaris                                </span>
+
+                                                                    <i class="fa-solid fa-chevron-right text-[8px] text-slate-300 dark:text-slate-700"></i>
+
+                                    <span class="text-indigo-500 dark:text-indigo-400 truncate">
+                                        Produk                                    </span>
+                                                            </div>
+
+                            <!-- Nama Halaman -->
+                            <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate leading-tight">
+                                Produk                            </h1>
+
+                        </div>
+
+                    </div>
+
+                    <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+                        
+                                                                        <button onclick="openModalPilihToko('pilih')" class="flex items-center space-x-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold shadow-sm hover:bg-indigo-100 dark:hover:bg-indigo-900 transition shrink-0" title="Warung Contoh Pusat (Pusat)">
+                            <i class="fa-solid fa-store text-indigo-600 dark:text-indigo-400 text-xs sm:text-base"></i>
+                            <span class="max-w-[70px] min-[390px]:max-w-[100px] sm:max-w-xs truncate">Warung Contoh Pusat (Pusat)</span>
+                            <i class="fa-solid fa-gear text-[10px] sm:text-xs"></i>
+                        </button>
+                        
+                        <button onclick="toggleDarkMode()" class="min-w-[40px] min-h-[40px] flex items-center justify-center p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0">
+                            <i id="dark-mode-icon" class="fa-solid fa-sun text-sm sm:text-base text-amber-500"></i>
+                        </button>
+
+                        <!-- User Info Dinamis -->
+                        <div class="flex items-center space-x-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:pl-4">
+                            <div class="hidden sm:block text-right">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate max-w-[120px]">Budi Santoso</div>
+                                <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate">Owner Utama</div>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                </div>
+            </header>
+
+                        <!-- MODAL FORM SELEKSI & PENGELOLAAN TOKO INTEGRATED -->
+            <div id="modal-pilih-toko" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-300">
+    
+                <!-- Container Modal: Fullscreen di Mobile (rounded atas saja), Boxed Center di Desktop -->
+                <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-4xl h-[90vh] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden">
+                    
+                    <!-- Header Modal & Tabs Navigation -->
+                    <div class="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col gap-3">
+                        
+                        <!-- Handle Drag Visual (Khusus Tampilan Mobile) -->
+                        <div class="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full self-center sm:hidden mb-1"></div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-base sm:text-lg font-bold shrink-0">
+                                    <i class="fa-solid fa-shop"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">Pengelolaan & Pemilihan Toko</h3>
+                                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Atur toko aktif atau buat cabang baru langsung di sini.</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Tombol Close Silang Khusus Mobile (Mudah dijangkau jempol) -->
+                            <button onclick="closeModalPilihToko()" class="sm:hidden text-slate-400 hover:text-slate-600 p-1">
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+                                            <!-- Footer Modal -->
+                        <div class="p-3.5 sm:p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between">
+                            <span class="text-[11px] sm:text-xs text-slate-400 font-medium">Total Toko: 2 dari maks. 10 Cabang</span>
+                            <button onclick="closeModalPilihToko()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-300 transition">
+                                Tutup
+                            </button>
+                        </div>
+
+                        <!-- Tab Options (Scrollable X jika di HP agar tidak terpotong) -->
+                        <div class="flex bg-slate-200/60 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold overflow-x-auto no-scrollbar whitespace-nowrap gap-1">
+                            <button id="tab-btn-pilih" onclick="switchModalTab('pilih')" class="flex-1 min-w-max px-3 py-2 sm:py-1.5 rounded-lg transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm text-center">
+                                <i class="fa-solid fa-list-check mr-1"></i> Pilih Toko
+                            </button>
+
+                                                            <!-- Jika Fitur Aktif: Bisa diklik normal -->
+                                <button id="tab-btn-tambah" onclick="switchModalTab('tambah')" class="flex-1 min-w-max px-3 py-2 sm:py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 text-center">
+                                    <i class="fa-solid fa-plus mr-1"></i> Tambah Toko
+                                </button>
+                            
+                        </div>
+                    </div>
+
+                    <!-- Modal Content Container -->
+                    <div class="flex-1 overflow-y-auto p-4 sm:p-6 no-scrollbar">
+
+                        <!-- TAB 1: PILIH TOKO -->
+                        <div id="modal-tab-pilih" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                                                                                                        <div class="bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between space-y-3 sm:space-y-4 premium-hover border-indigo-600 dark:border-indigo-500 shadow-md sm:shadow-lg shadow-indigo-100 dark:shadow-none ring-2 ring-indigo-500/20">
+                                        <div class="space-y-2.5 sm:space-y-3">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div class="flex items-center space-x-2.5 sm:space-x-3">
+                                                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold shrink-0 text-sm sm:text-base">
+                                                        <i class="fa-solid fa-building-columns"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base leading-snug">
+                                                            Warung Contoh Pusat                                                        </h4>
+                                                        <span class="inline-block px-2 py-0.5 mt-0.5 sm:mt-1 rounded-md text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900">
+                                                            Toko Pusat                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-medium shrink-0 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                    Aktif                                                </span>
+                                            </div>
+
+                                            <div class="text-[11px] sm:text-xs space-y-1 sm:space-y-1.5 text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fa-solid fa-location-dot w-3.5 text-slate-400"></i>
+                                                    <span class="truncate">Jl. Merdeka No. 10</span>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fa-solid fa-clock w-3.5 text-slate-400"></i>
+                                                    <span>08.00 - 22.00</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="pt-1 sm:pt-2">
+                                                                                            <button disabled class="w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50 text-xs font-bold flex items-center justify-center gap-2 cursor-default">
+                                                    <i class="fa-solid fa-check-circle"></i> Sedang Aktif
+                                                </button>
+                                                                                                <a href="../../../../pages/halaman-owner/halaman-toko/operasional/toko.html" class="mt-2 w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                                    <i class="fa-solid fa-sliders"></i> Pengaturan Toko
+                                                </a>
+                                                                                                                                    </div>
+                                    </div>
+                                                                        <div class="bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between space-y-3 sm:space-y-4 premium-hover border-slate-200 dark:border-slate-800">
+                                        <div class="space-y-2.5 sm:space-y-3">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div class="flex items-center space-x-2.5 sm:space-x-3">
+                                                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center font-bold shrink-0 text-sm sm:text-base">
+                                                        <i class="fa-solid fa-shop"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base leading-snug">
+                                                            Cabang Dago                                                        </h4>
+                                                        <span class="inline-block px-2 py-0.5 mt-0.5 sm:mt-1 rounded-md text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                                            Cabang                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-medium shrink-0 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                    Aktif                                                </span>
+                                            </div>
+
+                                            <div class="text-[11px] sm:text-xs space-y-1 sm:space-y-1.5 text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fa-solid fa-location-dot w-3.5 text-slate-400"></i>
+                                                    <span class="truncate">Jl. Ir. H. Juanda 100</span>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <i class="fa-solid fa-clock w-3.5 text-slate-400"></i>
+                                                    <span>09.00 - 21.00</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="pt-1 sm:pt-2">
+                                                                                            <button onclick="pilihTokoAktif('2')" class="w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-200 dark:shadow-none transition flex items-center justify-center gap-2 active:scale-95">
+                                                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Kelola Toko Ini
+                                                </button>
+                                                                                    </div>
+                                    </div>
+                                                                                                </div>
+                        </div>
+						 
+                        <!-- TAB 2: FORM TAMBAH TOKO (tidak untuk penjaga pusat) -->
+                                                <div id="modal-tab-tambah" class="hidden">
+                            <form method="POST" action="../../../../process/toko/toko_process.html" class="space-y-3 sm:space-y-4">
+                                <input type="hidden" name="action_toko" value="tambah_toko">
+                                <input type="hidden" name="kembali" value="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/produk.html">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                                    <div class="space-y-1 md:col-span-2">
+                                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Nama Toko / Cabang</label>
+                                        <input type="text" name="nama_toko" required placeholder="Contoh: Rinfis Store Cabang Bandung" class="w-full px-3.5 py-2 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Nomor Telepon</label>
+                                        <input type="text" name="telepon" placeholder="08123456789" class="w-full px-3.5 py-2 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Tipe Toko</label>
+                                        <select name="tipe" class="w-full px-3.5 py-2 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                            <option value="cabang">Cabang</option>
+                                            <option value="utama">Toko Utama (Pusat)</option>
+                                        </select>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 md:contents">
+                                        <div class="space-y-1">
+                                            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Jam Buka</label>
+                                            <input type="time" name="jam_buka" value="08:00" class="w-full px-3.5 py-2 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none">
+                                        </div>
+                                        <div class="space-y-1">
+                                            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Jam Tutup</label>
+                                            <input type="time" name="jam_tutup" value="22:00" class="w-full px-3.5 py-2 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="space-y-1 md:col-span-2">
+                                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Alamat Lengkap</label>
+                                        <textarea name="alamat" rows="2" placeholder="Jl. Raya Utama No. 123..." class="w-full px-3.5 py-2 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none"></textarea>
+                                    </div>
+                                </div>
+                                <div class="pt-2 sm:pt-3 flex justify-end">
+                                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md transition active:scale-95">
+                                        <i class="fa-solid fa-save mr-1"></i> Simpan Toko Baru
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                    </div>
+
+
+
+                </div>
+            </div>
+
+<script>
+                // Modal Tab Switching Logic
+                function switchModalTab(tabName) {
+                    // 1. Daftar semua ID tab dan button
+                    const tabs = ['pilih', 'tambah'];
+
+                    tabs.forEach(tab => {
+                        const contentEl = document.getElementById(`modal-tab-${tab}`);
+                        const btnEl = document.getElementById(`tab-btn-${tab}`);
+
+                        // Sembunyikan konten jika elemennya ada di HTML
+                        if (contentEl) {
+                            contentEl.classList.add('hidden');
+                        }
+
+                        // Reset style button jika elemennya ada di HTML
+                        if (btnEl) {
+                            btnEl.classList.remove('bg-white', 'dark:bg-slate-900', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm');
+                            btnEl.classList.add('text-slate-600', 'dark:text-slate-400');
+                        }
+                    });
+
+                    // 2. Tampilkan tab yang dipilih (jika elemennya ada)
+                    const activeContent = document.getElementById(`modal-tab-${tabName}`);
+                    const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+
+                    if (activeContent) {
+                        activeContent.classList.remove('hidden');
+                    }
+
+                    if (activeBtn) {
+                        activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400');
+                        activeBtn.classList.add('bg-white', 'dark:bg-slate-900', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm');
+                    }
+                }
+
+                function openModalPilihToko(defaultTab = 'pilih') {
+                    switchModalTab(defaultTab);
+                    document.getElementById('modal-pilih-toko').classList.remove('hidden');
+                }
+
+                function closeModalPilihToko() {
+                    document.getElementById('modal-pilih-toko').classList.add('hidden');
+                }
+
+                function pilihTokoAktif(tokoId) {
+                    if (!tokoId) return;
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('toko_id', tokoId);
+                    window.location.href = url.toString();
+                }
+</script>
+
+
+            <script>
+                // Sama dengan dashboard.js (dimuat belakangan dan yang akhirnya dipakai; pendengar Esc / layar melebar ada di sana).
+                function toggleSidebar(paksaTutup) {
+                    const sidebar = document.getElementById('mobile-sidebar');
+                    const overlay = document.getElementById('sidebar-overlay');
+                    if (!sidebar || !overlay) return;
+                    const buka = paksaTutup === true ? false : sidebar.classList.contains('-translate-x-full');
+                    sidebar.classList.toggle('-translate-x-full', !buka);
+                    overlay.classList.toggle('hidden', !buka);
+                    document.body.classList.toggle('overflow-hidden', buka);
+                }
+
+                function toggleSidebarDropdown(menuId, arrowId) {
+                    const menu = document.getElementById(menuId);
+                    const arrow = document.getElementById(arrowId);
+                    if (menu) menu.classList.toggle('hidden');
+                    if (arrow) arrow.classList.toggle('rotate-180');
+                }
+
+                function toggleDarkMode() {
+                    const isDark = document.documentElement.classList.toggle('dark');
+                    localStorage.setItem('rinfis_theme', isDark ? 'dark' : 'light');
+                }
+            </script>
+
+<!-- =========================================================
+     CONTENT AREA
+========================================================= -->
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- FLASH ALERT -->
+    
+
+    <!-- =====================================================
+         ACTION BAR
+    ====================================================== -->
+
+    <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+
+        <div class="relative flex-1">
+
+            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                <i class="fa-solid fa-magnifying-glass text-sm"></i>
+            </span>
+
+            <input
+                type="text"
+                id="search-produk"
+                oninput="filterProdukDinamis()"
+                placeholder="Cari nama produk atau kategori..."
+                class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition"
+            >
+
+        </div>
+
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+
+            <a
+                href="kategori_produk.html"
+                class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold shrink-0 transition flex items-center gap-2"
+            >
+                <i class="fa-solid fa-tags"></i>
+                Kategori
+            </a>
+
+            <button type="button" data-impor-buka="produk" title="Salin dari toko lain milik perusahaan yang sama (stok 0)" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold shrink-0 transition flex items-center gap-2"><i class="fa-solid fa-file-import"></i> <span>Impor dari Toko Lain</span></button>
+            <button
+                type="button"
+                onclick="openModalTambahProduk()"
+                class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-200 dark:shadow-none transition flex items-center gap-2 shrink-0 cursor-pointer"
+            >
+                <i class="fa-solid fa-plus"></i>
+                Tambah Produk
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FILTER KATEGORI DINAMIS DARI DATABASE
+    ====================================================== -->
+
+    <div
+        id="filter-produk-container"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+    >
+
+        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mr-1 shrink-0">
+            Filter:
+        </span>
+
+
+        <!-- SEMUA -->
+        <button
+            type="button"
+            onclick="setFilter('semua', this)"
+            class="filter-btn category-filter-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold shrink-0 transition"
+            data-filter-type="category"
+            data-filter-value="semua"
+        >
+            Semua
+        </button>
+
+
+        <!-- KATEGORI DARI DATABASE -->
+        
+            <button
+                type="button"
+                onclick="setFilter('kategori-1', this)"
+                class="filter-btn category-filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition"
+                data-filter-type="category"
+                data-filter-value="kategori-1"
+            >
+                Makanan            </button>
+
+        
+            <button
+                type="button"
+                onclick="setFilter('kategori-2', this)"
+                class="filter-btn category-filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition"
+                data-filter-type="category"
+                data-filter-value="kategori-2"
+            >
+                Minuman            </button>
+
+        
+            <button
+                type="button"
+                onclick="setFilter('kategori-3', this)"
+                class="filter-btn category-filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition"
+                data-filter-type="category"
+                data-filter-value="kategori-3"
+            >
+                Snack            </button>
+
+        
+
+        <span class="text-slate-300 dark:text-slate-700 mx-1">
+            |
+        </span>
+
+
+        <!-- STATUS -->
+        <button
+            type="button"
+            onclick="setFilter('aktif', this)"
+            class="filter-btn status-filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition"
+            data-filter-type="status"
+        >
+            Aktif
+        </button>
+
+
+        <button
+            type="button"
+            onclick="setFilter('nonaktif', this)"
+            class="filter-btn status-filter-btn px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-red-600 dark:text-red-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 transition"
+            data-filter-type="status"
+        >
+            Nonaktif
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         GRID PRODUK
+    ====================================================== -->
+
+    <div
+        id="product-grid"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pt-2"
+    >
+
+        
+
+            
+                
+                <!-- =================================================
+                     PRODUCT CARD
+                ================================================== -->
+
+                <div
+                    class="product-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col justify-between premium-hover group"
+                    data-category-id="3"
+                    data-category-name="snack"
+                    data-status="aktif"
+                    data-name="kentang goreng"
+                >
+
+                    <div>
+
+                        <!-- FOTO -->
+                        <div
+                            class="h-36 sm:h-40 bg-gradient-to-br from-purple-500/10 to-pink-500/10 dark:from-purple-950/30 dark:to-pink-950/30 relative flex items-center justify-center border-b border-slate-100 dark:border-slate-800 overflow-hidden"
+                        >
+
+                            <!-- KATEGORI -->
+                            <span
+                                class="absolute top-3 left-3 z-10 px-2.5 py-1 bg-purple-50 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 border-purple-200/50 dark:border-purple-900/50 text-[10px] font-bold rounded-lg uppercase tracking-wider border"
+                            >
+                                Snack                            </span>
+
+
+                            <!-- STATUS -->
+                            <span
+                                class="absolute top-3 right-3 z-10 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded-full"
+                            >
+                                AKTIF                            </span>
+
+
+                            <div class="w-full h-full flex items-center justify-center relative">
+
+                                
+                                    <div
+                                        class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white dark:bg-slate-800 shadow-md flex items-center justify-center text-purple-500 text-xl sm:text-2xl group-hover:scale-110 transition duration-300"
+                                    >
+                                        <i class="fa-solid fa-cookie-bite"></i>
+                                    </div>
+
+                                
+                            </div>
+
+                        </div>
+
+
+                        <!-- DETAIL -->
+                        <div class="p-4 sm:p-5 space-y-1">
+
+                            <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
+                                Kentang Goreng                            </h3>
+
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Kentang goreng renyah                            </p>
+
+                                                            <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold">
+                                    <i class="fa-solid fa-pen-to-square"></i> Catat Manual
+                                </span>
+                            
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         FOOTER CARD
+                    ================================================== -->
+
+                    <div
+                        class="p-4 sm:p-5 pt-0 flex items-end justify-between gap-3 border-t border-slate-100 dark:border-slate-800/60 mt-4"
+                    >
+
+                        <!-- HARGA -->
+                        <div class="min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Harga Jual
+                            </span>
+
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                                Rp 12.000                            </span>
+
+                        </div>
+
+
+                        <!-- STOK -->
+                        <div class="text-right min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Stok Tersedia
+                            </span>
+
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+
+                                20
+                                porsi
+                                ·
+
+                                <span
+                                    class="text-emerald-600 dark:text-emerald-400"
+                                >
+                                    🟢 Aman                                </span>
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- ACTION -->
+                        <div class="flex items-center gap-1 shrink-0">
+
+                                                            <!-- CATAT STOK (produk Catat Manual) -->
+                                <button
+                                    type="button"
+                                    onclick="openModalCatatStok({&quot;id&quot;:5,&quot;nama&quot;:&quot;Kentang Goreng&quot;,&quot;stok&quot;:20,&quot;satuan&quot;:&quot;porsi&quot;})"
+                                    class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-emerald-600 dark:text-emerald-400 transition"
+                                    title="Catat Stok"
+                                >
+                                    <i class="fa-solid fa-clipboard-list text-xs"></i>
+                                </button>
+                            
+                            <!-- EDIT -->
+                            <button
+                                type="button"
+                                onclick="openModalEditProduk({&quot;id&quot;:5,&quot;toko_id&quot;:1,&quot;kategori_id&quot;:3,&quot;bahan_baku_id&quot;:null,&quot;nama_produk&quot;:&quot;Kentang Goreng&quot;,&quot;harga_jual&quot;:&quot;12000.00&quot;,&quot;stok&quot;:20,&quot;foto_produk&quot;:null,&quot;deskripsi&quot;:&quot;Kentang goreng renyah&quot;,&quot;satuan&quot;:&quot;porsi&quot;,&quot;mode_stok&quot;:&quot;catat_sendiri&quot;,&quot;aktif&quot;:1,&quot;nama_kategori&quot;:&quot;Snack&quot;,&quot;stok_otomatis&quot;:20}, [])"
+                                class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 hover:text-indigo-600 transition"
+                                title="Edit Produk"
+                            >
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+
+
+                            <!-- HAPUS -->
+                            <form
+                                action="../../../../process/produk-inventaris/produk_process.php"
+                                method="POST"
+                                onsubmit="return confirmHapusProduk('Kentang Goreng')"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="action"
+                                    value="hapus_produk"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="produk_id"
+                                    value="5"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="toko_id"
+                                    value="1"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500 hover:text-rose-700 transition"
+                                    title="Hapus Produk"
+                                >
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            
+                
+                <!-- =================================================
+                     PRODUCT CARD
+                ================================================== -->
+
+                <div
+                    class="product-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col justify-between premium-hover group"
+                    data-category-id="2"
+                    data-category-name="minuman"
+                    data-status="aktif"
+                    data-name="kopi susu"
+                >
+
+                    <div>
+
+                        <!-- FOTO -->
+                        <div
+                            class="h-36 sm:h-40 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 dark:from-blue-950/30 dark:to-cyan-950/30 relative flex items-center justify-center border-b border-slate-100 dark:border-slate-800 overflow-hidden"
+                        >
+
+                            <!-- KATEGORI -->
+                            <span
+                                class="absolute top-3 left-3 z-10 px-2.5 py-1 bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 border-blue-200/50 dark:border-blue-900/50 text-[10px] font-bold rounded-lg uppercase tracking-wider border"
+                            >
+                                Minuman                            </span>
+
+
+                            <!-- STATUS -->
+                            <span
+                                class="absolute top-3 right-3 z-10 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded-full"
+                            >
+                                AKTIF                            </span>
+
+
+                            <div class="w-full h-full flex items-center justify-center relative">
+
+                                
+                                    <div
+                                        class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white dark:bg-slate-800 shadow-md flex items-center justify-center text-blue-500 text-xl sm:text-2xl group-hover:scale-110 transition duration-300"
+                                    >
+                                        <i class="fa-solid fa-mug-hot"></i>
+                                    </div>
+
+                                
+                            </div>
+
+                        </div>
+
+
+                        <!-- DETAIL -->
+                        <div class="p-4 sm:p-5 space-y-1">
+
+                            <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
+                                Kopi Susu                            </h3>
+
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Kopi susu gula aren                            </p>
+
+                                                            <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold">
+                                    <i class="fa-solid fa-pen-to-square"></i> Catat Manual
+                                </span>
+                            
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         FOOTER CARD
+                    ================================================== -->
+
+                    <div
+                        class="p-4 sm:p-5 pt-0 flex items-end justify-between gap-3 border-t border-slate-100 dark:border-slate-800/60 mt-4"
+                    >
+
+                        <!-- HARGA -->
+                        <div class="min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Harga Jual
+                            </span>
+
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                                Rp 15.000                            </span>
+
+                        </div>
+
+
+                        <!-- STOK -->
+                        <div class="text-right min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Stok Tersedia
+                            </span>
+
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+
+                                35
+                                gelas
+                                ·
+
+                                <span
+                                    class="text-emerald-600 dark:text-emerald-400"
+                                >
+                                    🟢 Aman                                </span>
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- ACTION -->
+                        <div class="flex items-center gap-1 shrink-0">
+
+                                                            <!-- CATAT STOK (produk Catat Manual) -->
+                                <button
+                                    type="button"
+                                    onclick="openModalCatatStok({&quot;id&quot;:4,&quot;nama&quot;:&quot;Kopi Susu&quot;,&quot;stok&quot;:35,&quot;satuan&quot;:&quot;gelas&quot;})"
+                                    class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-emerald-600 dark:text-emerald-400 transition"
+                                    title="Catat Stok"
+                                >
+                                    <i class="fa-solid fa-clipboard-list text-xs"></i>
+                                </button>
+                            
+                            <!-- EDIT -->
+                            <button
+                                type="button"
+                                onclick="openModalEditProduk({&quot;id&quot;:4,&quot;toko_id&quot;:1,&quot;kategori_id&quot;:2,&quot;bahan_baku_id&quot;:null,&quot;nama_produk&quot;:&quot;Kopi Susu&quot;,&quot;harga_jual&quot;:&quot;15000.00&quot;,&quot;stok&quot;:35,&quot;foto_produk&quot;:null,&quot;deskripsi&quot;:&quot;Kopi susu gula aren&quot;,&quot;satuan&quot;:&quot;gelas&quot;,&quot;mode_stok&quot;:&quot;catat_sendiri&quot;,&quot;aktif&quot;:1,&quot;nama_kategori&quot;:&quot;Minuman&quot;,&quot;stok_otomatis&quot;:35}, [])"
+                                class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 hover:text-indigo-600 transition"
+                                title="Edit Produk"
+                            >
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+
+
+                            <!-- HAPUS -->
+                            <form
+                                action="../../../../process/produk-inventaris/produk_process.php"
+                                method="POST"
+                                onsubmit="return confirmHapusProduk('Kopi Susu')"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="action"
+                                    value="hapus_produk"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="produk_id"
+                                    value="4"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="toko_id"
+                                    value="1"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500 hover:text-rose-700 transition"
+                                    title="Hapus Produk"
+                                >
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            
+                
+                <!-- =================================================
+                     PRODUCT CARD
+                ================================================== -->
+
+                <div
+                    class="product-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col justify-between premium-hover group"
+                    data-category-id="1"
+                    data-category-name="makanan"
+                    data-status="aktif"
+                    data-name="ayam geprek"
+                >
+
+                    <div>
+
+                        <!-- FOTO -->
+                        <div
+                            class="h-36 sm:h-40 bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-950/30 dark:to-orange-950/30 relative flex items-center justify-center border-b border-slate-100 dark:border-slate-800 overflow-hidden"
+                        >
+
+                            <!-- KATEGORI -->
+                            <span
+                                class="absolute top-3 left-3 z-10 px-2.5 py-1 bg-amber-50 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 border-amber-200/50 dark:border-amber-900/50 text-[10px] font-bold rounded-lg uppercase tracking-wider border"
+                            >
+                                Makanan                            </span>
+
+
+                            <!-- STATUS -->
+                            <span
+                                class="absolute top-3 right-3 z-10 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded-full"
+                            >
+                                AKTIF                            </span>
+
+
+                            <div class="w-full h-full flex items-center justify-center relative">
+
+                                
+                                    <div
+                                        class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white dark:bg-slate-800 shadow-md flex items-center justify-center text-amber-500 text-xl sm:text-2xl group-hover:scale-110 transition duration-300"
+                                    >
+                                        <i class="fa-solid fa-utensils"></i>
+                                    </div>
+
+                                
+                            </div>
+
+                        </div>
+
+
+                        <!-- DETAIL -->
+                        <div class="p-4 sm:p-5 space-y-1">
+
+                            <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
+                                Ayam Geprek                            </h3>
+
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Ayam crispy sambal                            </p>
+
+                                                            <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold">
+                                    <i class="fa-solid fa-pen-to-square"></i> Catat Manual
+                                </span>
+                            
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         FOOTER CARD
+                    ================================================== -->
+
+                    <div
+                        class="p-4 sm:p-5 pt-0 flex items-end justify-between gap-3 border-t border-slate-100 dark:border-slate-800/60 mt-4"
+                    >
+
+                        <!-- HARGA -->
+                        <div class="min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Harga Jual
+                            </span>
+
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                                Rp 18.000                            </span>
+
+                        </div>
+
+
+                        <!-- STOK -->
+                        <div class="text-right min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Stok Tersedia
+                            </span>
+
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+
+                                12
+                                porsi
+                                ·
+
+                                <span
+                                    class="text-emerald-600 dark:text-emerald-400"
+                                >
+                                    🟢 Aman                                </span>
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- ACTION -->
+                        <div class="flex items-center gap-1 shrink-0">
+
+                                                            <!-- CATAT STOK (produk Catat Manual) -->
+                                <button
+                                    type="button"
+                                    onclick="openModalCatatStok({&quot;id&quot;:3,&quot;nama&quot;:&quot;Ayam Geprek&quot;,&quot;stok&quot;:12,&quot;satuan&quot;:&quot;porsi&quot;})"
+                                    class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-emerald-600 dark:text-emerald-400 transition"
+                                    title="Catat Stok"
+                                >
+                                    <i class="fa-solid fa-clipboard-list text-xs"></i>
+                                </button>
+                            
+                            <!-- EDIT -->
+                            <button
+                                type="button"
+                                onclick="openModalEditProduk({&quot;id&quot;:3,&quot;toko_id&quot;:1,&quot;kategori_id&quot;:1,&quot;bahan_baku_id&quot;:null,&quot;nama_produk&quot;:&quot;Ayam Geprek&quot;,&quot;harga_jual&quot;:&quot;18000.00&quot;,&quot;stok&quot;:12,&quot;foto_produk&quot;:null,&quot;deskripsi&quot;:&quot;Ayam crispy sambal&quot;,&quot;satuan&quot;:&quot;porsi&quot;,&quot;mode_stok&quot;:&quot;catat_sendiri&quot;,&quot;aktif&quot;:1,&quot;nama_kategori&quot;:&quot;Makanan&quot;,&quot;stok_otomatis&quot;:12}, [])"
+                                class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 hover:text-indigo-600 transition"
+                                title="Edit Produk"
+                            >
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+
+
+                            <!-- HAPUS -->
+                            <form
+                                action="../../../../process/produk-inventaris/produk_process.php"
+                                method="POST"
+                                onsubmit="return confirmHapusProduk('Ayam Geprek')"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="action"
+                                    value="hapus_produk"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="produk_id"
+                                    value="3"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="toko_id"
+                                    value="1"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500 hover:text-rose-700 transition"
+                                    title="Hapus Produk"
+                                >
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            
+                
+                <!-- =================================================
+                     PRODUCT CARD
+                ================================================== -->
+
+                <div
+                    class="product-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col justify-between premium-hover group"
+                    data-category-id="2"
+                    data-category-name="minuman"
+                    data-status="aktif"
+                    data-name="es teh manis"
+                >
+
+                    <div>
+
+                        <!-- FOTO -->
+                        <div
+                            class="h-36 sm:h-40 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 dark:from-blue-950/30 dark:to-cyan-950/30 relative flex items-center justify-center border-b border-slate-100 dark:border-slate-800 overflow-hidden"
+                        >
+
+                            <!-- KATEGORI -->
+                            <span
+                                class="absolute top-3 left-3 z-10 px-2.5 py-1 bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 border-blue-200/50 dark:border-blue-900/50 text-[10px] font-bold rounded-lg uppercase tracking-wider border"
+                            >
+                                Minuman                            </span>
+
+
+                            <!-- STATUS -->
+                            <span
+                                class="absolute top-3 right-3 z-10 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded-full"
+                            >
+                                AKTIF                            </span>
+
+
+                            <div class="w-full h-full flex items-center justify-center relative">
+
+                                
+                                    <div
+                                        class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white dark:bg-slate-800 shadow-md flex items-center justify-center text-blue-500 text-xl sm:text-2xl group-hover:scale-110 transition duration-300"
+                                    >
+                                        <i class="fa-solid fa-mug-hot"></i>
+                                    </div>
+
+                                
+                            </div>
+
+                        </div>
+
+
+                        <!-- DETAIL -->
+                        <div class="p-4 sm:p-5 space-y-1">
+
+                            <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
+                                Es Teh Manis                            </h3>
+
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Teh manis dingin                            </p>
+
+                                                            <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold">
+                                    <i class="fa-solid fa-pen-to-square"></i> Catat Manual
+                                </span>
+                            
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         FOOTER CARD
+                    ================================================== -->
+
+                    <div
+                        class="p-4 sm:p-5 pt-0 flex items-end justify-between gap-3 border-t border-slate-100 dark:border-slate-800/60 mt-4"
+                    >
+
+                        <!-- HARGA -->
+                        <div class="min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Harga Jual
+                            </span>
+
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                                Rp 5.000                            </span>
+
+                        </div>
+
+
+                        <!-- STOK -->
+                        <div class="text-right min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Stok Tersedia
+                            </span>
+
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+
+                                120
+                                gelas
+                                ·
+
+                                <span
+                                    class="text-emerald-600 dark:text-emerald-400"
+                                >
+                                    🟢 Aman                                </span>
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- ACTION -->
+                        <div class="flex items-center gap-1 shrink-0">
+
+                                                            <!-- CATAT STOK (produk Catat Manual) -->
+                                <button
+                                    type="button"
+                                    onclick="openModalCatatStok({&quot;id&quot;:2,&quot;nama&quot;:&quot;Es Teh Manis&quot;,&quot;stok&quot;:120,&quot;satuan&quot;:&quot;gelas&quot;})"
+                                    class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-emerald-600 dark:text-emerald-400 transition"
+                                    title="Catat Stok"
+                                >
+                                    <i class="fa-solid fa-clipboard-list text-xs"></i>
+                                </button>
+                            
+                            <!-- EDIT -->
+                            <button
+                                type="button"
+                                onclick="openModalEditProduk({&quot;id&quot;:2,&quot;toko_id&quot;:1,&quot;kategori_id&quot;:2,&quot;bahan_baku_id&quot;:null,&quot;nama_produk&quot;:&quot;Es Teh Manis&quot;,&quot;harga_jual&quot;:&quot;5000.00&quot;,&quot;stok&quot;:120,&quot;foto_produk&quot;:null,&quot;deskripsi&quot;:&quot;Teh manis dingin&quot;,&quot;satuan&quot;:&quot;gelas&quot;,&quot;mode_stok&quot;:&quot;catat_sendiri&quot;,&quot;aktif&quot;:1,&quot;nama_kategori&quot;:&quot;Minuman&quot;,&quot;stok_otomatis&quot;:120}, [])"
+                                class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 hover:text-indigo-600 transition"
+                                title="Edit Produk"
+                            >
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+
+
+                            <!-- HAPUS -->
+                            <form
+                                action="../../../../process/produk-inventaris/produk_process.php"
+                                method="POST"
+                                onsubmit="return confirmHapusProduk('Es Teh Manis')"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="action"
+                                    value="hapus_produk"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="produk_id"
+                                    value="2"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="toko_id"
+                                    value="1"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500 hover:text-rose-700 transition"
+                                    title="Hapus Produk"
+                                >
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            
+                
+                <!-- =================================================
+                     PRODUCT CARD
+                ================================================== -->
+
+                <div
+                    class="product-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col justify-between premium-hover group"
+                    data-category-id="1"
+                    data-category-name="makanan"
+                    data-status="aktif"
+                    data-name="nasi goreng spesial"
+                >
+
+                    <div>
+
+                        <!-- FOTO -->
+                        <div
+                            class="h-36 sm:h-40 bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-950/30 dark:to-orange-950/30 relative flex items-center justify-center border-b border-slate-100 dark:border-slate-800 overflow-hidden"
+                        >
+
+                            <!-- KATEGORI -->
+                            <span
+                                class="absolute top-3 left-3 z-10 px-2.5 py-1 bg-amber-50 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 border-amber-200/50 dark:border-amber-900/50 text-[10px] font-bold rounded-lg uppercase tracking-wider border"
+                            >
+                                Makanan                            </span>
+
+
+                            <!-- STATUS -->
+                            <span
+                                class="absolute top-3 right-3 z-10 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded-full"
+                            >
+                                AKTIF                            </span>
+
+
+                            <div class="w-full h-full flex items-center justify-center relative">
+
+                                
+                                    <div
+                                        class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white dark:bg-slate-800 shadow-md flex items-center justify-center text-amber-500 text-xl sm:text-2xl group-hover:scale-110 transition duration-300"
+                                    >
+                                        <i class="fa-solid fa-utensils"></i>
+                                    </div>
+
+                                
+                            </div>
+
+                        </div>
+
+
+                        <!-- DETAIL -->
+                        <div class="p-4 sm:p-5 space-y-1">
+
+                            <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
+                                Nasi Goreng Spesial                            </h3>
+
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Nasi goreng dengan telur                            </p>
+
+                                                            <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold">
+                                    <i class="fa-solid fa-pen-to-square"></i> Catat Manual
+                                </span>
+                            
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         FOOTER CARD
+                    ================================================== -->
+
+                    <div
+                        class="p-4 sm:p-5 pt-0 flex items-end justify-between gap-3 border-t border-slate-100 dark:border-slate-800/60 mt-4"
+                    >
+
+                        <!-- HARGA -->
+                        <div class="min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Harga Jual
+                            </span>
+
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                                Rp 25.000                            </span>
+
+                        </div>
+
+
+                        <!-- STOK -->
+                        <div class="text-right min-w-0">
+
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">
+                                Stok Tersedia
+                            </span>
+
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+
+                                48
+                                porsi
+                                ·
+
+                                <span
+                                    class="text-emerald-600 dark:text-emerald-400"
+                                >
+                                    🟢 Aman                                </span>
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- ACTION -->
+                        <div class="flex items-center gap-1 shrink-0">
+
+                                                            <!-- CATAT STOK (produk Catat Manual) -->
+                                <button
+                                    type="button"
+                                    onclick="openModalCatatStok({&quot;id&quot;:1,&quot;nama&quot;:&quot;Nasi Goreng Spesial&quot;,&quot;stok&quot;:48,&quot;satuan&quot;:&quot;porsi&quot;})"
+                                    class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-emerald-600 dark:text-emerald-400 transition"
+                                    title="Catat Stok"
+                                >
+                                    <i class="fa-solid fa-clipboard-list text-xs"></i>
+                                </button>
+                            
+                            <!-- EDIT -->
+                            <button
+                                type="button"
+                                onclick="openModalEditProduk({&quot;id&quot;:1,&quot;toko_id&quot;:1,&quot;kategori_id&quot;:1,&quot;bahan_baku_id&quot;:1,&quot;nama_produk&quot;:&quot;Nasi Goreng Spesial&quot;,&quot;harga_jual&quot;:&quot;25000.00&quot;,&quot;stok&quot;:48,&quot;foto_produk&quot;:null,&quot;deskripsi&quot;:&quot;Nasi goreng dengan telur&quot;,&quot;satuan&quot;:&quot;porsi&quot;,&quot;mode_stok&quot;:&quot;catat_sendiri&quot;,&quot;aktif&quot;:1,&quot;nama_kategori&quot;:&quot;Makanan&quot;,&quot;stok_otomatis&quot;:48}, [])"
+                                class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 hover:text-indigo-600 transition"
+                                title="Edit Produk"
+                            >
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+
+
+                            <!-- HAPUS -->
+                            <form
+                                action="../../../../process/produk-inventaris/produk_process.php"
+                                method="POST"
+                                onsubmit="return confirmHapusProduk('Nasi Goreng Spesial')"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="action"
+                                    value="hapus_produk"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="produk_id"
+                                    value="1"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="toko_id"
+                                    value="1"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500 hover:text-rose-700 transition"
+                                    title="Hapus Produk"
+                                >
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            
+        
+    </div>
+
+
+    <!-- HASIL FILTER KOSONG -->
+    <div
+        id="empty-filter-result"
+        class="hidden py-12 text-center text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+    >
+
+        <i class="fa-solid fa-magnifying-glass text-4xl mb-3 text-slate-300 dark:text-slate-700"></i>
+
+        <p class="text-sm">
+            Produk yang dicari tidak ditemukan.
+        </p>
+
+    </div>
+
+</main>
+
+
+<!-- =========================================================
+     MODAL TAMBAH PRODUK
+========================================================= -->
+
+<div
+    id="modal-tambah-produk"
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto"
+>
+
+    <div
+        class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden my-auto"
+    >
+
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+
+                <i class="fa-solid fa-box-open text-indigo-600 dark:text-indigo-400"></i>
+
+                Form Tambah Produk Baru
+
+            </h3>
+
+            <button
+                type="button"
+                onclick="closeModalTambahProduk()"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
+            >
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+        </div>
+
+
+        <form
+            action="../../../../process/produk-inventaris/produk_process.php"
+            method="POST"
+            enctype="multipart/form-data"
+            class="flex-1 overflow-y-auto p-6 space-y-4 no-scrollbar"
+        >
+
+            <input type="hidden" name="action" value="tambah_produk">
+
+            <input
+                type="hidden"
+                name="toko_id"
+                value="1"
+            >
+
+
+            <!-- NAMA + FOTO -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                <div class="sm:col-span-2 space-y-1">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Nama Produk
+                        <span class="text-rose-500">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="nama_produk"
+                        required
+                        placeholder="Contoh: Nasi Goreng Spesial"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                    >
+
+                </div>
+
+
+                <div class="space-y-1">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Foto Produk
+                    </label>
+
+                    <input
+                        type="file"
+                        name="foto_produk"
+                        accept="image/*"
+                        class="w-full text-xs text-slate-500 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-950 dark:file:text-indigo-400 hover:file:bg-indigo-100"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- KATEGORI -->
+            <div class="space-y-1">
+
+                <div class="flex items-center justify-between">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Kategori
+                    </label>
+
+                    <button
+                        type="button"
+                        onclick="openModalTambahKategori()"
+                        class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                    >
+                        <i class="fa-solid fa-circle-plus"></i>
+                        Tambah Kategori Baru
+                    </button>
+
+                </div>
+
+
+                <select
+                    name="kategori_id"
+                    id="select-kategori"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                >
+
+                    <option value="">
+                        -- Pilih Kategori --
+                    </option>
+
+                    
+                        <option value="1">
+                            Makanan                        </option>
+
+                    
+                        <option value="2">
+                            Minuman                        </option>
+
+                    
+                        <option value="3">
+                            Snack                        </option>
+
+                    
+                </select>
+
+            </div>
+
+
+            <!-- HARGA + SATUAN -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <div class="space-y-1">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Harga Jual (Rp)
+                        <span class="text-rose-500">*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="harga_jual"
+                        required
+                        placeholder="0"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none" data-rupiah="desimal">
+
+                </div>
+
+
+                <div class="space-y-1">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Satuan Jual
+                        <span class="text-rose-500">*</span>
+                    </label>
+
+                    <input type="text" name="satuan" required maxlength="50" list="daftar-satuan-produk" value="piring" autocomplete="off" placeholder="piring, gelas, pcs, botol..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+
+                </div>
+
+            </div>
+
+
+            <!-- DESKRIPSI -->
+            <div class="space-y-1">
+
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Deskripsi Ringkas
+                </label>
+
+                <textarea
+                    name="deskripsi"
+                    rows="2"
+                    placeholder="Tulis catatan atau rincian menu..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                ></textarea>
+
+            </div>
+
+
+            <!-- CARA STOK (dipilih paling awal) -->
+            <div class="p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 space-y-3">
+
+                <label class="text-xs font-bold text-indigo-900 dark:text-indigo-300 block">
+                    Cara Stok Produk
+                </label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    <label class="flex items-start gap-2 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="mode_stok" value="otomatis" checked onclick="toggleCaraStok('otomatis')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                        <span>
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 block">Otomatisasi</span>
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400">Terhubung ke bahan baku yang dijual (Produk Kelontong / Jadi) atau ke resep. Stok dihitung dan berkurang otomatis saat terjual.</span>
+                        </span>
+                    </label>
+
+                    <label class="flex items-start gap-2 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="mode_stok" value="catat_sendiri" onclick="toggleCaraStok('catat_sendiri')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                        <span>
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 block">Catat Manual</span>
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400">Tidak terhubung ke apa pun (tanpa bahan baku dan resep). Stok dicatat sendiri.</span>
+                        </span>
+                    </label>
+
+                </div>
+
+                <!-- CATAT MANUAL -->
+                <div id="section-stok-manual" class="hidden space-y-2 pt-1">
+
+        <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">
+            Stok Awal
+        </label>
+        <input type="number" name="stok_awal" min="0" step="1" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+
+                    <p class="text-[10px] text-slate-400">
+                        Tanpa relasi ke bahan mana pun, jadi stok tidak berkurang kecuali saat produk terjual atau kamu mencatatnya.
+                    </p>
+                </div>
+
+                <!-- OTOMATISASI -->
+                <div id="section-otomatis" class="space-y-3">
+
+                <label class="text-xs font-bold text-indigo-900 dark:text-indigo-300 block">
+                    Stok otomatis dari
+                </label>
+
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    <label class="flex items-center gap-2 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+
+                        <input
+                            type="radio"
+                            name="pakai_resep"
+                            value="tidak"
+                            checked
+                            onclick="toggleSectionStok('tidak')"
+                            class="text-indigo-600 focus:ring-indigo-500"
+                        >
+
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            Produk Kelontong / Jadi (jual bahan baku langsung, tanpa resep)
+                        </span>
+
+                    </label>
+
+
+                    <label class="flex items-center gap-2 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+
+                        <input
+                            type="radio"
+                            name="pakai_resep"
+                            value="ya"
+                            onclick="toggleSectionStok('ya')"
+                            class="text-indigo-600 focus:ring-indigo-500"
+                        >
+
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            Resep (campuran bahan baku)
+                        </span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- PRODUK JADI (jual bahan baku langsung) -->
+                <div
+                    id="section-barang-jadi"
+                    class="space-y-2 pt-2"
+                >
+
+                    <div class="flex items-center justify-between">
+
+                        <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                            Pilih Bahan Baku yang Dijual
+                        </label>
+
+                        <button
+                            type="button"
+                            onclick="openModalTambahBahan('jual')"
+                            class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                            + Bahan Baku Baru
+                        </button>
+
+                    </div>
+
+
+                    <select
+                        name="bahan_baku_id"
+                        id="select-barang-jadi"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                    >
+
+                        <option value="">
+                            -- Pilih Bahan Baku --
+                        </option>
+
+                        
+                            <option value="1">
+                                Beras                                (Tersedia:
+                                25                                kg)
+                            </option>
+
+                        
+                            <option value="3">
+                                Gula pasir                                (Tersedia:
+                                4                                kg)
+                            </option>
+
+                        
+                            <option value="4">
+                                Minyak goreng                                (Tersedia:
+                                12                                liter)
+                            </option>
+
+                        
+                            <option value="2">
+                                Telur ayam                                (Tersedia:
+                                8                                butir)
+                            </option>
+
+                        
+                    </select>
+
+                    <p class="text-[10px] text-slate-400">
+                        Stok produk mengikuti stok bahan baku ini secara otomatis (bahan yang punya resep ikut dibuat otomatis bila kurang).
+                    </p>
+
+                </div>
+
+
+                <!-- RESEP -->
+                <div
+                    id="section-resep"
+                    class="hidden space-y-3 pt-2"
+                >
+
+                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                            Komposisi Bahan Baku (Resep)
+                        </span>
+
+                        <button
+                            type="button"
+                            onclick="openModalTambahBahan('resep')"
+                            class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                            + Bahan Baku Baru
+                        </button>
+                    </div>
+
+
+                    <div
+                        id="resep-items-container"
+                        class="space-y-2"
+                    >
+
+                        <div class="resep-row border border-slate-200 dark:border-slate-700 rounded-2xl p-3 sm:p-4 space-y-3">
+
+                            <!-- Tata letak ramah HP (26-11-2026): sama dengan baris tambahan yang dibuat JS (createResepRow di assets/js/halaman-owner/produk.js) -->
+                            <div class="flex items-end gap-2">
+
+                                <div class="flex-1 min-w-0">
+
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">
+                                        Bahan Baku
+                                    </label>
+
+                                    <select
+                                        name="resep_bahan_id[]"
+                                        onchange="handleBahanChange(this)"
+                                        class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-200 select-bahan-mentah"
+                                    >
+
+                                        <option value="">
+                                            -- Pilih Bahan Baku --
+                                        </option>
+
+                                        
+                                        
+                                        <option
+                                            value="1"
+                                            data-satuan-stok="kg"
+                                            data-konversi="[]"
+                                        >
+                                            Beras                                            (kg)
+                                        </option>
+
+                                    
+                                        
+                                        <option
+                                            value="3"
+                                            data-satuan-stok="kg"
+                                            data-konversi="[]"
+                                        >
+                                            Gula pasir                                            (kg)
+                                        </option>
+
+                                    
+                                        
+                                        <option
+                                            value="4"
+                                            data-satuan-stok="liter"
+                                            data-konversi="[]"
+                                        >
+                                            Minyak goreng                                            (liter)
+                                        </option>
+
+                                    
+                                        
+                                        <option
+                                            value="2"
+                                            data-satuan-stok="butir"
+                                            data-konversi="[]"
+                                        >
+                                            Telur ayam                                            (butir)
+                                        </option>
+
+                                    
+                                    </select>
+
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onclick="removeResepRow(this)"
+                                    class="shrink-0 w-10 h-10 flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition"
+                                    title="Hapus bahan"
+                                    aria-label="Hapus bahan"
+                                >
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                                <div class="min-w-0">
+
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">
+                                        Jumlah Dasar
+                                    </label>
+
+                                    <div class="flex gap-2">
+
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            inputmode="decimal"
+                                            name="resep_jumlah[]"
+                                            placeholder="Jumlah"
+                                            class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs resep-jumlah-dasar"
+                                        >
+
+                                        <input
+                                            type="text"
+                                            name="resep_satuan[]"
+                                            readonly
+                                            placeholder="Satuan"
+                                            class="w-20 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-700 text-xs resep-satuan-dasar"
+                                        >
+
+                                    </div>
+
+                                </div>
+
+                                <div class="min-w-0">
+
+                                    <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">
+                                        Konversi
+                                    </span>
+
+                                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 min-h-[2.5rem]">
+
+                                        <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+
+                                            <input
+                                                type="hidden"
+                                                name="resep_konversi_aktif[]"
+                                                value="0"
+                                                class="resep-konversi-hidden"
+                                            >
+
+                                            <input
+                                                type="checkbox"
+                                                value="1"
+                                                class="resep-konversi-check rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                onchange="toggleKonversiRow(this)"
+                                            >
+
+                                            Gunakan Konversi
+
+                                        </label>
+
+                                        <button
+                                            type="button"
+                                            onclick="openModalKonversiBahan(this)"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950/50 text-[10px] font-bold whitespace-nowrap transition"
+                                            title="Tambah / atur konversi bahan"
+                                        >
+                                            <i class="fa-solid fa-scale-balanced"></i> Atur Konversi
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="resep-konversi-area hidden grid grid-cols-2 gap-2">
+
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    inputmode="decimal"
+                                    name="resep_konversi_jumlah[]"
+                                    placeholder="Jumlah konversi"
+                                    class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs resep-konversi-jumlah"
+                                    oninput="hitungJumlahDasarDariKonversi(this)"
+                                >
+
+                                <select
+                                    name="resep_konversi_satuan[]"
+                                    class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs resep-konversi-satuan"
+                                    onchange="hitungJumlahDasarDariKonversi(this)"
+                                >
+
+                                    <option value="">
+                                        -- Pilih Satuan --
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        onclick="addResepRow()"
+                        class="w-full py-2 border-2 border-dashed border-indigo-200 dark:border-indigo-900 rounded-xl text-indigo-600 dark:text-indigo-400 text-xs font-bold hover:bg-indigo-50/50 transition"
+                    >
+                        + Tambah Baris Bahan
+                    </button>
+
+                </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- BUTTON -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
+
+                <button
+                    type="button"
+                    onclick="closeModalTambahProduk()"
+                    class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 transition"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition"
+                >
+                    Simpan Produk
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     MODAL EDIT PRODUK
+========================================================= -->
+
+<div
+    id="modal-edit-produk"
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto"
+>
+
+    <div
+        class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden my-auto"
+    >
+
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+
+                <i class="fa-solid fa-pen-to-square text-indigo-600 dark:text-indigo-400"></i>
+
+                Edit Isian Produk
+
+            </h3>
+
+            <button
+                type="button"
+                onclick="closeModalEditProduk()"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
+            >
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+        </div>
+
+
+        <form
+            action="../../../../process/produk-inventaris/produk_process.php"
+            method="POST"
+            enctype="multipart/form-data"
+            class="flex-1 overflow-y-auto p-6 space-y-4 no-scrollbar"
+        >
+
+            <input type="hidden" name="action" value="edit_produk">
+
+            <input
+                type="hidden"
+                name="toko_id"
+                value="1"
+            >
+
+            <input
+                type="hidden"
+                name="produk_id"
+                id="edit-produk-id"
+            >
+
+
+            <!-- NAMA + FOTO -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                <div class="sm:col-span-2 space-y-1">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Nama Produk
+                    </label>
+
+                    <!-- K9: nama tidak bisa diubah setelah produk dibuat (teks saja, tidak dikirim). -->
+                    <div id="edit-nama-produk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 break-words"></div>
+
+                </div>
+
+
+                <div class="space-y-1">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Ganti Foto (Opsional)
+                    </label>
+
+                    <input
+                        type="file"
+                        name="foto_produk"
+                        accept="image/*"
+                        class="w-full text-xs text-slate-500 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-950 dark:file:text-indigo-400 hover:file:bg-indigo-100"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- KATEGORI + STATUS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <div class="space-y-1">
+
+                    <div class="flex items-center justify-between gap-2">
+
+                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                            Kategori
+                        </label>
+
+                        <button
+                            type="button"
+                            onclick="openModalTambahKategori()"
+                            class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                        >
+                            <i class="fa-solid fa-circle-plus"></i>
+                            Tambah Kategori Baru
+                        </button>
+
+                    </div>
+
+                    <select
+                        name="kategori_id"
+                        id="edit-kategori-id"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                    >
+
+                        <option value="">
+                            -- Pilih Kategori --
+                        </option>
+
+                        
+                            <option value="1">
+                                Makanan                            </option>
+
+                        
+                            <option value="2">
+                                Minuman                            </option>
+
+                        
+                            <option value="3">
+                                Snack                            </option>
+
+                        
+                    </select>
+
+                </div>
+
+
+                <div class="space-y-1">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Status Produk
+                    </label>
+
+                    <select
+                        name="aktif"
+                        id="edit-aktif"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                    >
+
+                        <option value="1">
+                            Aktif (Tampil)
+                        </option>
+
+                        <option value="0">
+                            Nonaktif (Sembunyikan)
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- HARGA + SATUAN -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <div class="space-y-1">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Harga Jual
+                    </label>
+
+                    <!-- K9: harga tidak bisa diubah setelah produk dibuat (teks saja, tidak dikirim). -->
+                    <div id="edit-harga-jual" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200"></div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Nama dan harga produk tidak dapat diubah setelah dibuat.</p>
+
+                </div>
+
+
+                <div class="space-y-1">
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Satuan Jual
+                        <span class="text-rose-500">*</span>
+                    </label>
+
+                    <input type="text" name="satuan" id="edit-satuan" required maxlength="50" list="daftar-satuan-produk" value="" autocomplete="off" placeholder="piring, gelas, pcs, botol..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+
+                </div>
+
+            </div>
+
+
+            <!-- DESKRIPSI -->
+            <div class="space-y-1">
+
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Deskripsi Ringkas
+                </label>
+
+                <textarea
+                    name="deskripsi"
+                    id="edit-deskripsi"
+                    rows="2"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                ></textarea>
+
+            </div>
+
+
+            <!-- CARA STOK (dipilih paling awal) -->
+            <div class="p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 space-y-3">
+
+                <label class="text-xs font-bold text-indigo-900 dark:text-indigo-300 block">
+                    Cara Stok Produk
+                </label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    <label class="flex items-start gap-2 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="mode_stok" value="otomatis" id="edit-mode-stok-otomatis" checked onclick="toggleEditCaraStok('otomatis')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                        <span>
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 block">Otomatisasi</span>
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400">Terhubung ke bahan baku yang dijual (Produk Kelontong / Jadi) atau ke resep. Stok dihitung dan berkurang otomatis saat terjual.</span>
+                        </span>
+                    </label>
+
+                    <label class="flex items-start gap-2 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="mode_stok" value="catat_sendiri" id="edit-mode-stok-catat" onclick="toggleEditCaraStok('catat_sendiri')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                        <span>
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 block">Catat Manual</span>
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400">Tidak terhubung ke apa pun (tanpa bahan baku dan resep). Stok dicatat sendiri.</span>
+                        </span>
+                    </label>
+
+                </div>
+
+                <!-- CATAT MANUAL -->
+                <div id="edit-section-stok-manual" class="hidden space-y-2 pt-1">
+
+        <!-- mode manual: stok awal hanya diminta saat PINDAH dari otomatis -->
+        <div id="edit-stok-manual-ubah" class="hidden space-y-1">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                Stok Awal (setelah pindah ke Catat Manual)
+            </label>
+            <input type="number" name="stok_awal" min="0" step="1" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+
+        <p id="edit-stok-manual-info" class="hidden text-[11px] text-slate-500 dark:text-slate-400">
+            Stok saat ini: <b id="edit-stok-manual-angka" class="text-slate-800 dark:text-slate-100">0</b>.
+            Ubah stok lewat tombol <b>Catat Stok</b> pada kartu produk (tercatat di riwayat).
+        </p>
+
+                    <p class="text-[10px] text-slate-400">
+                        Tanpa relasi ke bahan mana pun, jadi stok tidak berkurang kecuali saat produk terjual atau kamu mencatatnya.
+                    </p>
+                </div>
+
+                <!-- OTOMATISASI -->
+                <div id="edit-section-otomatis" class="space-y-3">
+
+                <label class="text-xs font-bold text-indigo-900 dark:text-indigo-300 block">
+                    Stok otomatis dari
+                </label>
+
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    <label class="flex items-center gap-2 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+
+                        <input
+                            type="radio"
+                            name="pakai_resep"
+                            id="edit-resep-tidak"
+                            value="tidak"
+                            onclick="toggleEditSectionStok('tidak')"
+                            class="text-indigo-600 focus:ring-indigo-500"
+                        >
+
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            Produk Kelontong / Jadi (jual bahan baku langsung, tanpa resep)
+                        </span>
+
+                    </label>
+
+
+                    <label class="flex items-center gap-2 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+
+                        <input
+                            type="radio"
+                            name="pakai_resep"
+                            id="edit-resep-ya"
+                            value="ya"
+                            onclick="toggleEditSectionStok('ya')"
+                            class="text-indigo-600 focus:ring-indigo-500"
+                        >
+
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            Resep (campuran bahan baku)
+                        </span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- EDIT PRODUK JADI -->
+                <div
+                    id="edit-section-barang-jadi"
+                    class="space-y-2 pt-2"
+                >
+
+                    <div class="flex items-center justify-between gap-2">
+
+                        <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                            Pilih Bahan Baku yang Dijual
+                        </label>
+
+                        <button
+                            type="button"
+                            onclick="openModalTambahBahan('jual')"
+                            class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                            + Bahan Baku Baru
+                        </button>
+
+                    </div>
+
+
+                    <select
+                        name="bahan_baku_id"
+                        id="edit-select-barang-jadi"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                    >
+
+                        <option value="">
+                            -- Pilih Bahan Baku --
+                        </option>
+
+                        
+                            <option value="1">
+                                Beras                                (Tersedia:
+                                25                                kg)
+                            </option>
+
+                        
+                            <option value="3">
+                                Gula pasir                                (Tersedia:
+                                4                                kg)
+                            </option>
+
+                        
+                            <option value="4">
+                                Minyak goreng                                (Tersedia:
+                                12                                liter)
+                            </option>
+
+                        
+                            <option value="2">
+                                Telur ayam                                (Tersedia:
+                                8                                butir)
+                            </option>
+
+                        
+                    </select>
+
+
+                    <p class="text-[10px] text-slate-400">
+                        Stok produk mengikuti stok bahan baku ini secara otomatis (bahan yang punya resep ikut dibuat otomatis bila kurang).
+                    </p>
+
+                </div>
+
+
+                <!-- EDIT RESEP -->
+                <div
+                    id="edit-section-resep"
+                    class="hidden space-y-3 pt-2"
+                >
+
+                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                            Komposisi Bahan Baku (Resep)
+                        </span>
+
+                        <button
+                            type="button"
+                            onclick="openModalTambahBahan('resep')"
+                            class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                            + Bahan Baku Baru
+                        </button>
+
+                    </div>
+
+
+                    <div
+                        id="edit-resep-items-container"
+                        class="space-y-2"
+                    ></div>
+
+
+                    <button
+                        type="button"
+                        onclick="addEditResepRow()"
+                        class="w-full py-2 border-2 border-dashed border-indigo-200 dark:border-indigo-900 rounded-xl text-indigo-600 dark:text-indigo-400 text-xs font-bold hover:bg-indigo-50/50 transition"
+                    >
+                        + Tambah Baris Bahan
+                    </button>
+
+                </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- BUTTON -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
+
+                <button
+                    type="button"
+                    onclick="closeModalEditProduk()"
+                    class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 transition"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition"
+                >
+                    Update Perubahan
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     MODAL TAMBAH KATEGORI
+========================================================= -->
+
+<div
+    id="modal-tambah-kategori"
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4"
+>
+
+    <div
+        class="max-h-[92dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl w-full max-w-md p-5 space-y-4"
+    >
+
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">
+                Tambah Kategori Baru
+            </h4>
+
+            <button
+                type="button"
+                onclick="closeModalTambahKategori()"
+                class="text-slate-400"
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+
+        <form
+            id="form-quick-kategori"
+            onsubmit="submitQuickKategori(event)"
+            class="space-y-3"
+        >
+
+            <input
+                type="hidden"
+                name="action"
+                value="tambah_kategori_quick"
+            >
+
+            <input
+                type="hidden"
+                name="toko_id"
+                value="1"
+            >
+
+
+            <div>
+
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Nama Kategori
+                </label>
+
+                <input
+                    type="text"
+                    name="nama_kategori"
+                    required
+                    placeholder="Contoh: Makanan Utama, Minuman"
+                    class="w-full px-3 py-2 mt-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                >
+
+            </div>
+
+
+            <div class="flex justify-end gap-2 pt-2">
+
+                <button
+                    type="button"
+                    onclick="closeModalTambahKategori()"
+                    class="px-3 py-2 text-xs font-semibold text-slate-500"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="submit"
+                    class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                >
+                    Simpan
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     MODAL TAMBAH BAHAN
+========================================================= -->
+
+<div
+    id="modal-tambah-bahan"
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4"
+>
+
+    <div
+        class="max-h-[92dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl w-full max-w-md p-5 space-y-4"
+    >
+
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+
+            <h4
+                class="font-bold text-slate-900 dark:text-white text-sm"
+                id="title-modal-bahan"
+            >
+                Tambah Bahan Baku
+            </h4>
+
+            <button
+                type="button"
+                onclick="closeModalTambahBahan()"
+                class="text-slate-400"
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+
+        <form
+            id="form-quick-bahan"
+            onsubmit="submitQuickBahan(event)"
+            class="space-y-3"
+        >
+
+            <input
+                type="hidden"
+                name="action"
+                value="tambah_bahan_quick"
+            >
+
+            <input
+                type="hidden"
+                name="toko_id"
+                value="1"
+            >
+
+
+            <div>
+
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Nama Item
+                </label>
+
+                <input
+                    type="text"
+                    name="nama_item"
+                    required
+                    placeholder="Contoh: Beras, Telur, Kerupuk"
+                    class="w-full px-3 py-2 mt-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                >
+
+            </div>
+
+
+            <div class="grid grid-cols-2 gap-2">
+
+                <div>
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Stok Awal
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="stok"
+                        required
+                        value="0"
+                        class="w-full px-3 py-2 mt-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                    >
+
+                </div>
+
+
+                <div>
+
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Satuan
+                    </label>
+
+                    <!-- Satuan dipilih dari daftar (sama dengan halaman Bahan Baku), bukan diketik -->
+                    <select
+                        name="satuan"
+                        class="w-full px-3 py-2 mt-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                    >
+                                                    <option value="gram" selected>
+                                Gram                            </option>
+                                                    <option value="kg" >
+                                Kilogram                            </option>
+                                                    <option value="ml" >
+                                Mililiter                            </option>
+                                                    <option value="liter" >
+                                Liter                            </option>
+                                                    <option value="pcs" >
+                                Pcs                            </option>
+                                                    <option value="butir" >
+                                Butir                            </option>
+                                                    <option value="buah" >
+                                Buah                            </option>
+                                                    <option value="lembar" >
+                                Lembar                            </option>
+                                                    <option value="batang" >
+                                Batang                            </option>
+                                                    <option value="ikat" >
+                                Ikat                            </option>
+                                                    <option value="potong" >
+                                Potong                            </option>
+                                                    <option value="iris" >
+                                Iris                            </option>
+                                                    <option value="sendok_teh" >
+                                Sendok Teh                            </option>
+                                                    <option value="sendok_makan" >
+                                Sendok Makan                            </option>
+                                                    <option value="sendok_nasi" >
+                                Sendok Nasi                            </option>
+                                                    <option value="sendok_sayur" >
+                                Sendok Sayur                            </option>
+                                                    <option value="gelas" >
+                                Gelas                            </option>
+                                                    <option value="cangkir" >
+                                Cangkir                            </option>
+                                                    <option value="pinch" >
+                                Sejumput                            </option>
+                                            </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- PUNYA RESEP? Ya = setelah bahan tersimpan, modal resep dibuka untuk mengisi komponennya -->
+            <div class="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 space-y-2">
+
+                <p class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Apakah bahan baku ini punya resep?
+                </p>
+
+                <div class="grid grid-cols-2 gap-2">
+
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="punya_resep" value="ya" onchange="perbaruiTombolBahanQuick()" class="text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Ya, punya resep</span>
+                    </label>
+
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="punya_resep" value="tidak" checked onchange="perbaruiTombolBahanQuick()" class="text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Tidak</span>
+                    </label>
+
+                </div>
+
+                <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                    Ya: setelah bahan tersimpan, form resep terbuka untuk mengisi komponen dan takarannya.
+                </p>
+
+            </div>
+
+
+            <div class="flex justify-end gap-2 pt-2">
+
+                <button
+                    type="button"
+                    onclick="closeModalTambahBahan()"
+                    class="px-3 py-2 text-xs font-semibold text-slate-500"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="submit"
+                    class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                >
+                    <span id="teks-simpan-bahan-quick">Simpan Item</span>
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     MODAL RESEP BAHAN BAKU BARU (modal kedua)
+     Dibuka setelah bahan baru tersimpan dan dijawab "punya resep". Logika: assets/js/halaman-owner/produk.js.
+     Daftar komponen disalin dari #sumber-komponen-resep (semua bahan aktif, termasuk bahan baru).
+========================================================= -->
+
+<select id="sumber-komponen-resep" class="hidden" tabindex="-1" aria-hidden="true">
+    <option value="">-- Pilih Bahan --</option>
+
+    
+        <option value="1" data-satuan="kg">
+            Beras (kg)
+        </option>
+
+    
+        <option value="3" data-satuan="kg">
+            Gula pasir (kg)
+        </option>
+
+    
+        <option value="4" data-satuan="liter">
+            Minyak goreng (liter)
+        </option>
+
+    
+        <option value="2" data-satuan="butir">
+            Telur ayam (butir)
+        </option>
+
+    </select>
+
+<div
+    id="modal-resep-bahan"
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-4"
+>
+
+    <div class="max-h-[92dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl w-full max-w-lg p-5 space-y-4">
+
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+
+            <div class="min-w-0">
+
+                <h4 class="font-bold text-slate-900 dark:text-white text-sm">
+                    Isi Resep Bahan Baku
+                </h4>
+
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    Untuk: <b id="resep-nama-bahan" class="text-slate-700 dark:text-slate-200"></b>
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                onclick="lewatiResepBahan()"
+                class="text-slate-400 hover:text-slate-600 p-1 shrink-0"
+                aria-label="Tutup"
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+
+        <form
+            id="form-resep-bahan"
+            onsubmit="submitResepBahan(event)"
+            class="space-y-4"
+        >
+
+            <input type="hidden" name="action" value="simpan_resep_bahan">
+
+            <input type="hidden" name="toko_id" value="1">
+
+            <input type="hidden" name="id" id="resep-bahan-id" value="0">
+
+
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Bahan baku sudah tersimpan. Isi komponen yang dipakai untuk 1 batch. Bila stok bahan ini kurang saat terjual, sistem membuat batch dari komponennya otomatis.
+            </p>
+
+
+            <div>
+
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Hasil per 1 batch (<span id="resep-hasil-satuan">satuan</span>)
+                </label>
+
+                <input
+                    type="number"
+                    name="hasil_per_produksi"
+                    id="resep-hasil"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    placeholder="Contoh: 2000"
+                    class="w-full px-3 py-2 mt-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                >
+
+            </div>
+
+
+            <div class="space-y-2">
+
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+
+                    <span class="text-xs font-bold text-indigo-900 dark:text-indigo-300">
+                        Bahan untuk 1 batch
+                    </span>
+
+                    <div class="flex items-center gap-3">
+
+                        <button
+                            type="button"
+                            onclick="openModalTambahBahan('komponen')"
+                            class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                        >
+                            + Bahan Baku Baru
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="buatBarisKomponen()"
+                            class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                            + Tambah Baris
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="resep-komponen-container"
+                    class="space-y-2"
+                ></div>
+
+
+                <p class="text-[10px] text-slate-400">
+                    Jumlah ditulis dalam satuan bahan (tampil di sebelah angka). Satu bahan hanya boleh muncul sekali, dan resep tidak boleh melingkar.
+                </p>
+
+            </div>
+
+
+            <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+
+                <button
+                    type="button"
+                    onclick="lewatiResepBahan()"
+                    class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                >
+                    Lewati (tanpa resep)
+                </button>
+
+                <button
+                    type="submit"
+                    id="btn-simpan-resep-bahan"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition"
+                >
+                    Simpan Resep
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- MODAL KONVERSI BAHAN -->
+<div id="modal-konversi-bahan" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 flex items-center justify-center">
+    <div class="max-h-[92dvh] overflow-y-auto w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 p-5">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="font-bold text-slate-900 dark:text-white">Buat Konversi Bahan</h3>
+                <p id="konversi-bahan-nama" class="text-xs text-slate-500 mt-1"></p>
+            </div>
+            <button type="button" onclick="closeModalKonversiBahan()" class="p-2 text-slate-400 hover:text-slate-700">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form id="form-konversi-bahan" onsubmit="submitKonversiBahan(event)">
+            <input type="hidden" name="action" value="simpan_konversi_bahan">
+            <input type="hidden" name="toko_id" value="1">
+            <input type="hidden" name="bahan_baku_id" id="konversi-bahan-id" value="">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500">Jumlah Dasar</label>
+                    <input type="number" name="jumlah_asal" step="0.0001" min="0.0001" required class="w-full px-3 py-2 rounded-xl border bg-white dark:bg-slate-800 text-xs" placeholder="5">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500">Satuan Dasar</label>
+                    <input type="text" name="satuan_asal" id="konversi-satuan-asal" readonly class="w-full px-3 py-2 rounded-xl border bg-slate-100 dark:bg-slate-700 text-xs">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500">Jumlah Tujuan</label>
+                    <input type="number" name="jumlah_tujuan" value="1" step="0.0001" min="0.0001" required class="w-full px-3 py-2 rounded-xl border bg-white dark:bg-slate-800 text-xs">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500">Satuan Tujuan</label>
+                    <select name="satuan_tujuan" id="konversi-satuan-tujuan" required class="w-full px-3 py-2 rounded-xl border bg-white dark:bg-slate-800 text-xs"></select>
+                </div>
+            </div>
+            <p class="mt-3 text-[10px] text-slate-400">Contoh: 5 gram = 1 sendok teh.</p>
+            <div class="flex justify-end gap-2 mt-5">
+                <button type="button" onclick="closeModalKonversiBahan()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Konversi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     MODAL CATAT STOK (produk "Catat Manual")
+========================================================= -->
+
+<div
+    id="modal-catat-stok-produk"
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4"
+>
+    <div class="max-h-[92dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl w-full max-w-md p-5 space-y-4">
+
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h4 id="cs-judul" class="font-bold text-slate-900 dark:text-white text-sm">Catat Stok</h4>
+            <button type="button" onclick="closeModalCatatStok()" class="text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form action="../../../../process/produk-inventaris/produk_process.php" method="POST" class="space-y-4">
+
+            <input type="hidden" name="action" value="catat_stok_produk">
+            <input type="hidden" name="toko_id" value="1">
+            <input type="hidden" name="produk_id" id="cs-produk-id" value="0">
+
+            <div class="grid grid-cols-3 gap-2">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <input type="radio" name="jenis" value="masuk" checked onclick="hitungCatatStok()" class="text-emerald-600 focus:ring-emerald-500">
+                    Tambah
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <input type="radio" name="jenis" value="keluar" onclick="hitungCatatStok()" class="text-emerald-600 focus:ring-emerald-500">
+                    Kurangi
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <input type="radio" name="jenis" value="atur" onclick="hitungCatatStok()" class="text-emerald-600 focus:ring-emerald-500">
+                    Atur
+                </label>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Jumlah (<span id="cs-satuan">porsi</span>)
+                </label>
+                <input
+                    type="number"
+                    name="jumlah"
+                    id="cs-jumlah"
+                    min="0"
+                    step="1"
+                    value="1"
+                    required
+                    oninput="hitungCatatStok()"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:text-white mt-1"
+                >
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                    Stok sekarang: <b id="cs-stok-lama">0</b>
+                    &rarr; menjadi <b id="cs-stok-baru" class="text-emerald-600 dark:text-emerald-400">0</b>
+                </p>
+                <p id="cs-peringatan" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Keterangan (opsional)</label>
+                <input
+                    type="text"
+                    name="keterangan"
+                    maxlength="150"
+                    placeholder="Contoh: hasil masak pagi"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:text-white mt-1"
+                >
+            </div>
+
+            <p class="text-[10px] text-slate-400">
+                Tambah / Kurangi mengubah stok sebesar jumlah. Atur menetapkan stok menjadi jumlah itu. Semua tercatat di riwayat stok.
+            </p>
+
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModalCatatStok()" class="px-4 py-2.5 text-xs font-semibold text-slate-500">Batal</button>
+                <button type="submit" id="cs-submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl">
+                    Catat Stok
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+
+<!-- JS -->
+<script src="../../../../assets/js/halaman-owner/produk.js"></script>
+
+
+<datalist id="daftar-satuan-produk">
+<option value="piring"><option value="gelas"><option value="mangkok"><option value="porsi"><option value="pcs"><option value="botol"><option value="bungkus"><option value="bks"><option value="kaleng"><option value="dus"><option value="kg"><option value="liter"></datalist>
+    <!-- MODAL IMPOR DARI TOKO LAIN -->
+    <div id="modal-impor" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="impor-judul">
+        <div class="max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-start justify-between gap-3 p-6 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="min-w-0">
+                    <h3 id="impor-judul" class="text-base font-bold text-slate-900 dark:text-white">Impor dari Toko Lain</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Yang dicentang disalin ke toko ini dengan <b>stok 0</b>. Yang namanya sudah ada dilewati. Foto tidak ikut disalin.</p>
+                </div>
+                <button type="button" data-impor-tutup class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 shrink-0" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="p-6 pt-4 space-y-3 overflow-y-auto">
+                <div>
+                    <label for="impor-sumber" class="text-xs font-bold text-slate-700 dark:text-slate-300">Salin dari toko</label>
+                    <select id="impor-sumber" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">Pilih toko sumber...</option>
+                                                <option value="2">Cabang Dago</option>
+                                            </select>
+                </div>
+
+                <div id="impor-isi" class="hidden space-y-3">
+                    <input type="search" id="impor-cari" placeholder="Cari nama..." autocomplete="off" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <div class="flex gap-3 text-[11px]">
+                        <button type="button" id="impor-pilih-baru" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih semua yang belum ada</button>
+                        <button type="button" id="impor-kosongkan" class="font-semibold text-slate-500 hover:underline">Kosongkan</button>
+                    </div>
+                                        <div data-impor-grup="produk">
+                        <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1"><i class="fa-solid fa-bowl-food mr-1"></i> Produk</div>
+                        <div id="impor-daftar-produk" class="max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 p-2 space-y-1 text-xs"></div>
+                    </div>
+                                        <div data-impor-grup="kategori">
+                        <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1"><i class="fa-solid fa-tags mr-1"></i> Kategori</div>
+                        <div id="impor-daftar-kategori" class="max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 p-2 space-y-1 text-xs"></div>
+                    </div>
+                                        <div data-impor-grup="bahan_baku">
+                        <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1"><i class="fa-solid fa-boxes-stacked mr-1"></i> Bahan Baku</div>
+                        <div id="impor-daftar-bahan_baku" class="max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 p-2 space-y-1 text-xs"></div>
+                    </div>
+                                        <label class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        <input type="checkbox" id="impor-perbarui" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span>Samakan juga produk yang <b>sudah ada</b> (kategori, satuan, resep; nama dan harga tidak diubah). Stok tidak diubah.</span>
+                    </label>
+                    <p class="text-[11px] text-slate-400">Produk yang dicentang otomatis membawa kategori, bahan baku, dan resepnya (bahan baku baru dibuat dengan stok 0).</p>
+                </div>
+
+                <p id="impor-pesan" class="hidden text-xs font-semibold"></p>
+            </div>
+
+            <div class="p-6 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+                <button type="button" data-impor-tutup class="px-4 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">Batal</button>
+                <button type="button" id="impor-kirim" disabled class="px-5 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold">Impor</button>
+            </div>
+        </div>
+    </div>
+    <script>
+    window.IMPOR_CFG = {
+        endpoint: "\/process\/produk-inventaris\/impor_process.php",
+        tokoId: 1,
+        csrf: "4965c4948b5043935d39e5770b6bcb5539b291937cc3c454793f9a68c6931a57"    };
+    </script>
+    <script src="../../../../assets/js/halaman-owner/impor_inventaris.js?v=1796883718"></script>
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2 min-w-0">
+                        <div class="w-6 h-6 rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                            <img src="../../../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-xs font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                        <span class="text-slate-300 dark:text-slate-700">|</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">&copy; 2026 Rinfis POS System. Hak Cipta Dilindungi.</p>
+                    </div>
+                                        <div class="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                                <a href="../../../../pages/halaman-owner/paket.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Paket</a>
+                                                <a href="../../../../pages/halaman-owner/bantuan.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Bantuan</a>
+                                                <a href="../../../../pages/halaman-owner/profil.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Profil</a>
+                                                <a href="../../../../pages/halaman-owner/feedback.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Feedback</a>
+                                            </div>
+                                    </div>
+            </footer>
+
+                        <div class="h-20 md:hidden"></div>
+            
+        </div>
+
+    </div>
+
+    <!-- Mobile Bottom Navigation (disusun dari halaman yang ada; tidak dirender di Kasir) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-40 px-3 py-2 flex items-center justify-around shadow-lg transition-colors duration-300" aria-label="Navigasi utama">
+                            <a href="../../../../pages/halaman-owner/halaman-toko/dashboard.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-chart-pie text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Dashboard</span>
+        </a>
+                                        <a href="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/produk.html" class="flex flex-col items-center transition text-indigo-600 dark:text-indigo-400" aria-current="page">
+            <i class="fa-solid fa-boxes-stacked text-lg mb-1"></i>
+            <span class="text-[10px] font-semibold">Produk</span>
+        </a>
+                                        <a href="../../../../pages/halaman-owner/halaman-toko/transaksi/kasir.html" class="flex flex-col items-center -top-4 relative">
+            <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-300 dark:shadow-none border-4 border-slate-50 dark:border-slate-950">
+                <i class="fa-solid fa-cash-register text-base"></i>
+            </div>
+            <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">Kasir</span>
+        </a>
+                                        <a href="../../../../pages/halaman-owner/halaman-toko/produk-inventaris/bahan_baku.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-warehouse text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Stok</span>
+        </a>
+                                        <a href="../../../../pages/halaman-owner/halaman-toko/transaksi/riwayat_transaksi.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-receipt text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Laporan</span>
+        </a>
+                        </nav>
+
+    <!-- Script JavaScript -->
+    <script src="../../../../assets/js/halaman-owner/dashboard.js"></script>
+    <!-- Format rupiah untuk semua input harga / nominal (hanya bekerja pada input[data-rupiah]) -->
+    <script src="../../../../assets/js/umum/rupiah.js"></script>
+    <!-- Kotak tabel setinggi 6 baris untuk tabel riwayat / mutasi (hanya bekerja pada [data-tabel-gulir]) -->
+    <script src="../../../../assets/js/umum/tabel_gulir.js"></script>
+    <script>
+        // Ikon tema mengikuti tema yang tersimpan (ikon di header selalu dirender sebagai matahari).
+        (function () {
+            const ikon = document.getElementById('dark-mode-icon');
+            if (ikon && document.documentElement.classList.contains('dark')) {
+                ikon.className = 'fa-solid fa-moon text-sm sm:text-base text-slate-300';
+            }
+        })();
+    </script>
+<script src="../../../../assets/js/mobile-statis.js"></script>
+<script src="../../../../assets/js/umum/tabel-bulan.js" data-b></script>
+<script src="../../../../assets/js/umum/gabung-menu.js"></script>
+</body>
+</html>

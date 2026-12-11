@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950" data-halaman="owner" data-mode="multicabang">
+<head>
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bantuan - Rinfis POS Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Perbaikan HP bersama (dvh, area ketuk, touch-action); lihat assets/css/mobile.css -->
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=1796883718">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/halaman-owner/dashboard.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .premium-hover {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+        }
+        .premium-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.12);
+        }
+    </style>
+<link rel="stylesheet" href="../../assets/css/mobile-statis.css">
+<script src="../../assets/js/data-contoh.js"></script>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- Lapisan HP: nav bawah z-40, panel keranjang Kasir z-60, modal halaman z-100+. Overlay + sidebar harus di atas nav dan keranjang (z-90 / z-95); di desktop sidebar tetap z-50 agar modal tetap menggelapkannya. -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR: dua kelompok menu (Semua Cabang / Toko); satu aktif sesuai $mode_sidebar, lihat header.php -->
+<aside id="mobile-sidebar" class="w-64 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-[95] md:z-50 flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-300">
+        
+        <!-- BAGIAN ATAS (FIXED): Logo & Nama Aplikasi -->
+        <div class="shrink-0">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                        <img src="../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN TENGAH (SCROLL): Menu Navigasi. Hanya menu mode aktif yang dirender (Multi Cabang hanya untuk owner utama berpaket Bisnis / Enterprise / Custom). -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+            <nav class="space-y-1.5" aria-label="Menu utama">
+                                <div class="space-y-1" data-kelompok="semua-cabang">
+                    <div class="px-4 pt-1 pb-1 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Semua Cabang</span>
+                    </div>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-chart-line w-5 shrink-0"></i><span class="truncate">Dashboard Cabang</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/multicabang.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-store w-5 shrink-0"></i><span class="truncate">Cabang &amp; Staf</span></a>
+                                        
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/feedback.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-star w-5 shrink-0"></i><span class="truncate">Feedback Cabang</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/perusahaan.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-building w-5 shrink-0"></i><span class="truncate">Perusahaan</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/produk.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-boxes-stacked w-5 shrink-0"></i><span class="truncate">Produk &amp; Inventaris</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/akun_pembayaran.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-wallet w-5 shrink-0"></i><span class="truncate">Akun Pembayaran</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/diskon.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-tags w-5 shrink-0"></i><span class="truncate">Diskon Cabang</span></a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/desain_struk.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-receipt w-5 shrink-0"></i><span class="truncate">Desain Struk</span></a>
+                                    </div>
+            </nav>
+        </div>
+
+        <!-- BAGIAN BAWAH (FIXED): Paket, Bantuan, Feedback Website, Profil, & Logout -->
+        <div class="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <!-- Kartu paket (dinamis: nama paket owner, pemakaian batas transaksi, tombol upgrade) -->
+                        <div class="bg-indigo-50/70 dark:bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50 text-center">
+                <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 mb-0.5 flex items-center justify-center gap-1 truncate">
+                    <i class="fa-solid fa-crown text-yellow-500 shrink-0"></i> <span class="truncate">Paket Enterprise</span>
+                </div>
+                                                <a href="../../pages/halaman-owner/paket.html" class="block w-full py-1 mt-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 hover:bg-indigo-200 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold transition truncate">Lihat Paket</a>
+                            </div>
+            
+            <!-- Menu umum (sejajar dengan folder halaman-multicabang dan halaman-toko), tetap sama di kedua mode -->
+            <div class="space-y-1">
+                                <a href="../../pages/halaman-owner/bantuan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold transition" aria-current="page"><i class="fa-solid fa-circle-question w-4 shrink-0"></i><span class="truncate">Bantuan</span></a>                                                <a href="../../pages/halaman-owner/feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-comment-dots w-4 shrink-0"></i><span class="truncate">Feedback</span></a>                                                <a href="../../pages/halaman-owner/profil.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-user w-4 shrink-0"></i><span class="truncate">Profil</span></a>                                <a href="../../pages/halaman-autentifikasi/login.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition">
+                    <i class="fa-solid fa-power-off w-4 shrink-0"></i>
+                    <span class="truncate">Logout</span>
+                </a>
+            </div>
+        </div>
+
+    </aside>
+
+    <div class="min-h-full flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950">
+        <div class="hidden md:block w-64 shrink-0"></div>
+
+        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+            <!-- HEADER UTAMA -->
+            <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+
+                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+
+                        <!-- Tombol Sidebar Mobile -->
+                        <button
+                            onclick="toggleSidebar()"
+                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0"
+                            aria-label="Buka menu"
+                        >
+                            <i class="fa-solid fa-bars text-base"></i>
+                        </button>
+
+                        <!-- Judul halaman di HP (di sm ke atas dipakai blok breadcrumb di bawah). Tanpa ini pengguna HP tidak tahu sedang di halaman mana. -->
+                        <h1 class="sm:hidden min-w-0 truncate text-sm font-bold text-slate-900 dark:text-white">Bantuan</h1>
+
+                        <!-- JUDUL HALAMAN -->
+                        <div class="hidden sm:flex flex-col min-w-0">
+
+                            <!-- Breadcrumb -->
+                            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-none mb-1">
+                                <span class="truncate">
+                                    Bantuan                                </span>
+
+                                                            </div>
+
+                            <!-- Nama Halaman -->
+                            <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate leading-tight">
+                                Bantuan                            </h1>
+
+                        </div>
+
+                    </div>
+
+                    <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+                        
+                        
+                        <button onclick="toggleDarkMode()" class="min-w-[40px] min-h-[40px] flex items-center justify-center p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0">
+                            <i id="dark-mode-icon" class="fa-solid fa-sun text-sm sm:text-base text-amber-500"></i>
+                        </button>
+
+                        <!-- User Info Dinamis -->
+                        <div class="flex items-center space-x-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:pl-4">
+                            <div class="hidden sm:block text-right">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate max-w-[120px]">Budi Santoso</div>
+                                <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate">Owner Utama</div>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                </div>
+            </header>
+
+            
+
+            <script>
+                // Sama dengan dashboard.js (dimuat belakangan dan yang akhirnya dipakai; pendengar Esc / layar melebar ada di sana).
+                function toggleSidebar(paksaTutup) {
+                    const sidebar = document.getElementById('mobile-sidebar');
+                    const overlay = document.getElementById('sidebar-overlay');
+                    if (!sidebar || !overlay) return;
+                    const buka = paksaTutup === true ? false : sidebar.classList.contains('-translate-x-full');
+                    sidebar.classList.toggle('-translate-x-full', !buka);
+                    overlay.classList.toggle('hidden', !buka);
+                    document.body.classList.toggle('overflow-hidden', buka);
+                }
+
+                function toggleSidebarDropdown(menuId, arrowId) {
+                    const menu = document.getElementById(menuId);
+                    const arrow = document.getElementById(arrowId);
+                    if (menu) menu.classList.toggle('hidden');
+                    if (arrow) arrow.classList.toggle('rotate-180');
+                }
+
+                function toggleDarkMode() {
+                    const isDark = document.documentElement.classList.toggle('dark');
+                    localStorage.setItem('rinfis_theme', isDark ? 'dark' : 'light');
+                }
+            </script>
+
+<main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
+
+    <section id="faq" class="bg-white dark:bg-slate-900 rounded-2xl border border-indigo-100 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="max-w-4xl mx-auto px-4 py-6 sm:p-6">
+            <div class="text-center max-w-2xl mx-auto mb-5">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold mb-3">
+                    <i class="fa-solid fa-robot text-indigo-600 dark:text-indigo-400"></i> RIFA AI Assistant
+                </span>
+                <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Tanya apa saja soal toko Anda</h2>
+                <p class="mt-1 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                    RIFA membaca data toko aktif Anda untuk menganalisis penjualan, stok, kas, tagihan, dan dapur, serta menjelaskan cara memakai fitur.
+                </p>
+            </div>
+
+            <div class="bg-gradient-to-b from-indigo-50/60 to-white dark:from-slate-800/80 dark:to-slate-900 rounded-2xl border border-indigo-200 dark:border-slate-700 shadow-md overflow-hidden flex flex-col h-[72vh] min-h-[28rem]">
+
+                <div class="px-4 py-3 bg-white dark:bg-slate-800 border-b border-indigo-100 dark:border-slate-700 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <div class="w-9 h-9 rounded-xl overflow-hidden bg-indigo-600 flex items-center justify-center text-white shadow-md border border-indigo-100 dark:border-slate-700">
+                                <img src="../../assets/img/Rifa/rifakece.png" alt="RIFA" class="w-full h-full object-cover" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-robot text-sm'}))">
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-slate-800 rounded-full"></span>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">RIFA (RINFIS Smart Assistant)</h3>
+                            <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Membaca data toko Anda secara langsung</p>
+                        </div>
+                    </div>
+                    <button type="button" id="rifaReset" class="text-xs font-semibold text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400 transition" title="Mulai percakapan baru">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Reset Chat
+                    </button>
+                </div>
+
+                <div id="rifaPesan" class="flex-1 p-4 overflow-y-auto space-y-3 text-sm" aria-live="polite"></div>
+
+                <div id="rifaCepat" class="px-4 py-2 bg-indigo-50/50 dark:bg-slate-800/40 border-t border-indigo-100 dark:border-slate-700/60 flex items-center gap-2 overflow-x-auto whitespace-nowrap text-xs">
+                    <span class="text-slate-500 font-medium mr-1 text-[11px]">Coba:</span>
+                                        <button type="button" data-tanya="Ringkasan toko" class="rifa-tanya px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 border border-indigo-100 dark:border-slate-600 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 font-medium transition shrink-0">Ringkasan toko</button>
+                                        <button type="button" data-tanya="Omzet minggu ini" class="rifa-tanya px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 border border-indigo-100 dark:border-slate-600 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 font-medium transition shrink-0">Omzet minggu ini</button>
+                                        <button type="button" data-tanya="Stok yang akan habis" class="rifa-tanya px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 border border-indigo-100 dark:border-slate-600 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 font-medium transition shrink-0">Stok yang akan habis</button>
+                                        <button type="button" data-tanya="Tagihan yang jatuh tempo" class="rifa-tanya px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 border border-indigo-100 dark:border-slate-600 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 font-medium transition shrink-0">Tagihan yang jatuh tempo</button>
+                                        <button type="button" data-tanya="Apa yang bisa kamu lakukan?" class="rifa-tanya px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 border border-indigo-100 dark:border-slate-600 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 font-medium transition shrink-0">Apa yang bisa kamu lakukan?</button>
+                                    </div>
+
+                <form id="rifaForm" class="p-3 bg-white dark:bg-slate-800 border-t border-indigo-100 dark:border-slate-700 flex items-center gap-2" autocomplete="off">
+                    <input type="text" id="rifaInput" maxlength="300" placeholder="Contoh: omzet bulan lalu, stok gula, siapa yang berhutang..."
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-indigo-50/50 dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="submit" id="rifaKirim" class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md transition disabled:opacity-60" aria-label="Kirim">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+
+            <p class="mt-3 text-[11px] text-slate-400 text-center leading-relaxed">
+                RIFA hanya membaca data (tidak mengubah apa pun) dan menjawab dengan aturan bawaan, bukan layanan AI luar. Laba bersih belum bisa dihitung karena harga beli belum disimpan; yang dianalisis adalah omzet.
+            </p>
+        </div>
+    </section>
+
+    <!-- Topik cepat: contoh pertanyaan per bidang -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300"><i class="fa-solid fa-chart-line"></i></span>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Penjualan</h3>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                                <button type="button" data-tanya="Omzet minggu ini" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Omzet minggu ini                </button>
+                                <button type="button" data-tanya="Produk terlaris 30 hari terakhir" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Produk terlaris 30 hari terakhir                </button>
+                                <button type="button" data-tanya="Produk yang kurang laku" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Produk yang kurang laku                </button>
+                                <button type="button" data-tanya="Jam dan hari paling ramai" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Jam dan hari paling ramai                </button>
+                                <button type="button" data-tanya="Penjualan per kategori" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Penjualan per kategori                </button>
+                            </div>
+        </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300"><i class="fa-solid fa-boxes-stacked"></i></span>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Stok &amp; Bahan</h3>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                                <button type="button" data-tanya="Stok yang akan habis" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Stok yang akan habis                </button>
+                                <button type="button" data-tanya="Bahan paling banyak terpakai" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Bahan paling banyak terpakai                </button>
+                                <button type="button" data-tanya="Daftar belanja bahan" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Daftar belanja bahan                </button>
+                            </div>
+        </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300"><i class="fa-solid fa-wallet"></i></span>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Keuangan</h3>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                                <button type="button" data-tanya="Saldo semua akun" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Saldo semua akun                </button>
+                                <button type="button" data-tanya="Arus kas bulan ini" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Arus kas bulan ini                </button>
+                                <button type="button" data-tanya="Tagihan yang jatuh tempo" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Tagihan yang jatuh tempo                </button>
+                                <button type="button" data-tanya="Siapa yang berhutang?" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Siapa yang berhutang?                </button>
+                            </div>
+        </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300"><i class="fa-solid fa-kitchen-set"></i></span>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Dapur &amp; Pelanggan</h3>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                                <button type="button" data-tanya="Pesanan aktif sekarang" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Pesanan aktif sekarang                </button>
+                                <button type="button" data-tanya="Kecepatan dapur 7 hari terakhir" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Kecepatan dapur 7 hari terakhir                </button>
+                                <button type="button" data-tanya="Rating pelanggan" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Rating pelanggan                </button>
+                                <button type="button" data-tanya="Pelanggan paling sering" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Pelanggan paling sering                </button>
+                            </div>
+        </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-300"><i class="fa-solid fa-circle-question"></i></span>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Cara Pakai</h3>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                                <button type="button" data-tanya="Cara pelanggan berhutang di Kasir" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Cara pelanggan berhutang di Kasir                </button>
+                                <button type="button" data-tanya="Cara membuat bahan baku punya resep" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Cara membuat bahan baku punya resep                </button>
+                                <button type="button" data-tanya="Cara mengatur akses staf" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Cara mengatur akses staf                </button>
+                                <button type="button" data-tanya="Cara kerja QR Order" class="rifa-tanya text-left text-xs px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <i class="fa-regular fa-comment-dots mr-1.5 text-slate-400"></i>Cara kerja QR Order                </button>
+                            </div>
+        </div>
+            </section>
+
+</main>
+
+<!-- Tombol WhatsApp ke tim support -->
+<a href="https://wa.me/628112224984?text=Halo%20Tim%20Support%20Rinfis,%20saya%20ingin%20bertanya%20seputar%20layanan." target="_blank" rel="noopener"
+   class="fixed bottom-24 lg:bottom-6 right-6 z-40 w-14 h-14 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full flex items-center justify-center shadow-lg shadow-emerald-500/40 transition"
+   title="Hubungi Tim Support via WhatsApp">
+    <i class="fa-brands fa-whatsapp text-3xl"></i>
+</a>
+
+<script>
+window.RIFA_CFG = {
+    tokoId: 1,
+    csrf: "2593bc3393d6478a6a879d827d10971a1f0d072e0672217d5dff70ac5866772d",
+    endpoint: "\/process\/bantuan\/rifa_process.php",
+    halaman: {"multicabang\/dashboard.php":{"nama":"Dashboard Multi Cabang","url":"\/pages\/halaman-owner\/halaman-multicabang\/dashboard.php"},"multicabang.php":{"nama":"Multi Cabang (Daftar \u0026 Kelola Cabang)","url":"\/pages\/halaman-owner\/halaman-multicabang\/multicabang.php"},"multicabang\/staf.php":{"nama":"Staf Semua Cabang","url":"\/pages\/halaman-owner\/halaman-multicabang\/staf.php"},"multicabang\/feedback.php":{"nama":"Feedback Semua Cabang","url":"\/pages\/halaman-owner\/halaman-multicabang\/feedback.php"},"multicabang\/perusahaan.php":{"nama":"Perusahaan","url":"\/pages\/halaman-owner\/halaman-multicabang\/perusahaan.php"},"multicabang\/produk.php":{"nama":"Produk \u0026 Inventaris Cabang","url":"\/pages\/halaman-owner\/halaman-multicabang\/produk.php"},"multicabang\/akun_pembayaran.php":{"nama":"Akun Pembayaran Cabang","url":"\/pages\/halaman-owner\/halaman-multicabang\/akun_pembayaran.php"},"multicabang\/diskon.php":{"nama":"Diskon Cabang","url":"\/pages\/halaman-owner\/halaman-multicabang\/diskon.php"},"multicabang\/desain_struk.php":{"nama":"Desain Struk Cabang","url":"\/pages\/halaman-owner\/halaman-multicabang\/desain_struk.php"},"dashboard.php":{"nama":"Dashboard","url":"\/pages\/halaman-owner\/halaman-toko\/dashboard.php"},"staf.php":{"nama":"Manajemen Staf","url":"\/pages\/halaman-owner\/halaman-toko\/operasional\/staf.php"},"feedback.php":{"nama":"Feedback Pelanggan","url":"\/pages\/halaman-owner\/halaman-toko\/operasional\/feedback.php"},"toko.php":{"nama":"Pengaturan Toko","url":"\/pages\/halaman-owner\/halaman-toko\/operasional\/toko.php"},"produk.php":{"nama":"Produk","url":"\/pages\/halaman-owner\/halaman-toko\/produk-inventaris\/produk.php"},"kategori_produk.php":{"nama":"Kategori Produk","url":"\/pages\/halaman-owner\/halaman-toko\/produk-inventaris\/kategori_produk.php"},"bahan_baku.php":{"nama":"Bahan Baku","url":"\/pages\/halaman-owner\/halaman-toko\/produk-inventaris\/bahan_baku.php"},"transaksi_bahan_baku.php":{"nama":"Transaksi Bahan Baku","url":"\/pages\/halaman-owner\/halaman-toko\/produk-inventaris\/transaksi_bahan_baku.php"},"resep_produk.php":{"nama":"Resep Produk","url":"\/pages\/halaman-owner\/halaman-toko\/produk-inventaris\/resep_produk.php"},"riwayat_stok.php":{"nama":"Riwayat Stok","url":"\/pages\/halaman-owner\/halaman-toko\/produk-inventaris\/riwayat_stok.php"},"konversi_bahan.php":{"nama":"Konversi Satuan","url":"\/pages\/halaman-owner\/halaman-toko\/produk-inventaris\/konversi_bahan.php"},"kasir.php":{"nama":"Kasir (POS)","url":"\/pages\/halaman-owner\/halaman-toko\/transaksi\/kasir.php"},"riwayat_transaksi.php":{"nama":"Riwayat Transaksi","url":"\/pages\/halaman-owner\/halaman-toko\/transaksi\/riwayat_transaksi.php"},"qr_order.php":{"nama":"QR Order","url":"\/pages\/halaman-owner\/halaman-toko\/transaksi\/qr_order.php"},"daftar_pesanan.php":{"nama":"Daftar Pesanan","url":"\/pages\/halaman-owner\/halaman-toko\/transaksi\/daftar_pesanan.php"},"pelanggan_member.php":{"nama":"Pelanggan Member","url":"\/pages\/halaman-owner\/halaman-toko\/transaksi\/pelanggan_member.php"},"antrian_pesanan.php":{"nama":"Antrian Pesanan","url":"\/pages\/halaman-owner\/halaman-toko\/transaksi\/antrian_pesanan.php"},"diskon.php":{"nama":"Diskon \u0026 Promo","url":"\/pages\/halaman-owner\/halaman-toko\/transaksi\/diskon.php"},"desain_struk.php":{"nama":"Desain Struk","url":"\/pages\/halaman-owner\/halaman-toko\/transaksi\/desain_struk.php"},"akun_pembayaran.php":{"nama":"Akun Pembayaran","url":"\/pages\/halaman-owner\/halaman-toko\/keuangan\/akun_pembayaran.php"},"mutasi_kas.php":{"nama":"Mutasi Kas","url":"\/pages\/halaman-owner\/halaman-toko\/keuangan\/mutasi_kas.php"},"tagihan.php":{"nama":"Tagihan (Hutang, Piutang, Biaya)","url":"\/pages\/halaman-owner\/halaman-toko\/keuangan\/tagihan.php"}}};
+</script>
+<script src="../../assets/js/halaman-owner/rifa-ai.js?v=1796883718"></script>
+
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2 min-w-0">
+                        <div class="w-6 h-6 rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                            <img src="../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-xs font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                        <span class="text-slate-300 dark:text-slate-700">|</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">&copy; 2026 Rinfis POS System. Hak Cipta Dilindungi.</p>
+                    </div>
+                                        <div class="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                                <a href="../../pages/halaman-owner/paket.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Paket</a>
+                                                <a href="../../pages/halaman-owner/bantuan.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Bantuan</a>
+                                                <a href="../../pages/halaman-owner/profil.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Profil</a>
+                                                <a href="../../pages/halaman-owner/feedback.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Feedback</a>
+                                            </div>
+                                    </div>
+            </footer>
+
+                        <div class="h-20 md:hidden"></div>
+            
+        </div>
+
+    </div>
+
+    <!-- Mobile Bottom Navigation (disusun dari halaman yang ada; tidak dirender di Kasir) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-40 px-3 py-2 flex items-center justify-around shadow-lg transition-colors duration-300" aria-label="Navigasi utama">
+                            <a href="../../pages/halaman-owner/halaman-multicabang/dashboard.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-chart-line text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Dashboard</span>
+        </a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/multicabang.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-store text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Cabang</span>
+        </a>
+                                        
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/feedback.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-star text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Feedback</span>
+        </a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/perusahaan.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-building text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Pusat</span>
+        </a>
+                                        <a href="../../pages/halaman-owner/halaman-multicabang/produk.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-sliders text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Setup</span>
+        </a>
+                        </nav>
+
+    <!-- Script JavaScript -->
+    <script src="../../assets/js/halaman-owner/dashboard.js"></script>
+    <!-- Format rupiah untuk semua input harga / nominal (hanya bekerja pada input[data-rupiah]) -->
+    <script src="../../assets/js/umum/rupiah.js"></script>
+    <!-- Kotak tabel setinggi 6 baris untuk tabel riwayat / mutasi (hanya bekerja pada [data-tabel-gulir]) -->
+    <script src="../../assets/js/umum/tabel_gulir.js"></script>
+    <script>
+        // Ikon tema mengikuti tema yang tersimpan (ikon di header selalu dirender sebagai matahari).
+        (function () {
+            const ikon = document.getElementById('dark-mode-icon');
+            if (ikon && document.documentElement.classList.contains('dark')) {
+                ikon.className = 'fa-solid fa-moon text-sm sm:text-base text-slate-300';
+            }
+        })();
+    </script>
+<script src="../../assets/js/mobile-statis.js"></script>
+<script src="../../assets/js/umum/tabel-bulan.js" data-b></script>
+<script src="../../assets/js/umum/gabung-menu.js"></script>
+</body>
+</html>

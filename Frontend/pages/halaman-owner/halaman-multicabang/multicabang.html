@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950" data-halaman="owner" data-mode="multicabang">
+<head>
+    <script>
+        if (localStorage.getItem('rinfis_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Cabang - Rinfis POS Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Perbaikan HP bersama (dvh, area ketuk, touch-action); lihat assets/css/mobile.css -->
+    <link rel="stylesheet" href="../../../assets/css/mobile.css?v=1796883718">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="../../../assets/css/halaman-owner/dashboard.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .premium-hover {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+        }
+        .premium-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.12);
+        }
+    </style>
+<link rel="stylesheet" href="../../../assets/css/mobile-statis.css">
+<script src="../../../assets/js/data-contoh.js"></script>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+
+    <!-- Lapisan HP: nav bawah z-40, panel keranjang Kasir z-60, modal halaman z-100+. Overlay + sidebar harus di atas nav dan keranjang (z-90 / z-95); di desktop sidebar tetap z-50 agar modal tetap menggelapkannya. -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR: dua kelompok menu (Semua Cabang / Toko); satu aktif sesuai $mode_sidebar, lihat header.php -->
+<aside id="mobile-sidebar" class="w-64 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-[95] md:z-50 flex flex-col justify-between -translate-x-full md:translate-x-0 transition-transform duration-300">
+        
+        <!-- BAGIAN ATAS (FIXED): Logo & Nama Aplikasi -->
+        <div class="shrink-0">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-200 dark:shadow-none bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                        <img src="../../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BAGIAN TENGAH (SCROLL): Menu Navigasi. Hanya menu mode aktif yang dirender (Multi Cabang hanya untuk owner utama berpaket Bisnis / Enterprise / Custom). -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+            <nav class="space-y-1.5" aria-label="Menu utama">
+                                <div class="space-y-1" data-kelompok="semua-cabang">
+                    <div class="px-4 pt-1 pb-1 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Semua Cabang</span>
+                    </div>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-chart-line w-5 shrink-0"></i><span class="truncate">Dashboard Cabang</span></a>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/multicabang.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold transition" aria-current="page"><i class="fa-solid fa-store w-5 shrink-0"></i><span class="truncate">Cabang &amp; Staf</span></a>
+                                        
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/feedback.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-star w-5 shrink-0"></i><span class="truncate">Feedback Cabang</span></a>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/perusahaan.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-building w-5 shrink-0"></i><span class="truncate">Perusahaan</span></a>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/produk.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-boxes-stacked w-5 shrink-0"></i><span class="truncate">Produk &amp; Inventaris</span></a>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/akun_pembayaran.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-wallet w-5 shrink-0"></i><span class="truncate">Akun Pembayaran</span></a>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/diskon.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-tags w-5 shrink-0"></i><span class="truncate">Diskon Cabang</span></a>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/desain_struk.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-receipt w-5 shrink-0"></i><span class="truncate">Desain Struk</span></a>
+                                    </div>
+            </nav>
+        </div>
+
+        <!-- BAGIAN BAWAH (FIXED): Paket, Bantuan, Feedback Website, Profil, & Logout -->
+        <div class="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+            <!-- Kartu paket (dinamis: nama paket owner, pemakaian batas transaksi, tombol upgrade) -->
+                        <div class="bg-indigo-50/70 dark:bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50 text-center">
+                <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 mb-0.5 flex items-center justify-center gap-1 truncate">
+                    <i class="fa-solid fa-crown text-yellow-500 shrink-0"></i> <span class="truncate">Paket Enterprise</span>
+                </div>
+                                                <a href="../../../pages/halaman-owner/paket.html" class="block w-full py-1 mt-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 hover:bg-indigo-200 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold transition truncate">Lihat Paket</a>
+                            </div>
+            
+            <!-- Menu umum (sejajar dengan folder halaman-multicabang dan halaman-toko), tetap sama di kedua mode -->
+            <div class="space-y-1">
+                                <a href="../../../pages/halaman-owner/bantuan.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-circle-question w-4 shrink-0"></i><span class="truncate">Bantuan</span></a>                                                <a href="../../../pages/halaman-owner/feedback.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-comment-dots w-4 shrink-0"></i><span class="truncate">Feedback</span></a>                                                <a href="../../../pages/halaman-owner/profil.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"><i class="fa-solid fa-user w-4 shrink-0"></i><span class="truncate">Profil</span></a>                                <a href="../../../pages/halaman-autentifikasi/login.html" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition">
+                    <i class="fa-solid fa-power-off w-4 shrink-0"></i>
+                    <span class="truncate">Logout</span>
+                </a>
+            </div>
+        </div>
+
+    </aside>
+
+    <div class="min-h-full flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950">
+        <div class="hidden md:block w-64 shrink-0"></div>
+
+        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+            <!-- HEADER UTAMA -->
+            <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+
+                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+
+                        <!-- Tombol Sidebar Mobile -->
+                        <button
+                            onclick="toggleSidebar()"
+                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0"
+                            aria-label="Buka menu"
+                        >
+                            <i class="fa-solid fa-bars text-base"></i>
+                        </button>
+
+                        <!-- Judul halaman di HP (di sm ke atas dipakai blok breadcrumb di bawah). Tanpa ini pengguna HP tidak tahu sedang di halaman mana. -->
+                        <h1 class="sm:hidden min-w-0 truncate text-sm font-bold text-slate-900 dark:text-white">Daftar Cabang</h1>
+
+                        <!-- JUDUL HALAMAN -->
+                        <div class="hidden sm:flex flex-col min-w-0">
+
+                            <!-- Breadcrumb -->
+                            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-none mb-1">
+                                <span class="truncate">
+                                    Multi Cabang                                </span>
+
+                                                                    <i class="fa-solid fa-chevron-right text-[8px] text-slate-300 dark:text-slate-700"></i>
+
+                                    <span class="text-indigo-500 dark:text-indigo-400 truncate">
+                                        Daftar Cabang                                    </span>
+                                                            </div>
+
+                            <!-- Nama Halaman -->
+                            <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate leading-tight">
+                                Daftar Cabang                            </h1>
+
+                        </div>
+
+                    </div>
+
+                    <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+                        
+                        
+                        <button onclick="toggleDarkMode()" class="min-w-[40px] min-h-[40px] flex items-center justify-center p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 transition shrink-0">
+                            <i id="dark-mode-icon" class="fa-solid fa-sun text-sm sm:text-base text-amber-500"></i>
+                        </button>
+
+                        <!-- User Info Dinamis -->
+                        <div class="flex items-center space-x-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:pl-4">
+                            <div class="hidden sm:block text-right">
+                                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate max-w-[120px]">Budi Santoso</div>
+                                <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate">Owner Utama</div>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                </div>
+            </header>
+
+            
+
+            <script>
+                // Sama dengan dashboard.js (dimuat belakangan dan yang akhirnya dipakai; pendengar Esc / layar melebar ada di sana).
+                function toggleSidebar(paksaTutup) {
+                    const sidebar = document.getElementById('mobile-sidebar');
+                    const overlay = document.getElementById('sidebar-overlay');
+                    if (!sidebar || !overlay) return;
+                    const buka = paksaTutup === true ? false : sidebar.classList.contains('-translate-x-full');
+                    sidebar.classList.toggle('-translate-x-full', !buka);
+                    overlay.classList.toggle('hidden', !buka);
+                    document.body.classList.toggle('overflow-hidden', buka);
+                }
+
+                function toggleSidebarDropdown(menuId, arrowId) {
+                    const menu = document.getElementById(menuId);
+                    const arrow = document.getElementById(arrowId);
+                    if (menu) menu.classList.toggle('hidden');
+                    if (arrow) arrow.classList.toggle('rotate-180');
+                }
+
+                function toggleDarkMode() {
+                    const isDark = document.documentElement.classList.toggle('dark');
+                    localStorage.setItem('rinfis_theme', isDark ? 'dark' : 'light');
+                }
+            </script>
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 min-w-0"><div id="tabCabang" role="tablist" class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-200 dark:bg-slate-800">
+<button type="button" role="tab" data-t="cabang" class="py-2.5 rounded-xl text-sm font-bold">Cabang (2)</button>
+<button type="button" role="tab" data-t="staf" class="py-2.5 rounded-xl text-sm font-bold">Staf (3)</button></div><div id="panel-cabang" class="space-y-6">
+
+        
+        
+        
+        <!-- Sapaan -->
+        <div class="bg-gradient-to-r from-indigo-900 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="min-w-0">
+                <span class="inline-block bg-indigo-700/60 text-indigo-200 text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full mb-3 border border-indigo-500/30">
+                    <i class="fa-solid fa-layer-group mr-1.5 text-xs"></i> Paket Enterprise                </span>
+                <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight mb-1.5">Halo, Budi. Pilih toko yang mau dikelola.</h2>
+                <p class="text-indigo-100 text-xs sm:text-base leading-relaxed">Pilih "Kelola Toko Ini" untuk masuk ke dashboard satu toko. Perbandingan antar cabang, staf, dan feedback semua cabang ada di tab di atas.</p>
+            </div>
+            <div class="shrink-0 w-full md:w-56">
+                <div class="flex items-center justify-between text-xs font-semibold text-indigo-200 mb-1.5">
+                    <span>Kuota toko</span>
+                    <span>2 / 10</span>
+                </div>
+                <div class="h-2 rounded-full bg-white/15 overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width: 20%"></div></div>
+            </div>
+        </div>
+
+        <!-- Kontrol -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Daftar Outlet Aktif &amp; Nonaktif</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Total terdaftar: <span class="font-bold text-indigo-600 dark:text-indigo-400">2</span> dari maksimal 10 toko (paket Enterprise). Cabang yang dinonaktifkan tetap dihitung ke kuota.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <button type="button" onclick="bukaModalLaporan('xlsx')" class="w-full sm:w-auto text-center px-4 py-3 sm:py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-excel text-emerald-500"></i> Unduh Laporan Semua Cabang
+            </button>
+                        <button type="button" onclick="bukaModal('modal-tambah')" class="w-full sm:w-auto text-center px-4 py-3 sm:py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-200 dark:shadow-none transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-plus"></i> Tambah Cabang Baru
+            </button>
+                        </div>
+        </div>
+
+        <!-- Cari + filter -->
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="relative flex-1">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-magnifying-glass text-sm"></i></span>
+                <input type="text" id="input-search" oninput="terapkanFilter()" placeholder="Cari nama cabang atau alamat..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+                                <button type="button" data-filter="semua" onclick="setFilter('semua')" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition bg-indigo-600 text-white">Semua</button>
+                                <button type="button" data-filter="pusat" onclick="setFilter('pusat')" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700">Pusat</button>
+                                <button type="button" data-filter="cabang" onclick="setFilter('cabang')" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700">Cabang</button>
+                                <button type="button" data-filter="aktif" onclick="setFilter('aktif')" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700">Aktif</button>
+                                <button type="button" data-filter="arsip" onclick="setFilter('arsip')" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700">Nonaktif</button>
+                            </div>
+        </div>
+
+        <!-- Kartu cabang -->
+        <div id="grid-toko" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                        <div class="kartu-toko bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover p-5 flex flex-col justify-between gap-4"
+                 data-tipe="pusat" data-status="aktif"
+                 data-cari="warung contoh pusat jl. merdeka no. 10">
+                <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center space-x-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-building-columns"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base leading-snug truncate">Warung Contoh Pusat</h4>
+                                <span class="inline-block px-2 py-0.5 mt-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900">Toko Pusat</span>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Aktif</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 px-2 py-2.5">
+                            <div class="text-[10px] text-slate-400 font-medium">Omzet hari ini</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">Rp 88.000</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 px-2 py-2.5">
+                            <div class="text-[10px] text-slate-400 font-medium">Transaksi</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">2</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 px-2 py-2.5">
+                            <div class="text-[10px] text-slate-400 font-medium">Staf</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">0</div>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] sm:text-xs space-y-1.5 text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-location-dot w-3.5 mt-0.5 text-slate-400"></i><span class="min-w-0 break-words">Jl. Merdeka No. 10</span></div>
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-clock w-3.5 text-slate-400"></i><span>08:00 - 22:00</span></div>
+                                                <div class="flex items-center gap-2"><i class="fa-solid fa-phone w-3.5 text-slate-400"></i><span>081234567891</span></div>
+                                            </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a href="../../../pages/halaman-owner/halaman-toko/dashboard.html" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-200 dark:shadow-none transition flex items-center justify-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Kelola Toko Ini
+                    </a>
+                    <button type="button" onclick="bukaEdit(this)" data-toko="{&quot;id&quot;:1,&quot;nama&quot;:&quot;Warung Contoh Pusat&quot;,&quot;telepon&quot;:&quot;081234567891&quot;,&quot;alamat&quot;:&quot;Jl. Merdeka No. 10&quot;,&quot;buka&quot;:&quot;08:00&quot;,&quot;tutup&quot;:&quot;22:00&quot;,&quot;status&quot;:&quot;aktif&quot;}" class="py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition" title="Ubah data toko"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <form method="post" action="../../../process/toko/toko_process.html" onsubmit="return confirm('Nonaktifkan cabang ini? Data transaksi tetap tersimpan.');">
+                        <input type="hidden" name="action_toko" value="edit_toko">
+                        <input type="hidden" name="kembali" value="../../../pages/halaman-owner/halaman-multicabang/multicabang.html">
+                        <input type="hidden" name="toko_id" value="1">
+                        <input type="hidden" name="nama_toko" value="Warung Contoh Pusat">
+                        <input type="hidden" name="telepon" value="081234567891">
+                        <input type="hidden" name="alamat" value="Jl. Merdeka No. 10">
+                        <input type="hidden" name="jam_buka" value="08:00">
+                        <input type="hidden" name="jam_tutup" value="22:00">
+                        <input type="hidden" name="status_operasional" value="tidak_aktif">
+                        <button type="submit" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold transition bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50" title="Nonaktifkan cabang"><i class="fa-solid fa-box-archive"></i></button>
+                    </form>
+                </div>
+                <div class="grid grid-cols-1 gap-2 -mt-2">
+                    <button type="button" onclick="bukaModalLaporan('xlsx', {mode: 'toko', tokoId: 1, tokoNama: &quot;Warung Contoh Pusat&quot;})" class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> Laporan
+                    </button>
+                </div>
+            </div>
+                        <div class="kartu-toko bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm premium-hover p-5 flex flex-col justify-between gap-4"
+                 data-tipe="cabang" data-status="aktif"
+                 data-cari="cabang dago jl. ir. h. juanda 100">
+                <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center space-x-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-shop"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base leading-snug truncate">Cabang Dago</h4>
+                                <span class="inline-block px-2 py-0.5 mt-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Cabang</span>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Aktif</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 px-2 py-2.5">
+                            <div class="text-[10px] text-slate-400 font-medium">Omzet hari ini</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">Rp 0</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 px-2 py-2.5">
+                            <div class="text-[10px] text-slate-400 font-medium">Transaksi</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">0</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 px-2 py-2.5">
+                            <div class="text-[10px] text-slate-400 font-medium">Staf</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">0</div>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] sm:text-xs space-y-1.5 text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-location-dot w-3.5 mt-0.5 text-slate-400"></i><span class="min-w-0 break-words">Jl. Ir. H. Juanda 100</span></div>
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-clock w-3.5 text-slate-400"></i><span>08:00 - 22:00</span></div>
+                                                <div class="flex items-center gap-2"><i class="fa-solid fa-phone w-3.5 text-slate-400"></i><span>081234567892</span></div>
+                                            </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a href="../../../pages/halaman-owner/halaman-toko/dashboard.html" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-200 dark:shadow-none transition flex items-center justify-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Kelola Toko Ini
+                    </a>
+                    <button type="button" onclick="bukaEdit(this)" data-toko="{&quot;id&quot;:2,&quot;nama&quot;:&quot;Cabang Dago&quot;,&quot;telepon&quot;:&quot;081234567892&quot;,&quot;alamat&quot;:&quot;Jl. Ir. H. Juanda 100&quot;,&quot;buka&quot;:&quot;08:00&quot;,&quot;tutup&quot;:&quot;22:00&quot;,&quot;status&quot;:&quot;aktif&quot;}" class="py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition" title="Ubah data toko"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <form method="post" action="../../../process/toko/toko_process.html" onsubmit="return confirm('Nonaktifkan cabang ini? Data transaksi tetap tersimpan.');">
+                        <input type="hidden" name="action_toko" value="edit_toko">
+                        <input type="hidden" name="kembali" value="../../../pages/halaman-owner/halaman-multicabang/multicabang.html">
+                        <input type="hidden" name="toko_id" value="2">
+                        <input type="hidden" name="nama_toko" value="Cabang Dago">
+                        <input type="hidden" name="telepon" value="081234567892">
+                        <input type="hidden" name="alamat" value="Jl. Ir. H. Juanda 100">
+                        <input type="hidden" name="jam_buka" value="08:00">
+                        <input type="hidden" name="jam_tutup" value="22:00">
+                        <input type="hidden" name="status_operasional" value="tidak_aktif">
+                        <button type="submit" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold transition bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50" title="Nonaktifkan cabang"><i class="fa-solid fa-box-archive"></i></button>
+                    </form>
+                </div>
+                <div class="grid grid-cols-1 gap-2 -mt-2">
+                    <button type="button" onclick="bukaModalLaporan('xlsx', {mode: 'toko', tokoId: 2, tokoNama: &quot;Cabang Dago&quot;})" class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> Laporan
+                    </button>
+                </div>
+            </div>
+                    </div>
+        <p id="kosong-filter" class="hidden text-center text-sm text-slate-400 py-6">Tidak ada cabang yang cocok dengan pencarian / filter.</p>
+    </div><div id="panel-staf" class="space-y-6" hidden>
+
+        
+    
+    <!-- Judul + tombol tambah -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Staf Semua Cabang</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Semua penjaga pusat, owner cabang, dan karyawan di seluruh cabang Anda. Buat akun baru lalu tugaskan ke satu cabang (penjaga pusat melayani semua cabang); mereka login memakai email.</p>
+        </div>
+        <button type="button" onclick="bukaTambahStaf()"  class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-indigo-200 dark:shadow-none transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> Tambah Staf
+        </button>
+    </div>
+
+    <!-- Ringkasan -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-users"></i></div>
+            <div><span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Total Staf</span><span class="text-lg font-bold text-slate-900 dark:text-white">0 Orang</span></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-user-check"></i></div>
+            <div><span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Akun Aktif</span><span class="text-lg font-bold text-slate-900 dark:text-white">0 Orang</span></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-user-tie"></i></div>
+            <div><span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Owner Cabang</span><span class="text-lg font-bold text-slate-900 dark:text-white">0 Orang</span></div>
+        </div>
+    </div>
+
+    <!-- Cari + filter -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="relative md:col-span-1">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i class="fa-solid fa-magnifying-glass text-sm"></i></span>
+            <input type="text" id="cari-staf" oninput="filterStaf()" placeholder="Cari nama atau email..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 pl-10">
+        </div>
+                <select id="filter-cabang" onchange="filterStaf()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Semua cabang</option>
+                        <option value="1">Warung Contoh Pusat</option>
+                        <option value="2">Cabang Dago</option>
+                    </select>
+                <select id="filter-peran" onchange="filterStaf()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Semua peran</option>
+            <option value="penjaga_pusat">Penjaga Pusat</option><option value="owner_cabang">Owner Cabang</option><option value="karyawan">Karyawan</option>        </select>
+        <select id="filter-status" onchange="filterStaf()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Semua status</option>
+            <option value="aktif">Aktif</option>
+            <option value="nonaktif">Nonaktif</option>
+        </select>
+    </div>
+
+    <!-- Tabel staf -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto no-scrollbar">
+            <table class="w-full text-left border-collapse min-w-[720px]">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                        <th class="py-3.5 px-5">Staf</th>
+                        <th class="py-3.5 px-5">Email (login)</th>
+                        <th class="py-3.5 px-5">Peran</th>
+                        <th class="py-3.5 px-5">Cabang</th>                        <th class="py-3.5 px-5">Status</th>
+                        <th class="py-3.5 px-5 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-staf" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
+                                    </tbody>
+            </table>
+        </div>
+        <p id="staf-kosong" class=" text-center text-sm text-slate-400 py-10">Belum ada staf. Klik "Tambah Staf" untuk membuat akun pertama.</p>
+    </div>
+
+    <!-- Keterangan hak akses -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-600 dark:text-slate-300">
+        <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/20 border border-sky-100 dark:border-sky-900/50"><b class="text-sky-700 dark:text-sky-300">Karyawan</b>: langsung masuk ke Kasir. Bawaannya hanya Kasir, Bahan Baku, Resep Produk, Daftar Pesanan, Mutasi Kas, dan Tagihan di toko penugasannya. Halaman bisa diganti lewat <b>Akses Halaman &gt; Atur sendiri</b>.</div>
+        <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/50"><b class="text-amber-700 dark:text-amber-300">Owner Cabang</b>: langsung masuk ke dashboard toko penugasannya, tanpa tombol pindah toko, tanpa Multi Cabang, dan tanpa halaman Staf. Bisa dibatasi lewat <b>Atur sendiri</b>.</div>
+    </div>
+</div></main>
+<div id="modal-tambah-staf" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Tambah Staf Baru</h3>
+            <button type="button" onclick="tutupModalStaf('modal-tambah-staf')" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="space-y-3 text-xs">
+            <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="t-nama">Nama Lengkap</label>
+                <input type="text" id="t-nama" maxlength="255" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Contoh: Budi Santoso"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="t-email">Email (untuk login)</label>
+                    <input type="email" id="t-email" maxlength="255" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="budi@contoh.com" autocomplete="off"></div>
+                <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="t-telepon">No. Telepon (opsional)</label>
+                    <input type="text" id="t-telepon" maxlength="20" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="08123456789"></div>
+            </div>
+            <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="t-sandi">Kata Sandi (minimal 8 karakter)</label>
+                <input type="password" id="t-sandi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" autocomplete="new-password"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="t-role">Peran</label>
+                    <select id="t-role" onchange="aturPeranForm('t')" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="penjaga_pusat">Penjaga Pusat</option><option value="owner_cabang">Owner Cabang</option><option value="karyawan" selected>Karyawan</option></select></div>
+                                <div id="t-toko-wrap" class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="t-toko">Ditugaskan di cabang</label>
+                    <select id="t-toko" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="1">Warung Contoh Pusat</option><option value="2">Cabang Dago</option>                    </select></div>
+                            </div>
+                        <div class="space-y-2 pt-1">
+                <span class="block font-bold text-slate-700 dark:text-slate-300">Akses Halaman</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="flex items-start gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="t-akses-mode" value="bawaan" checked onchange="aturModeAkses('t')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                        <span><span class="block font-bold text-slate-800 dark:text-slate-200">Bawaan peran</span>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Karyawan: Kasir, Bahan Baku, Resep Produk, Daftar Pesanan, Mutasi Kas, Tagihan. Owner Cabang: semua halaman toko. Penjaga Pusat: Staf, Feedback, Pengaturan Toko, Bahan Baku, Resep, Riwayat Stok, Riwayat Transaksi, Mutasi Kas, Tagihan, dan semua halaman Multi Cabang.</span></span>
+                    </label>
+                    <label class="flex items-start gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="t-akses-mode" value="kustom" onchange="aturModeAkses('t')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                        <span><span class="block font-bold text-slate-800 dark:text-slate-200">Atur sendiri</span>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Centang halaman yang boleh dibuka staf ini (seperti paket custom).</span></span>
+                    </label>
+                </div>
+
+                <div id="t-akses-daftar" class="hidden space-y-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                                                            <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Multi Cabang</span>
+                            <button type="button" onclick="pilihKategoriAkses('t', 'Multi Cabang')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Multi Cabang" data-multi="1" value="multicabang/dashboard.php">
+                                Dashboard Multi Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Multi Cabang" data-multi="1" value="multicabang.php">
+                                Multi Cabang (Daftar &amp; Kelola Cabang)                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Multi Cabang" data-multi="1" value="multicabang/staf.php">
+                                Staf Semua Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Multi Cabang" data-multi="1" value="multicabang/feedback.php">
+                                Feedback Semua Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Multi Cabang" data-multi="1" value="multicabang/perusahaan.php">
+                                Perusahaan                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Multi Cabang" data-multi="1" value="multicabang/produk.php">
+                                Produk &amp; Inventaris Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Multi Cabang" data-multi="1" value="multicabang/akun_pembayaran.php">
+                                Akun Pembayaran Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Multi Cabang" data-multi="1" value="multicabang/diskon.php">
+                                Diskon Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Multi Cabang" data-multi="1" value="multicabang/desain_struk.php">
+                                Desain Struk Cabang                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Dashboard</span>
+                            <button type="button" onclick="pilihKategoriAkses('t', 'Dashboard')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Dashboard" data-multi="0" value="dashboard.php">
+                                Dashboard                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Operasional</span>
+                            <button type="button" onclick="pilihKategoriAkses('t', 'Operasional')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Operasional" data-multi="0" value="staf.php">
+                                Manajemen Staf                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Operasional" data-multi="0" value="feedback.php">
+                                Feedback Pelanggan                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Operasional" data-multi="0" value="toko.php">
+                                Pengaturan Toko                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Produk &amp; Inventaris</span>
+                            <button type="button" onclick="pilihKategoriAkses('t', 'Produk &amp; Inventaris')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Produk &amp; Inventaris" data-multi="0" value="produk.php">
+                                Produk                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Produk &amp; Inventaris" data-multi="0" value="kategori_produk.php">
+                                Kategori Produk                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Produk &amp; Inventaris" data-multi="0" value="bahan_baku.php">
+                                Bahan Baku                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Produk &amp; Inventaris" data-multi="0" value="transaksi_bahan_baku.php">
+                                Transaksi Bahan Baku                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Produk &amp; Inventaris" data-multi="0" value="resep_produk.php">
+                                Resep Produk                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Produk &amp; Inventaris" data-multi="0" value="riwayat_stok.php">
+                                Riwayat Stok                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Produk &amp; Inventaris" data-multi="0" value="konversi_bahan.php">
+                                Konversi Satuan                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Transaksi</span>
+                            <button type="button" onclick="pilihKategoriAkses('t', 'Transaksi')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Transaksi" data-multi="0" value="kasir.php">
+                                Kasir (POS)                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Transaksi" data-multi="0" value="riwayat_transaksi.php">
+                                Riwayat Transaksi                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Transaksi" data-multi="0" value="qr_order.php">
+                                QR Order                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Transaksi" data-multi="0" value="daftar_pesanan.php">
+                                Daftar Pesanan                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Transaksi" data-multi="0" value="pelanggan_member.php">
+                                Pelanggan Member                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Transaksi" data-multi="0" value="antrian_pesanan.php">
+                                Antrian Pesanan                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Transaksi" data-multi="0" value="diskon.php">
+                                Diskon &amp; Promo                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Transaksi" data-multi="0" value="desain_struk.php">
+                                Desain Struk                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Keuangan</span>
+                            <button type="button" onclick="pilihKategoriAkses('t', 'Keuangan')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Keuangan" data-multi="0" value="akun_pembayaran.php">
+                                Akun Pembayaran                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Keuangan" data-multi="0" value="mutasi_kas.php">
+                                Mutasi Kas                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="t" data-kategori="Keuangan" data-multi="0" value="tagihan.php">
+                                Tagihan (Hutang, Piutang, Biaya)                            </label>
+                                                    </div>
+                    </div>
+                                        <p class="text-[10px] text-slate-400">Halaman Multi Cabang hanya untuk penjaga pusat, dan halaman Staf tidak untuk karyawan. Halaman yang tidak termasuk paket atau hak akses Anda tidak muncul di sini.</p>
+                </div>
+            </div>
+                <p id="t-pesan" class="text-xs text-red-600 dark:text-red-400 min-h-[1rem]"></p>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="tutupModalStaf('modal-tambah-staf')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Batal</button>
+                <button type="button" id="t-simpan" onclick="simpanStaf('tambah')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md transition"><i class="fa-solid fa-save mr-1"></i> Simpan Staf</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ubah Staf -->
+<div id="modal-edit-staf" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Ubah Data Staf</h3>
+            <button type="button" onclick="tutupModalStaf('modal-edit-staf')" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="space-y-3 text-xs">
+            <input type="hidden" id="e-id">
+            <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="e-nama">Nama Lengkap</label>
+                <input type="text" id="e-nama" maxlength="255" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="e-email">Email (tidak dapat diubah)</label>
+                    <input type="email" id="e-email" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 opacity-70 cursor-not-allowed"></div>
+                <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="e-telepon">No. Telepon</label>
+                    <input type="text" id="e-telepon" maxlength="20" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="e-role">Peran</label>
+                    <select id="e-role" onchange="aturPeranForm('e')" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="penjaga_pusat">Penjaga Pusat</option><option value="owner_cabang">Owner Cabang</option><option value="karyawan" selected>Karyawan</option></select></div>
+                                <div id="e-toko-wrap" class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="e-toko">Cabang</label>
+                    <select id="e-toko" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="1">Warung Contoh Pusat</option><option value="2">Cabang Dago</option>                    </select></div>
+                                <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="e-status">Status Akun</label>
+                    <select id="e-status" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></div>
+            </div>
+            <div class="space-y-1"><label class="font-bold text-slate-700 dark:text-slate-300" for="e-sandi">Kata sandi baru (kosongkan bila tidak diganti)</label>
+                <input type="password" id="e-sandi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" autocomplete="new-password" placeholder="Minimal 8 karakter"></div>
+                        <div class="space-y-2 pt-1">
+                <span class="block font-bold text-slate-700 dark:text-slate-300">Akses Halaman</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="flex items-start gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="e-akses-mode" value="bawaan" checked onchange="aturModeAkses('e')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                        <span><span class="block font-bold text-slate-800 dark:text-slate-200">Bawaan peran</span>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Karyawan: Kasir, Bahan Baku, Resep Produk, Daftar Pesanan, Mutasi Kas, Tagihan. Owner Cabang: semua halaman toko. Penjaga Pusat: Staf, Feedback, Pengaturan Toko, Bahan Baku, Resep, Riwayat Stok, Riwayat Transaksi, Mutasi Kas, Tagihan, dan semua halaman Multi Cabang.</span></span>
+                    </label>
+                    <label class="flex items-start gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="radio" name="e-akses-mode" value="kustom" onchange="aturModeAkses('e')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                        <span><span class="block font-bold text-slate-800 dark:text-slate-200">Atur sendiri</span>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Centang halaman yang boleh dibuka staf ini (seperti paket custom).</span></span>
+                    </label>
+                </div>
+
+                <div id="e-akses-daftar" class="hidden space-y-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                                                            <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Multi Cabang</span>
+                            <button type="button" onclick="pilihKategoriAkses('e', 'Multi Cabang')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Multi Cabang" data-multi="1" value="multicabang/dashboard.php">
+                                Dashboard Multi Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Multi Cabang" data-multi="1" value="multicabang.php">
+                                Multi Cabang (Daftar &amp; Kelola Cabang)                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Multi Cabang" data-multi="1" value="multicabang/staf.php">
+                                Staf Semua Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Multi Cabang" data-multi="1" value="multicabang/feedback.php">
+                                Feedback Semua Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Multi Cabang" data-multi="1" value="multicabang/perusahaan.php">
+                                Perusahaan                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Multi Cabang" data-multi="1" value="multicabang/produk.php">
+                                Produk &amp; Inventaris Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Multi Cabang" data-multi="1" value="multicabang/akun_pembayaran.php">
+                                Akun Pembayaran Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Multi Cabang" data-multi="1" value="multicabang/diskon.php">
+                                Diskon Cabang                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Multi Cabang" data-multi="1" value="multicabang/desain_struk.php">
+                                Desain Struk Cabang                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Dashboard</span>
+                            <button type="button" onclick="pilihKategoriAkses('e', 'Dashboard')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Dashboard" data-multi="0" value="dashboard.php">
+                                Dashboard                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Operasional</span>
+                            <button type="button" onclick="pilihKategoriAkses('e', 'Operasional')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Operasional" data-multi="0" value="staf.php">
+                                Manajemen Staf                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Operasional" data-multi="0" value="feedback.php">
+                                Feedback Pelanggan                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Operasional" data-multi="0" value="toko.php">
+                                Pengaturan Toko                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Produk &amp; Inventaris</span>
+                            <button type="button" onclick="pilihKategoriAkses('e', 'Produk &amp; Inventaris')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Produk &amp; Inventaris" data-multi="0" value="produk.php">
+                                Produk                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Produk &amp; Inventaris" data-multi="0" value="kategori_produk.php">
+                                Kategori Produk                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Produk &amp; Inventaris" data-multi="0" value="bahan_baku.php">
+                                Bahan Baku                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Produk &amp; Inventaris" data-multi="0" value="transaksi_bahan_baku.php">
+                                Transaksi Bahan Baku                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Produk &amp; Inventaris" data-multi="0" value="resep_produk.php">
+                                Resep Produk                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Produk &amp; Inventaris" data-multi="0" value="riwayat_stok.php">
+                                Riwayat Stok                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Produk &amp; Inventaris" data-multi="0" value="konversi_bahan.php">
+                                Konversi Satuan                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Transaksi</span>
+                            <button type="button" onclick="pilihKategoriAkses('e', 'Transaksi')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Transaksi" data-multi="0" value="kasir.php">
+                                Kasir (POS)                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Transaksi" data-multi="0" value="riwayat_transaksi.php">
+                                Riwayat Transaksi                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Transaksi" data-multi="0" value="qr_order.php">
+                                QR Order                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Transaksi" data-multi="0" value="daftar_pesanan.php">
+                                Daftar Pesanan                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Transaksi" data-multi="0" value="pelanggan_member.php">
+                                Pelanggan Member                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Transaksi" data-multi="0" value="antrian_pesanan.php">
+                                Antrian Pesanan                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Transaksi" data-multi="0" value="diskon.php">
+                                Diskon &amp; Promo                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Transaksi" data-multi="0" value="desain_struk.php">
+                                Desain Struk                            </label>
+                                                    </div>
+                    </div>
+                                        <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Keuangan</span>
+                            <button type="button" onclick="pilihKategoriAkses('e', 'Keuangan')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Pilih / kosongkan</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Keuangan" data-multi="0" value="akun_pembayaran.php">
+                                Akun Pembayaran                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Keuangan" data-multi="0" value="mutasi_kas.php">
+                                Mutasi Kas                            </label>
+                                                        <label class="flex items-center gap-2 text-[12px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" class="akses-cek rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-awal="e" data-kategori="Keuangan" data-multi="0" value="tagihan.php">
+                                Tagihan (Hutang, Piutang, Biaya)                            </label>
+                                                    </div>
+                    </div>
+                                        <p class="text-[10px] text-slate-400">Halaman Multi Cabang hanya untuk penjaga pusat, dan halaman Staf tidak untuk karyawan. Halaman yang tidak termasuk paket atau hak akses Anda tidak muncul di sini.</p>
+                </div>
+            </div>
+                <p class="text-[11px] text-slate-400">Akun nonaktif tidak bisa login, tetapi riwayat transaksinya tetap tersimpan.</p>
+            <p id="e-pesan" class="text-xs text-red-600 dark:text-red-400 min-h-[1rem]"></p>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="tutupModalStaf('modal-edit-staf')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Batal</button>
+                <button type="button" id="e-simpan" onclick="simpanStaf('ubah')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition"><i class="fa-solid fa-check mr-1"></i> Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STAF_ENDPOINT = "\/process\/staf\/staf_process.php";
+    const STAF_CSRF = "29e85b096f00abe2db2e4dab9b59a250b680c5d01d8b277fab79c33b16148953";
+    // Halaman yang dicentang awal saat memilih "Atur sendiri" (sebagai titik mulai; owner bebas mengubahnya).
+    const STAF_AWAL_AKSES = {
+        karyawan: ["kasir.php","bahan_baku.php","resep_produk.php","daftar_pesanan.php","mutasi_kas.php","tagihan.php"],
+        penjaga_pusat: ["staf.php","feedback.php","toko.php","bahan_baku.php","resep_produk.php","riwayat_stok.php","riwayat_transaksi.php","mutasi_kas.php","tagihan.php","multicabang\/dashboard.php","multicabang.php","multicabang\/staf.php","multicabang\/feedback.php","multicabang\/perusahaan.php","multicabang\/produk.php","multicabang\/akun_pembayaran.php","multicabang\/diskon.php","multicabang\/desain_struk.php"],
+        owner_cabang: ["multicabang\/dashboard.php","multicabang.php","multicabang\/staf.php","multicabang\/feedback.php","multicabang\/perusahaan.php","multicabang\/produk.php","multicabang\/akun_pembayaran.php","multicabang\/diskon.php","multicabang\/desain_struk.php","dashboard.php","staf.php","feedback.php","toko.php","produk.php","kategori_produk.php","bahan_baku.php","transaksi_bahan_baku.php","resep_produk.php","riwayat_stok.php","konversi_bahan.php","kasir.php","riwayat_transaksi.php","qr_order.php","daftar_pesanan.php","pelanggan_member.php","antrian_pesanan.php","diskon.php","desain_struk.php","akun_pembayaran.php","mutasi_kas.php","tagihan.php"]    };
+    const STAF_PERAN_AWAL = "karyawan";
+    // Halaman yang tidak pernah boleh diberikan ke karyawan (karyawan tidak mengelola staf).
+    const STAF_TIDAK_UNTUK_KARYAWAN = ["staf.php"];
+
+    // Menyesuaikan formulir dengan peran terpilih: penjaga pusat tanpa pilihan cabang (melayani semua cabang), dan halaman Staf
+    // tidak bisa dicentang untuk karyawan.
+    function aturPeranForm(awal) {
+        const peran = document.getElementById(awal + '-role').value;
+        const wrap = document.getElementById(awal + '-toko-wrap');
+        if (wrap) wrap.classList.toggle('hidden', peran === 'penjaga_pusat');
+
+        document.querySelectorAll('.akses-cek[data-awal="' + awal + '"]').forEach(c => {
+            // Staf tidak untuk karyawan; halaman Multi Cabang hanya untuk penjaga pusat.
+            const kunci = (STAF_TIDAK_UNTUK_KARYAWAN.indexOf(c.value) !== -1 && peran === 'karyawan')
+                || (c.dataset.multi === '1' && peran !== 'penjaga_pusat');
+            if (kunci) c.checked = false;
+            c.disabled = kunci;
+            if (c.parentElement) c.parentElement.classList.toggle('opacity-40', kunci);
+        });
+    }
+
+    function modeAkses(awal) {
+        const r = document.querySelector('input[name="' + awal + '-akses-mode"]:checked');
+        return r ? r.value : 'bawaan';
+    }
+
+    function aturModeAkses(awal) {
+        const kustom = modeAkses(awal) === 'kustom';
+        document.getElementById(awal + '-akses-daftar').classList.toggle('hidden', !kustom);
+
+        // Pertama kali memilih "Atur sendiri" tanpa centang apa pun: mulai dari halaman bawaan perannya.
+        if (kustom && !document.querySelector('.akses-cek[data-awal="' + awal + '"]:checked')) {
+            const peran = document.getElementById(awal + '-role').value;
+            isiAkses(awal, STAF_AWAL_AKSES[peran] || []);
+            aturPeranForm(awal);
+        }
+    }
+
+    function isiAkses(awal, daftar) {
+        document.querySelectorAll('.akses-cek[data-awal="' + awal + '"]').forEach(c => { c.checked = daftar.indexOf(c.value) !== -1; });
+    }
+
+    function aturAksesForm(awal, mode, daftar) {
+        document.querySelectorAll('input[name="' + awal + '-akses-mode"]').forEach(r => { r.checked = (r.value === mode); });
+        isiAkses(awal, mode === 'kustom' ? daftar : []);
+        document.getElementById(awal + '-akses-daftar').classList.toggle('hidden', mode !== 'kustom');
+    }
+
+    function pilihKategoriAkses(awal, kategori) {
+        const cek = Array.from(document.querySelectorAll('.akses-cek[data-awal="' + awal + '"]')).filter(c => c.dataset.kategori === kategori);
+        const semua = cek.every(c => c.checked);
+        cek.forEach(c => { c.checked = !semua; });
+    }
+
+    function daftarAkses(awal) {
+        return Array.from(document.querySelectorAll('.akses-cek[data-awal="' + awal + '"]:checked')).map(c => c.value);
+    }
+
+    function bukaModalStaf(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function tutupModalStaf(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function bukaTambahStaf() {
+        ['t-nama', 't-email', 't-telepon', 't-sandi'].forEach(i => { document.getElementById(i).value = ''; });
+        document.getElementById('t-role').value = STAF_PERAN_AWAL;
+        document.getElementById('t-pesan').textContent = '';
+        aturAksesForm('t', 'bawaan', []);
+        aturPeranForm('t');
+        bukaModalStaf('modal-tambah-staf');
+    }
+
+    function bukaEditStaf(tombol) {
+        let d = {};
+        try { d = JSON.parse(tombol.dataset.staf || '{}'); } catch (e) { return; }
+        document.getElementById('e-id').value = d.id;
+        document.getElementById('e-nama').value = d.nama || '';
+        document.getElementById('e-email').value = d.email || '';
+        document.getElementById('e-telepon').value = d.telepon || '';
+        document.getElementById('e-role').value = d.role || STAF_PERAN_AWAL;
+        document.getElementById('e-toko').value = String(d.toko_id || '');
+        document.getElementById('e-status').value = d.status || 'aktif';
+        document.getElementById('e-sandi').value = '';
+        document.getElementById('e-pesan').textContent = '';
+        const akses = Array.isArray(d.akses) ? d.akses : [];
+        aturAksesForm('e', akses.length ? 'kustom' : 'bawaan', akses);
+        aturPeranForm('e');
+        bukaModalStaf('modal-edit-staf');
+    }
+
+    async function simpanStaf(mode) {
+        const awal = mode === 'tambah' ? 't' : 'e';
+        const pesan = document.getElementById(awal + '-pesan');
+        const tombol = document.getElementById(awal + '-simpan');
+        const nilai = (id) => document.getElementById(awal + '-' + id).value.trim();
+
+        const fd = new FormData();
+        fd.append('csrf', STAF_CSRF);
+        fd.append('aksi', mode);
+        fd.append('nama', nilai('nama'));
+        fd.append('no_telepon', nilai('telepon'));
+        fd.append('role', nilai('role'));
+        fd.append('toko_id', nilai('toko'));
+        fd.append('akses_mode', modeAkses(awal));
+        fd.append('akses_halaman', JSON.stringify(modeAkses(awal) === 'kustom' ? daftarAkses(awal) : []));
+        if (mode === 'tambah') {
+            fd.append('email', nilai('email'));
+            fd.append('password', document.getElementById('t-sandi').value);
+        } else {
+            fd.append('id', document.getElementById('e-id').value);
+            fd.append('status', nilai('status'));
+            fd.append('password', document.getElementById('e-sandi').value);
+        }
+
+        tombol.disabled = true;
+        pesan.textContent = '';
+        try {
+            const res = await fetch(STAF_ENDPOINT, { method: 'POST', body: fd, credentials: 'same-origin' });
+            const data = await res.json();
+            if (data.success) { window.location.reload(); return; }
+            pesan.textContent = data.message || 'Gagal menyimpan.';
+        } catch (e) {
+            pesan.textContent = 'Tidak dapat menghubungi server.';
+        }
+        tombol.disabled = false;
+    }
+
+    function filterStaf() {
+        const kata = document.getElementById('cari-staf').value.trim().toLowerCase();
+        const elCabang = document.getElementById('filter-cabang');
+        const cabang = elCabang ? elCabang.value : '';
+        const peran = document.getElementById('filter-peran').value;
+        const status = document.getElementById('filter-status').value;
+        let tampil = 0;
+        document.querySelectorAll('.baris-staf').forEach(b => {
+            const d = b.dataset;
+            const cocok = (!kata || d.cari.includes(kata)) && (!cabang || d.cabang === cabang)
+                && (!peran || d.peran === peran) && (!status || d.status === status);
+            b.classList.toggle('hidden', !cocok);
+            if (cocok) tampil++;
+        });
+        const kosong = document.getElementById('staf-kosong');
+        if (document.querySelectorAll('.baris-staf').length > 0) {
+            kosong.textContent = 'Tidak ada staf yang cocok dengan filter.';
+            kosong.classList.toggle('hidden', tampil > 0);
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { tutupModalStaf('modal-tambah-staf'); tutupModalStaf('modal-edit-staf'); }
+    });
+</script>
+<script>
+(function(){function pilih(){var t=location.hash==='#staf'?'staf':'cabang';
+['cabang','staf'].forEach(function(k){document.getElementById('panel-'+k).hidden=k!==t;});
+document.querySelectorAll('#tabCabang button').forEach(function(b){var on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.style.background=on?'#4f46e5':'';b.style.color=on?'#fff':'';});}
+document.querySelectorAll('#tabCabang button').forEach(function(b){b.onclick=function(){location.hash=b.dataset.t;};});
+window.addEventListener('hashchange',pilih);pilih();})();
+</script>
+
+    <!-- Modal Tambah Cabang -->
+    <div id="modal-tambah" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Tambah Cabang Baru</h3>
+                <button type="button" onclick="tutupModal('modal-tambah')" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form method="post" action="../../../process/toko/toko_process.html" class="space-y-3 text-xs">
+                <input type="hidden" name="action_toko" value="tambah_toko">
+                <input type="hidden" name="kembali" value="../../../pages/halaman-owner/halaman-multicabang/multicabang.html">
+                <input type="hidden" name="tipe" value="cabang">
+                <div class="space-y-1">
+                    <label class="font-bold text-slate-700 dark:text-slate-300" for="tambah-nama">Nama Cabang</label>
+                    <input type="text" id="tambah-nama" name="nama_toko" required maxlength="255" placeholder="Cth: Rinfis Dago" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="font-bold text-slate-700 dark:text-slate-300" for="tambah-telepon">Nomor Telepon</label>
+                        <input type="text" id="tambah-telepon" name="telepon" placeholder="08123456789" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <label class="font-bold text-slate-700 dark:text-slate-300" for="tambah-buka">Jam Buka</label>
+                            <input type="time" id="tambah-buka" name="jam_buka" value="08:00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="font-bold text-slate-700 dark:text-slate-300" for="tambah-tutup">Jam Tutup</label>
+                            <input type="time" id="tambah-tutup" name="jam_tutup" value="22:00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold text-slate-700 dark:text-slate-300" for="tambah-alamat">Alamat Lengkap</label>
+                    <textarea id="tambah-alamat" name="alamat" rows="2" placeholder="Jl. Ir. H. Juanda No. 120..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <p class="text-[11px] text-slate-400">Setelah cabang dibuat, tambahkan akun owner cabang / kasirnya di halaman Staf (di dalam dashboard toko).</p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="tutupModal('modal-tambah')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md transition"><i class="fa-solid fa-save mr-1"></i> Simpan Cabang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ubah Toko -->
+    <div id="modal-edit" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Ubah Data Toko</h3>
+                <button type="button" onclick="tutupModal('modal-edit')" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form method="post" action="../../../process/toko/toko_process.html" class="space-y-3 text-xs">
+                <input type="hidden" name="action_toko" value="edit_toko">
+                <input type="hidden" name="kembali" value="../../../pages/halaman-owner/halaman-multicabang/multicabang.html">
+                <input type="hidden" name="toko_id" id="edit-id">
+                <div class="space-y-1">
+                    <label class="font-bold text-slate-700 dark:text-slate-300" for="edit-nama">Nama Toko</label>
+                    <input type="text" id="edit-nama" name="nama_toko" required maxlength="255" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="font-bold text-slate-700 dark:text-slate-300" for="edit-telepon">Telepon</label>
+                        <input type="text" id="edit-telepon" name="telepon" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="font-bold text-slate-700 dark:text-slate-300" for="edit-status">Status Operasional</label>
+                        <select id="edit-status" name="status_operasional" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="aktif">Aktif</option>
+                            <option value="tutup_sementara">Tutup Sementara</option>
+                            <option value="maintanence">Maintenance</option>
+                            <option value="tidak_aktif">Tidak Aktif</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="font-bold text-slate-700 dark:text-slate-300" for="edit-buka">Jam Buka</label>
+                        <input type="time" id="edit-buka" name="jam_buka" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="font-bold text-slate-700 dark:text-slate-300" for="edit-tutup">Jam Tutup</label>
+                        <input type="time" id="edit-tutup" name="jam_tutup" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold text-slate-700 dark:text-slate-300" for="edit-alamat">Alamat</label>
+                    <textarea id="edit-alamat" name="alamat" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="tutupModal('modal-edit')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition"><i class="fa-solid fa-check mr-1"></i> Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL UNDUH LAPORAN -->
+    <div id="modal-laporan" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="laporan-judul">
+        <div class="max-h-[92dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5">
+            <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="min-w-0">
+                    <h3 id="laporan-judul" class="text-base font-bold text-slate-900 dark:text-white">Unduh Laporan</h3>
+                    <p id="laporan-sasaran" class="text-xs text-slate-500 dark:text-slate-400 truncate">Semua cabang milik Anda</p>
+                </div>
+                <button type="button" onclick="tutupModalLaporan()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 shrink-0" aria-label="Tutup">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+                        <div>
+                <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Format</div>
+                <div class="grid grid-cols-2 gap-3" id="laporan-format">
+                    <button type="button" data-format="xlsx" class="laporan-format-btn p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-left flex items-center gap-3 transition">
+                        <i class="fa-solid fa-file-excel text-emerald-500 text-xl shrink-0"></i>
+                        <span class="min-w-0"><span class="block text-xs font-bold text-slate-900 dark:text-white">Excel (.xlsx)</span><span class="block text-[10px] text-slate-500">Satu tab per topik</span></span>
+                    </button>
+                    <button type="button" data-format="pdf" class="laporan-format-btn p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-left flex items-center gap-3 transition">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-xl shrink-0"></i>
+                        <span class="min-w-0"><span class="block text-xs font-bold text-slate-900 dark:text-white">PDF</span><span class="block text-[10px] text-slate-500">Satu topik per halaman</span></span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Periode</div>
+                <div class="flex flex-wrap gap-2 mb-3" id="laporan-preset">
+                    <button type="button" data-preset="hari_ini" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">Hari ini</button>
+                    <button type="button" data-preset="7_hari" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">7 hari</button>
+                    <button type="button" data-preset="30_hari" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">30 hari</button>
+                    <button type="button" data-preset="bulan_ini" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">Bulan ini</button>
+                    <button type="button" data-preset="bulan_lalu" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">Bulan lalu</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="block min-w-0">
+                        <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Dari tanggal</span>
+                        <input type="date" id="laporan-dari" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </label>
+                    <label class="block min-w-0">
+                        <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Sampai tanggal</span>
+                        <input type="date" id="laporan-sampai" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Isi laporan</div>
+                <div class="space-y-2" id="laporan-topik">
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <input type="checkbox" value="riwayat_stok" class="laporan-topik w-4 h-4 accent-indigo-600 shrink-0" checked>
+                        <i class="fa-solid fa-boxes-stacked text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">Riwayat Stok</span>
+                            <span class="block text-[10px] text-slate-500 truncate">Stok masuk, keluar, penyesuaian, retur</span>
+                        </span>
+                                            </label>
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <input type="checkbox" value="riwayat_transaksi" class="laporan-topik w-4 h-4 accent-indigo-600 shrink-0" checked>
+                        <i class="fa-solid fa-receipt text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">Riwayat Transaksi</span>
+                            <span class="block text-[10px] text-slate-500 truncate">Invoice, pelanggan, akun bayar, total</span>
+                        </span>
+                                            </label>
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <input type="checkbox" value="mutasi_kas" class="laporan-topik w-4 h-4 accent-indigo-600 shrink-0" checked>
+                        <i class="fa-solid fa-money-bill-transfer text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">Mutasi Kas</span>
+                            <span class="block text-[10px] text-slate-500 truncate">Uang masuk dan keluar tiap akun</span>
+                        </span>
+                                            </label>
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <input type="checkbox" value="tagihan" class="laporan-topik w-4 h-4 accent-indigo-600 shrink-0" checked>
+                        <i class="fa-solid fa-file-invoice-dollar text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">Tagihan</span>
+                            <span class="block text-[10px] text-slate-500 truncate">Hutang, piutang, dan biaya</span>
+                        </span>
+                                            </label>
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <input type="checkbox" value="antrian_pesanan" class="laporan-topik w-4 h-4 accent-indigo-600 shrink-0" checked>
+                        <i class="fa-solid fa-list-ol text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">Antrian Pesanan</span>
+                            <span class="block text-[10px] text-slate-500 truncate">Antrean masuk, status, pesan / alasan</span>
+                        </span>
+                                            </label>
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <input type="checkbox" value="pelanggan_member" class="laporan-topik w-4 h-4 accent-indigo-600 shrink-0" checked>
+                        <i class="fa-solid fa-id-card text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">Pelanggan Member</span>
+                            <span class="block text-[10px] text-slate-500 truncate">Member, poin, jumlah pembelian, belanja</span>
+                        </span>
+                                            </label>
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <input type="checkbox" value="transaksi_bahan_baku" class="laporan-topik w-4 h-4 accent-indigo-600 shrink-0" checked>
+                        <i class="fa-solid fa-truck-ramp-box text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">Transaksi Bahan Baku</span>
+                            <span class="block text-[10px] text-slate-500 truncate">Nota pembelian + rincian bahan</span>
+                        </span>
+                                            </label>
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <input type="checkbox" value="pemesanan" class="laporan-topik w-4 h-4 accent-indigo-600 shrink-0" checked>
+                        <i class="fa-solid fa-clipboard-list text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">Pemesanan</span>
+                            <span class="block text-[10px] text-slate-500 truncate">Pesanan, pelanggan, sumber, status, total</span>
+                        </span>
+                                            </label>
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <input type="checkbox" value="ulasan_pelanggan" class="laporan-topik w-4 h-4 accent-indigo-600 shrink-0" checked>
+                        <i class="fa-solid fa-star text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">Ulasan Pelanggan</span>
+                            <span class="block text-[10px] text-slate-500 truncate">Bintang dan komentar pelanggan</span>
+                        </span>
+                                            </label>
+                                    </div>
+                <p class="text-[10px] text-slate-400 mt-2">Periode paling lama 366 hari; tiap topik memuat paling banyak 10.000 baris (jika lebih, persempit periodenya).</p>
+            </div>
+
+            <div id="laporan-pesan" class="hidden p-3 rounded-xl text-xs font-medium" role="alert"></div>
+
+            <div class="flex gap-3 pt-1">
+                <button type="button" onclick="tutupModalLaporan()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Batal</button>
+                <button type="button" id="laporan-unduh" onclick="unduhLaporan()" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-download"></i> <span id="laporan-unduh-teks">Unduh</span>
+                </button>
+            </div>
+                    </div>
+    </div>
+    <script>
+        window.LAPORAN_CFG = {"endpoint":"\/process\/laporan\/laporan_process.php","mode":"semua","tokoId":0,"tokoNama":"","hari":"2026-12-10"};
+    </script>
+    <script src="../../../assets/js/halaman-owner/laporan.js?v=1796883718"></script>
+    <script>
+        function bukaModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function tutupModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        function bukaEdit(tombol) {
+            let d = {};
+            try { d = JSON.parse(tombol.dataset.toko || '{}'); } catch (e) { return; }
+            document.getElementById('edit-id').value = d.id;
+            document.getElementById('edit-nama').value = d.nama || '';
+            document.getElementById('edit-telepon').value = d.telepon || '';
+            document.getElementById('edit-alamat').value = d.alamat || '';
+            document.getElementById('edit-buka').value = d.buka || '08:00';
+            document.getElementById('edit-tutup').value = d.tutup || '22:00';
+            document.getElementById('edit-status').value = d.status || 'aktif';
+            bukaModal('modal-edit');
+        }
+
+        // ---- Cari + filter (di sisi browser; jumlah cabang paling banyak 10 untuk paket standar)
+        let filterAktif = 'semua';
+        function setFilter(kode) {
+            filterAktif = kode;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                const on = b.dataset.filter === kode;
+                b.classList.toggle('bg-indigo-600', on);
+                b.classList.toggle('text-white', on);
+                b.classList.toggle('bg-slate-100', !on);
+                b.classList.toggle('dark:bg-slate-800', !on);
+                b.classList.toggle('text-slate-600', !on);
+                b.classList.toggle('dark:text-slate-400', !on);
+            });
+            terapkanFilter();
+        }
+        function terapkanFilter() {
+            const kata = document.getElementById('input-search').value.trim().toLowerCase();
+            let tampil = 0;
+            document.querySelectorAll('.kartu-toko').forEach(k => {
+                const d = k.dataset;
+                let cocok = true;
+                if (filterAktif === 'pusat') cocok = d.tipe === 'pusat';
+                else if (filterAktif === 'cabang') cocok = d.tipe === 'cabang';
+                else if (filterAktif === 'aktif') cocok = d.status === 'aktif';
+                else if (filterAktif === 'arsip') cocok = d.status === 'tidak_aktif';
+                if (cocok && kata) cocok = d.cari.includes(kata);
+                k.classList.toggle('hidden', !cocok);
+                if (cocok) tampil++;
+            });
+            document.getElementById('kosong-filter').classList.toggle('hidden', tampil > 0);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { tutupModal('modal-tambah'); tutupModal('modal-edit'); }
+        });
+
+        // Buang ?status=&msg= dari alamat supaya pesan tidak muncul lagi saat halaman dimuat ulang.
+        if (window.history.replaceState && /[?&](status|msg)=/.test(window.location.search)) {
+            const u = new URL(window.location.href);
+            u.searchParams.delete('status'); u.searchParams.delete('msg');
+            window.history.replaceState({}, '', u.pathname + (u.search || ''));
+        }
+    </script>
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2 min-w-0">
+                        <div class="w-6 h-6 rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700 shrink-0">
+                            <img src="../../../assets/img/logo/rinfisunguawal.png" alt="Logo Rinfis" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-xs font-bold tracking-tight text-slate-900 dark:text-white truncate">RIN<span class="text-indigo-600 dark:text-indigo-400">FIS</span></span>
+                        <span class="text-slate-300 dark:text-slate-700">|</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">&copy; 2026 Rinfis POS System. Hak Cipta Dilindungi.</p>
+                    </div>
+                                        <div class="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                                <a href="../../../pages/halaman-owner/paket.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Paket</a>
+                                                <a href="../../../pages/halaman-owner/bantuan.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Bantuan</a>
+                                                <a href="../../../pages/halaman-owner/profil.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Profil</a>
+                                                <a href="../../../pages/halaman-owner/feedback.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Feedback</a>
+                                            </div>
+                                    </div>
+            </footer>
+
+                        <div class="h-20 md:hidden"></div>
+            
+        </div>
+
+    </div>
+
+    <!-- Mobile Bottom Navigation (disusun dari halaman yang ada; tidak dirender di Kasir) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-40 px-3 py-2 flex items-center justify-around shadow-lg transition-colors duration-300" aria-label="Navigasi utama">
+                            <a href="../../../pages/halaman-owner/halaman-multicabang/dashboard.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-chart-line text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Dashboard</span>
+        </a>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/multicabang.html" class="flex flex-col items-center transition text-indigo-600 dark:text-indigo-400" aria-current="page">
+            <i class="fa-solid fa-store text-lg mb-1"></i>
+            <span class="text-[10px] font-semibold">Cabang</span>
+        </a>
+                                        
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/feedback.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-star text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Feedback</span>
+        </a>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/perusahaan.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-building text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Pusat</span>
+        </a>
+                                        <a href="../../../pages/halaman-owner/halaman-multicabang/produk.html" class="flex flex-col items-center transition text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <i class="fa-solid fa-sliders text-lg mb-1"></i>
+            <span class="text-[10px] font-medium">Setup</span>
+        </a>
+                        </nav>
+
+    <!-- Script JavaScript -->
+    <script src="../../../assets/js/halaman-owner/dashboard.js"></script>
+    <!-- Format rupiah untuk semua input harga / nominal (hanya bekerja pada input[data-rupiah]) -->
+    <script src="../../../assets/js/umum/rupiah.js"></script>
+    <!-- Kotak tabel setinggi 6 baris untuk tabel riwayat / mutasi (hanya bekerja pada [data-tabel-gulir]) -->
+    <script src="../../../assets/js/umum/tabel_gulir.js"></script>
+    <script>
+        // Ikon tema mengikuti tema yang tersimpan (ikon di header selalu dirender sebagai matahari).
+        (function () {
+            const ikon = document.getElementById('dark-mode-icon');
+            if (ikon && document.documentElement.classList.contains('dark')) {
+                ikon.className = 'fa-solid fa-moon text-sm sm:text-base text-slate-300';
+            }
+        })();
+    </script>
+<script src="../../../assets/js/mobile-statis.js"></script>
+<script src="../../../assets/js/umum/tabel-bulan.js" data-b></script>
+<script src="../../../assets/js/umum/gabung-menu.js"></script>
+</body>
+</html>
