@@ -1,0 +1,105 @@
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+button,
+a,
+select,
+label,
+summary,
+[role="button"] {
+    touch-action: manipulation;
+}
+
+.max-h-\[52vh\]  { max-height: 52vh !important; max-height: 52dvh !important; }
+.max-h-\[65vh\]  { max-height: 65vh !important; max-height: 65dvh !important; }
+.max-h-\[70vh\]  { max-height: 70vh !important; max-height: 70dvh !important; }
+.max-h-\[75vh\]  { max-height: 75vh !important; max-height: 75dvh !important; }
+.max-h-\[90vh\]  { max-height: 90vh !important; max-height: 90dvh !important; }
+.max-h-\[92vh\]  { max-height: 92vh !important; max-height: 92dvh !important; }
+.max-h-\[94vh\]  { max-height: 94vh !important; max-height: 94dvh !important; }
+.h-\[90vh\]      { height: 90vh !important;     height: 90dvh !important; }
+
+@media (pointer: coarse) {
+    button:is(.w-6, .w-7, .w-8, .w-9):not(.absolute):not(.fixed):not(.sticky):not(.overflow-hidden) {
+        position: relative;
+    }
+
+    button:is(.w-6, .w-7, .w-8, .w-9):not(.absolute):not(.fixed):not(.sticky):not(.overflow-hidden)::after {
+        content: '';
+        position: absolute;
+        inset: -5px;
+    }
+}
+
+/* Input di HP tidak boleh kecil: huruf 16px (iPhone tidak zoom otomatis saat diketik) dan area sentuh minimal 44px.
+   Berlaku untuk semua halaman, termasuk halaman owner (dulu dikecualikan). */
+@media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+        min-height: 2.75rem;
+    }
+}
+
+/* APK: tombol sistem HP menutupi tepi bawah layar. Navigasi bawah, footer, dan sidebar diangkat. */
+:root {
+    --jarak-bawah-hp: 2.5rem;
+}
+
+@media (max-width: 767px) {
+    nav[aria-label="Navigasi utama"] {
+        padding-bottom: calc(var(--jarak-bawah-hp) + env(safe-area-inset-bottom, 0px));
+    }
+
+    #ruang-nav-bawah {
+        height: calc(var(--jarak-bawah-hp) + 5.5rem);
+    }
+
+    footer.mt-auto {
+        margin-bottom: var(--jarak-bawah-hp);
+    }
+
+    /* Footer di HP: mengikuti lebar layar (gutter 16px), teks dibungkus dan di tengah, tidak terpotong. */
+    footer.mt-auto > div > div {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+    }
+
+    footer.mt-auto p {
+        white-space: normal;
+        overflow: visible;
+    }
+
+    #mobile-sidebar {
+        padding-bottom: calc(var(--jarak-bawah-hp) + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Kasir (HP & tablet): panel keranjang di bawah diangkat di atas tombol sistem HP. Latar panel tetap menutup
+   sampai tepi bawah, dan isi keranjang disembunyikan saat tertutup supaya tidak tampil di celah itu. */
+@media (max-width: 1023px) {
+    .kasir-cart-panel {
+        padding-bottom: var(--jarak-bawah-hp);
+    }
+
+    .kasir-cart-panel:not(.open) {
+        transform: translateY(calc(100% - 76px - var(--jarak-bawah-hp)));
+    }
+
+    .kasir-cart-panel:not(.open) .kasir-cart-content {
+        visibility: hidden;
+    }
+
+    .kasir-cart-panel .kasir-cart-content {
+        max-height: calc(90vh - 76px - var(--jarak-bawah-hp));
+    }
+
+    .kasir-layout {
+        padding-bottom: var(--jarak-bawah-hp);
+    }
+}

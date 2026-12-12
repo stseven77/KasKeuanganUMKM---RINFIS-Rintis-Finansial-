@@ -1,0 +1,4 @@
+# Arahkan akses ke root domain (/) menuju halaman landing
+RewriteEngine On
+RewriteBase /
+RewriteRule ^$ /pages/halaman-landing-pages/index.html [R=302,L]
